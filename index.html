@@ -2456,6 +2456,7 @@ function killEnemy(e, ang, how) {
     if (!e.summoned && (fc === 'cartel' || fc === 'law' || fc === 'front' || fc === 'syndicate')) bumpProg('k_' + fc, 1);
     if (how === 'burn') bumpProg('burnkills', 1);
     if (kb && kb.wid && WEAPONS[kb.wid]) { if (WEAPONS[kb.wid].pellets > 1) bumpProg('shotkills', 1); if (kb.wid === 'crossbow') bumpProg('bowkills', 1); }
+    if (how === 'takedown' && !e.boss && Math.random() < .35) dropCoins(e.x, e.y, 1);       // a stealth kill has a 35% chance to drop one extra coin
     if (has('hushmoney') && !e.boss && (how === 'takedown' || (kb && kb.supp))) dropCoins(e.x, e.y, 2); }
   P.rhythm = Math.min(5, (P.rhythm || 0) + 1);
   if (how === 'takedown' && has('pickpocket')) dropCoins(e.x, e.y, 3);
