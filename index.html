@@ -90,7 +90,7 @@ const sprInfo = name => ATLAS[name];
 
 // extra art made in code and appended under the packed atlas: recoloured enemy sets, two melee weapons and the new artifact icons
 function extendAtlas(img) {
-  const [c, g] = makeCanvas(img.width, 1100);
+  const [c, g] = makeCanvas(img.width, 1500);
   g.drawImage(img, 0, 0);
   let cx = 0, cy = 976, rowH = 0;
   const put = (name, w, h, ax, ay, extra) => {
@@ -163,6 +163,88 @@ function extendAtlas(img) {
   icon('it_deadeye', ['................', '.......ww.......', '.....wwwwww.....', '...ww..ww..ww...', '..w....ww....w..', '..w....ww....w..', '.w.....ww.....w.', 'wwww........wwww', 'wwww...rr...wwww', '.w.....rr.....w.', '..w....ww....w..', '..w....ww....w..', '...ww..ww..ww...', '.....wwwwww.....', '.......ww.......', '................']);
   icon('it_longgrip', ['................', '.....SSSS.......', '....SssssS.SS...', '..SSSssssSSssS..', '.SssSssssSssssS.', '.SssSssssSssssS.', '.SssssssssssssS.', '.SssssssssssssS.', '..SsssssssssssS.', '..SSsssssssssS..', '...SsssssssssS..', '...SSsssssssS...', '....GGGGGGGG....', '....GGGGGGGG....', '..yy........yy..', '................'].map(r => r.replace(/y/g, 'Y')));
   for (const [ach, it] of [['sidearm_viper', 'heartstop'], ['sidearm_warden', 'refund'], ['sidearm_director', 'breakin'], ['homebrew', 'twincrate'], ['nogear', 'twinpedestal'], ['hipfire', 'deadeye'], ['trigger', 'longgrip']]) ATLAS['ach_' + ach] = ATLAS['it_' + it];
+  // ---- the A floors: hue-shifted enemy and boss sets, tinted weapons, red crate, cage, new artifact icons ----
+  const hsl = (r, g2, b) => { r /= 255; g2 /= 255; b /= 255; const mx = Math.max(r, g2, b), mn = Math.min(r, g2, b), l = (mx + mn) / 2; let h = 0, sa = 0; if (mx !== mn) { const d2 = mx - mn; sa = l > .5 ? d2 / (2 - mx - mn) : d2 / (mx + mn); h = mx === r ? (g2 - b) / d2 + (g2 < b ? 6 : 0) : mx === g2 ? (b - r) / d2 + 2 : (r - g2) / d2 + 4; h *= 60; } return [h, sa, l]; };
+  const rgb = (h, sa, l) => { h = ((h % 360) + 360) % 360; const q = l < .5 ? l * (1 + sa) : l + sa - l * sa, p = 2 * l - q, f2 = t => { t = (t + 1) % 1; t = t < 0 ? t + 1 : t; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; }; return [f2(h / 360 + 1 / 3) * 255, f2(h / 360) * 255, f2(h / 360 - 1 / 3) * 255]; };
+  const hueSet = (from, to, deg, satMul, lAdd) => {
+    const pre = 'c_' + from + '_';
+    for (const k of Object.keys(ATLAS)) {
+      if (!k.startsWith(pre)) continue;
+      const [sx, sy, w, h, ax, ay] = ATLAS[k], id = g.getImageData(sx, sy, w, h), d = id.data;
+      for (let i = 0; i < d.length; i += 4) {
+        if (!d[i + 3]) continue;
+        let [hh, sa, l] = hsl(d[i], d[i + 1], d[i + 2]);
+        if (l < .16) continue;                                   // outlines stay
+        if (hh > 8 && hh < 50 && sa > .25 && sa < .75 && l > .45 && l < .85) continue;     // skin
+        const [r, g2, b] = rgb(hh + deg, Math.min(1, sa * satMul), Math.max(.06, Math.min(.96, l + lAdd)));
+        d[i] = r; d[i + 1] = g2; d[i + 2] = b;
+      }
+      const sp = put('c_' + to + '_' + k.slice(pre.length), w, h, ax, ay);
+      g.putImageData(id, sp[0], sp[1]);
+    }
+  };
+  const hueOne = (from, to, deg, satMul, lAdd) => {
+    const [sx, sy, w, h, ax, ay] = ATLAS[from], id = g.getImageData(sx, sy, w, h), d = id.data;
+    for (let i = 0; i < d.length; i += 4) {
+      if (!d[i + 3]) continue;
+      let [hh, sa, l] = hsl(d[i], d[i + 1], d[i + 2]);
+      if (l < .12) continue;
+      const [r, g2, b] = rgb(hh + deg, Math.min(1, sa * satMul), Math.max(.05, Math.min(.96, l + lAdd)));
+      d[i] = r; d[i + 1] = g2; d[i + 2] = b;
+    }
+    const sp = put(to, w, h, ax, ay, ATLAS[from][6]); g.putImageData(id, sp[0], sp[1]); return sp;
+  };
+  const tintW = (from, to, c0, c1, c2) => {
+    const [sx, sy, w, h, ax, ay, meta] = ATLAS[from], id = g.getImageData(sx, sy, w, h), d = id.data;
+    const mix = (a, b, t) => a.map((v, j) => v + (b[j] - v) * t);
+    for (let i = 0; i < d.length; i += 4) {
+      if (!d[i + 3]) continue; const L = (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) / 255; if (L < .13) continue;
+      const c = L < .55 ? mix(c0, c1, L / .55) : mix(c1, c2, (L - .55) / .45); d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2];
+    }
+    const sp = put(to, w, h, ax, ay, meta ? JSON.parse(JSON.stringify(meta)) : undefined); g.putImageData(id, sp[0], sp[1]); return sp;
+  };
+  // cartel: gold and tan; law: blue; front: teal and white; syndicate: black and crimson
+  hueSet('hustler', 'sicario', 28, 1.2, -.04); hueSet('slugger', 'enforcer', 40, 1.1, -.08); hueSet('lookout', 'courier', 50, 1.2, 0); hueSet('grenadier', 'chemist', 78, 1.1, 0);
+  hueSet('guard', 'patrolman', 170, 1.3, -.02); hueSet('shield', 'riot', 150, 1.1, -.12); hueSet('marksman', 'detective', 190, .8, -.05); hueSet('breacher', 'sergeant', 160, 1.2, -.06);
+  hueSet('operative', 'agent', 120, 1.1, .03); hueSet('medic', 'technician', 90, 1.0, .02); hueSet('grenadier', 'sapper', 120, .9, -.04); hueSet('heavy', 'overseer', 150, .9, -.05);
+  hueSet('phantom', 'assassin', 20, 1.2, -.12); hueSet('operative', 'gunman', -30, .6, -.2); hueSet('scrapper', 'blade', -20, 1.3, -.1); hueSet('heavy', 'lieutenant', -10, .8, -.15);
+  hueSet('diesel', 'padrino', 14, 1.0, .0); hueSet('warden', 'captain', -15, .8, -.12); hueSet('director', 'chairman', 165, 4, -.3); hueSet('viper', 'oyabun', 170, .9, -.08);
+  // weapons
+  tintW('w_magnum', 'w_deagle', [60, 40, 6], [214, 168, 40], [255, 238, 150]);
+  tintW('w_mp5', 'w_vector', [20, 24, 34], [70, 80, 100], [170, 185, 210]);
+  tintW('w_p9', 'w_scorpion', [30, 24, 14], [104, 88, 52], [190, 170, 110]);
+  tintW('w_pump', 'w_sawedoff', [40, 22, 10], [116, 70, 36], [200, 160, 110]);
+  tintW('w_dmr', 'w_lever', [40, 22, 10], [130, 78, 38], [215, 170, 105]);
+  tintW('w_pump', 'w_spas', [14, 14, 20], [56, 58, 70], [150, 152, 170]);
+  tintW('w_ak', 'w_fal', [22, 28, 16], [72, 88, 52], [170, 188, 130]);
+  sp = put('w_crossbow', 22, 9, 6, 5, { muzzle: [15, -1], mag: [0, 0], fore: [8, 0] });
+  px(sp, 0, 3, 10, 3, '#6e4429'); px(sp, 0, 3, 10, 1, '#8a5a32'); px(sp, 9, 3, 12, 2, '#45425a'); px(sp, 9, 3, 12, 1, '#8b8a9c'); px(sp, 14, 0, 1, 9, '#140c1c'); px(sp, 13, 1, 1, 7, '#c8c8d0');
+  px(sp, 15, 4, 6, 1, '#f6f6f2'); px(sp, 20, 4, 1, 1, '#c23a3a'); px(sp, 14, 1, 1, 1, '#8b8a9c'); px(sp, 14, 7, 1, 1, '#8b8a9c');
+  // red weapon crates and the cage
+  hueOne('p_wcrate', 'p_wcrate_red', -40, 4, .02); hueOne('p_wcrate_open', 'p_wcrate_red_open', -40, 4, .02);
+  sp = put('p_cage', 34, 30, 1, 14);
+  px(sp, 0, 0, 34, 30, 'rgba(0,0,0,0)');
+  px(sp, 0, 13, 34, 17, '#140c1c'); px(sp, 1, 14, 32, 15, '#2a2434');
+  for (let x = 3; x < 32; x += 4) { px(sp, x, 0, 2, 29, '#140c1c'); px(sp, x, 1, 1, 27, '#8b8a9c'); px(sp, x + 1, 1, 1, 27, '#45425a'); }
+  px(sp, 0, 0, 34, 3, '#140c1c'); px(sp, 1, 1, 32, 1, '#8b8a9c'); px(sp, 0, 27, 34, 3, '#140c1c'); px(sp, 1, 28, 32, 1, '#66637a');
+  px(sp, 12, 8, 10, 12, '#140c1c'); px(sp, 13, 9, 8, 10, '#6e4429'); px(sp, 13, 9, 8, 1, '#8a5a32'); px(sp, 16, 13, 2, 4, '#ffd94a'); px(sp, 16, 15, 2, 1, '#140c1c');
+  px(sp, 24, 9, 2, 2, '#c23a3a'); px(sp, 8, 9, 2, 2, '#c23a3a');
+  // artifacts
+  const ico = (name, f2) => { const q = put(name, 16, 16, 8, 8); f2(q); return q; };
+  const R = (q, x, y, w, h, c) => px(q, x, y, w, h, c);
+  ico('it_strangekey', q => { R(q, 2, 6, 6, 6, '#140c1c'); R(q, 3, 7, 4, 4, '#ffd94a'); R(q, 4, 8, 2, 2, '#140c1c'); R(q, 7, 8, 8, 2, '#140c1c'); R(q, 7, 8, 7, 1, '#ffd94a'); R(q, 7, 9, 7, 1, '#d9a441'); R(q, 11, 10, 2, 2, '#d9a441'); R(q, 13, 10, 2, 3, '#d9a441'); R(q, 3, 3, 1, 2, '#c85ec0'); R(q, 4, 2, 1, 1, '#f6f6f2'); R(q, 12, 5, 2, 2, '#c85ec0'); });
+  ico('it_hushmoney', q => { R(q, 2, 5, 12, 8, '#140c1c'); R(q, 3, 6, 10, 6, '#4a8a3f'); R(q, 3, 6, 10, 1, '#84b84c'); R(q, 6, 7, 4, 4, '#c6d86a'); R(q, 7, 8, 2, 2, '#4a8a3f'); R(q, 4, 8, 1, 2, '#84b84c'); R(q, 11, 8, 1, 2, '#84b84c'); R(q, 5, 2, 6, 3, '#140c1c'); R(q, 6, 3, 4, 1, '#c8c8d0'); });
+  ico('it_badge', q => { R(q, 3, 2, 10, 12, '#140c1c'); R(q, 4, 3, 8, 10, '#4c7be8'); R(q, 4, 3, 8, 1, '#8ab0ff'); R(q, 5, 5, 6, 6, '#ffd94a'); R(q, 6, 6, 4, 4, '#d9a441'); R(q, 7, 7, 2, 2, '#140c1c'); R(q, 7, 5, 2, 1, '#f6f6f2'); });
+  ico('it_casefile', q => { R(q, 2, 3, 12, 11, '#140c1c'); R(q, 3, 4, 10, 9, '#d9a441'); R(q, 3, 4, 10, 1, '#ffd94a'); R(q, 2, 2, 5, 2, '#140c1c'); R(q, 3, 2, 3, 1, '#ffd94a'); R(q, 5, 6, 6, 1, '#6e4429'); R(q, 5, 8, 6, 1, '#6e4429'); R(q, 5, 10, 4, 1, '#6e4429'); R(q, 10, 9, 3, 3, '#c23a3a'); });
+  ico('it_steadyhand', q => { R(q, 4, 7, 8, 7, '#140c1c'); R(q, 5, 8, 6, 5, '#f2c9a0'); R(q, 4, 3, 2, 5, '#140c1c'); R(q, 5, 3, 1, 5, '#f2c9a0'); R(q, 7, 2, 2, 6, '#140c1c'); R(q, 8, 2, 1, 6, '#f2c9a0'); R(q, 10, 3, 2, 5, '#140c1c'); R(q, 10, 3, 1, 5, '#f2c9a0'); R(q, 1, 1, 2, 1, '#63b6d6'); R(q, 13, 1, 2, 1, '#63b6d6'); R(q, 1, 14, 2, 1, '#63b6d6'); R(q, 13, 14, 2, 1, '#63b6d6'); });
+  ico('it_cooked', q => { R(q, 5, 3, 6, 11, '#140c1c'); R(q, 6, 4, 4, 9, '#ffd94a'); R(q, 6, 7, 4, 6, '#d9741e'); R(q, 6, 3, 4, 3, '#c23a3a'); R(q, 7, 1, 2, 3, '#ffd94a'); R(q, 7, 2, 1, 1, '#f6f6f2'); R(q, 3, 10, 2, 2, '#e8604c'); R(q, 11, 9, 2, 3, '#e8604c'); });
+  ico('it_cuffs', q => { for (const x of [1, 9]) { R(q, x, 4, 6, 8, '#140c1c'); R(q, x + 1, 5, 4, 6, '#c8c8d0'); R(q, x + 2, 6, 2, 4, '#140c1c'); } R(q, 6, 7, 4, 2, '#140c1c'); R(q, 7, 7, 2, 1, '#8b8a9c'); });
+  ico('it_contraband', q => { R(q, 2, 4, 12, 10, '#140c1c'); R(q, 3, 5, 10, 8, '#8a5a32'); R(q, 3, 5, 10, 1, '#b87a56'); R(q, 3, 8, 10, 1, '#5e3a1e'); R(q, 7, 5, 2, 8, '#f6f6f2'); R(q, 6, 2, 4, 2, '#140c1c'); R(q, 7, 3, 2, 1, '#ffd94a'); R(q, 7, 1, 2, 2, '#ffd94a'); });
+  ico('it_syndplate', q => { R(q, 3, 2, 10, 13, '#140c1c'); R(q, 4, 3, 8, 11, '#2a2434'); R(q, 4, 3, 8, 1, '#66637a'); R(q, 5, 4, 6, 8, '#e84060'); R(q, 5, 4, 6, 1, '#ff8098'); R(q, 7, 6, 2, 4, '#140c1c'); R(q, 6, 7, 4, 2, '#140c1c'); R(q, 7, 12, 2, 1, '#e84060'); });
+  ico('it_redtag', q => { R(q, 3, 3, 10, 11, '#140c1c'); R(q, 4, 4, 8, 9, '#c23a3a'); R(q, 4, 4, 8, 1, '#e8604c'); R(q, 7, 1, 2, 4, '#140c1c'); R(q, 7, 2, 2, 2, '#f6f6f2'); R(q, 6, 7, 4, 1, '#f6f6f2'); R(q, 7, 8, 2, 4, '#f6f6f2'); R(q, 5, 11, 6, 1, '#5a1620'); });
+  ico('it_shellgame', q => { for (const [x, c] of [[2, '#c23a3a'], [6, '#e8604c'], [10, '#c23a3a']]) { R(q, x, 4, 4, 10, '#140c1c'); R(q, x + 1, 5, 2, 8, c); R(q, x + 1, 5, 1, 6, '#ff8a70'); R(q, x, 11, 4, 3, '#140c1c'); R(q, x + 1, 11, 2, 2, '#d9a441'); } R(q, 2, 2, 12, 1, '#c8c8d0'); });
+  ico('it_quietarrow', q => { R(q, 1, 7, 11, 2, '#140c1c'); R(q, 2, 7, 9, 1, '#d9a441'); R(q, 11, 5, 4, 6, '#140c1c'); R(q, 12, 6, 2, 4, '#c8c8d0'); R(q, 14, 7, 1, 2, '#f6f6f2'); R(q, 0, 4, 4, 2, '#140c1c'); R(q, 1, 5, 3, 1, '#63b6d6'); R(q, 0, 10, 4, 2, '#140c1c'); R(q, 1, 10, 3, 1, '#63b6d6'); R(q, 5, 13, 6, 1, '#66637a'); });
+  for (const [ach, it] of [['fastdiesel', 'strangekey'], ['cartelkills', 'hushmoney'], ['lawkills', 'badge'], ['frontkills', 'casefile'], ['synkills', 'steadyhand'], ['burnkills', 'cooked'], ['captain', 'cuffs'], ['chairman', 'contraband'], ['oyabun', 'syndplate'], ['redcrates', 'redtag'], ['shotkills', 'shellgame'], ['bowkills', 'quietarrow'], ['padrino', 'hushmoney']]) ATLAS['ach_' + ach] = ATLAS['it_' + it];
   return c;
 }
 
@@ -469,6 +551,74 @@ const RU = {
   "That's it. I'm getting out of here!": 'Всё, я сваливаю отсюда!', 'W-wait... Please!': 'С-стой... Пожалуйста!', 'Boss... help me...': 'Босс... помоги...',
   'Hold on. I am coming.': 'Держись. Я иду.', 'Look up.': 'Посмотри наверх.', 'RUST DOG': 'РЖАВЫЙ ПЁС', 'CALLING...': 'ВЫЗОВ...', 'SPACE - skip': 'ПРОБЕЛ - пропустить',
 };
+Object.assign(RU, {
+  // weapons
+  'Gilded .50': 'Позолоченный .50', 'A gold-plated hand cannon. Seven rounds, and each one goes through a body.': 'Позолоченная ручная пушка. Семь патронов, и каждый пробивает тело насквозь.',
+  'TDI Vector': 'TDI Вектор', 'Absurd rate of fire and almost no kick. Empties itself in a second.': 'Безумная скорострельность и почти нет отдачи. Магазин пустеет за секунду.',
+  'Skorpion': 'Скорпион', "Compact, quick to reload, a courier's favourite.": 'Компактный, быстро перезаряжается. Любимец курьеров.',
+  'Sawed-Off': 'Обрез', 'Two barrels, ten pellets each. Loads one shell at a time.': 'Два ствола, по десять дробин. Заряжается по одному патрону.',
+  'Lever Carbine': 'Рычажный карабин', 'Slow to cycle, hits hard at any range. Loads one round at a time.': 'Медленно перезаряжается затвором, бьёт сильно на любой дистанции. Заряжается по патрону.',
+  'Crossbow': 'Арбалет', 'Whisper-quiet and deadly. One bolt, then reload.': 'Бесшумный и смертоносный. Один болт, потом перезарядка.',
+  'SPAS-12': 'SPAS-12', 'A semi-automatic combat shotgun. Eight shells, no pump.': 'Полуавтоматический боевой дробовик. Восемь патронов, без помпы.',
+  'FAL': 'FAL', 'Hits like a truck. Heavy, and slows you a little.': 'Бьёт как грузовик. Тяжёлый, немного замедляет.',
+  'Heavy pistol': 'Тяжёлый пистолет', 'Machine pistol': 'Пистолет-пулемёт', 'Battle rifle': 'Боевая винтовка',
+  // artifacts
+  'Strange Key': 'Странный ключ', 'Fits a lock on this floor that should have stayed shut.': 'Подходит к замку на этом этаже, который лучше было не трогать.',
+  'Hush Money': 'Деньги за молчание', 'Enemies killed in silence (takedowns and suppressed guns) drop 2 extra coins.': 'Враги, убитые тихо (добиванием или оружием с глушителем), роняют ещё 2 монеты.',
+  'Stolen Badge': 'Краденый жетон', 'Police need 50% longer to notice you.': 'Полиции нужно на 50% больше времени, чтобы заметить вас.',
+  'Case File': 'Дело', 'Enemy view cones are always visible, even when you are not sneaking.': 'Конусы зрения врагов всегда видны, даже когда вы не крадётесь.',
+  'Steady Hand': 'Твёрдая рука', 'After standing still for a second, your next shots deal +25% damage until you move.': 'Простояв секунду на месте, вы наносите на 25% больше урона, пока не сдвинетесь.',
+  'Cooked Rounds': 'Прожаренные патроны', 'Burning enemies take 50% more damage from your bullets.': 'Горящие враги получают на 50% больше урона от ваших пуль.',
+  'Handcuffs': 'Наручники', 'A takedown also stuns every enemy within a short reach for two seconds.': 'Добивание ещё и оглушает на две секунды всех врагов рядом.',
+  'Contraband': 'Контрабанда', 'Supply machines sell everything for 30% less.': 'Автоматы снабжения продают всё на 30% дешевле.',
+  'Syndicate Plate': 'Пластина синдиката', '+1 maximum armor plate, and restore one plate.': '+1 к максимуму пластин брони и восстанавливает одну.',
+  'Red Tag': 'Красная бирка', 'Every weapon crate you open has a 15% chance to hold an armor plate.': 'В каждом открытом ящике с оружием с шансом 15% лежит пластина брони.',
+  'Shell Game': 'Игра в напёрстки', 'Shotguns reload 40% faster.': 'Дробовики перезаряжаются на 40% быстрее.',
+  'Quiet Arrow': 'Тихая стрела', 'Suppressed and silent weapons have a 20% chance to not use a round.': 'Оружие с глушителем и бесшумное с шансом 20% не тратит патрон.',
+  // enemies
+  'Sicario': 'Сикарио', 'Cartel gunman with a Vector. Sidesteps the moment you aim at him.': 'Стрелок картеля с Вектором. Уходит в сторону, как только вы наводите на него оружие.', 'Do not hold your aim on him. Fire when he stops.': 'Не держите его на прицеле. Стреляйте, когда он остановится.',
+  'Enforcer': 'Костолом', 'Walks straight at you with a sawed-off. Two shells, then he has to reload.': 'Идёт прямо на вас с обрезом. Два патрона, потом перезарядка.', 'Shoot from across the room, then take cover while he reloads.': 'Стреляйте с другого конца комнаты, потом прячьтесь, пока он перезаряжается.',
+  'Courier': 'Курьер', 'Fast and wide-eyed. Runs for the radio and the whole house hears about you.': 'Быстрый и зоркий. Бежит к рации, и весь дом узнаёт о вас.', 'First priority. If he runs, let him go and fight at a door.': 'Цель номер один. Если он убегает, не гонитесь: встречайте всех у двери.',
+  'Chemist': 'Химик', 'Throws cooked-up molotovs at the spot where he last saw you.': 'Бросает самодельные молотовы туда, где в последний раз вас видел.', 'Leave the circle. Fire does not stop at doors.': 'Уходите из круга. Огонь не останавливается у дверей.',
+  'Patrolman': 'Патрульный', 'A bought cop with a heavy pistol. Calls it in, then holds an angle.': 'Купленный коп с тяжёлым пистолетом. Вызывает подмогу и держит угол.', 'Each shot goes through cover. Do not stand behind a thin wall.': 'Каждый выстрел пробивает укрытие. Не прячьтесь за тонкой стеной.',
+  'Riot Officer': 'Омоновец', 'A shield in front and a shotgun behind it.': 'Щит спереди и дробовик за ним.', 'Flank him. Bullets from the side and back go through.': 'Обходите с фланга. Пули сбоку и сзади проходят.',
+  'Detective': 'Детектив', 'Patient and accurate with a lever carbine. His laser gives him away.': 'Терпеливый и меткий, с рычажным карабином. Лазер выдаёт его.', 'When the line locks on, move.': 'Когда луч наведётся, двигайтесь.',
+  'Sergeant': 'Сержант', 'Leads the others, throws grenades at cover and dodges your aim.': 'Командует остальными, бросает гранаты в укрытия и уходит от прицела.', 'Break line of sight and ambush him at the corner.': 'Уйдите из виду и устройте засаду за углом.',
+  'Halcyon Agent': 'Агент Halcyon', 'Corporate wetwork in a good suit. Flanks, and sidesteps your aim.': 'Корпоративный убийца в хорошем костюме. Заходит с фланга и уходит от прицела.', 'Watch your sides. Move after every burst.': 'Следите за флангами. Двигайтесь после каждой очереди.',
+  'Technician': 'Техник', 'Stays behind the line and patches up the wounded.': 'Остаётся позади и лечит раненых.', 'He undoes your work. Shoot him first.': 'Он сводит ваши усилия на нет. Стреляйте в него первым.',
+  'Sapper': 'Сапёр', 'Lobs grenades to flush you out, then finishes the job with a shotgun.': 'Бросает гранаты, чтобы выкурить вас, и добивает из дробовика.', 'Do not hide in the same place twice.': 'Не прячьтесь дважды в одном месте.',
+  'Overseer': 'Надзиратель', 'Armored and slow. Holds a corridor with a FAL.': 'Бронированный и медленный. Держит коридор с FAL.', 'Circle behind him. A takedown still works.': 'Обойдите со спины. Добивание всё ещё работает.',
+  'Assassin': 'Убийца', 'Moves without a sound and shoots a crossbow. You will not hear him load.': 'Двигается бесшумно и стреляет из арбалета. Вы не услышите, как он заряжает.', 'Watch the dark corners. One bolt is enough.': 'Следите за тёмными углами. Одного болта хватит.',
+  'Gunman': 'Стрелок', 'A professional. Takes cover, throws grenades and does not panic.': 'Профессионал. Прячется, бросает гранаты и не паникует.', 'Take him from the side, never from the front.': 'Бейте сбоку, никогда в лоб.',
+  'Blade': 'Клинок', 'Closes the distance faster than you can back away, and one cut is enough.': 'Сокращает дистанцию быстрее, чем вы отступаете, и одного удара достаточно.', 'Dash through his lunge. Do not run in a straight line.': 'Уходите рывком от выпада. Не бегите по прямой.',
+  'Lieutenant': 'Лейтенант', "The Oyabun's right hand. Suppresses whole rooms.": 'Правая рука Оябуна. Простреливает целые комнаты.', 'Behind him is the only place he does not look.': 'Только за спиной он вас не видит.',
+  'Katana': 'Катана',
+  // factions
+  'THE CARTEL': 'КАРТЕЛЬ', 'Drug runners who own the stash houses below the Spire.': 'Наркокурьеры, которым принадлежат нычки под Шпилем.',
+  'THE PRECINCT': 'УЧАСТОК', "Police on the cartel's payroll.": 'Полиция на содержании картеля.',
+  'HALCYON HOLDINGS': 'HALCYON HOLDINGS', 'A clean company that launders the dirty money.': 'Чистая компания, отмывающая грязные деньги.',
+  'THE SYNDICATE': 'СИНДИКАТ', "The ones the Spire's owner answered to.": 'Те, перед кем отвечал хозяин Шпиля.',
+  // bosses
+  'EL PADRINO': 'ЭЛЬ ПАДРИНО', 'Boss of the Stash House': 'Хозяин нычки', 'Hides behind his bodyguards: while any of them lives, his coat stops almost everything. Sprays a Vector and throws molotovs.': 'Прячется за телохранителями: пока жив хоть один, его плащ останавливает почти всё. Поливает из Вектора и бросает молотовы.', 'Kill the bodyguards first. They come back when he is hurt.': 'Сначала убейте телохранителей. Они возвращаются, когда его ранят.',
+  'THE CAPTAIN': 'КАПИТАН', 'Precinct 9, bought and paid for': 'Девятый участок, куплен и оплачен', 'Riot shield up while his gun is loaded. Bashes through anything in his way and calls the beat cops.': 'Щит поднят, пока пистолет заряжен. Таранит всё на пути и вызывает патрульных.', 'Shots in the back hurt far more. Strike while he reloads.': 'Выстрелы в спину бьют куда сильнее. Атакуйте, пока он перезаряжается.',
+  'THE CHAIRMAN': 'ПРЕДСЕДАТЕЛЬ', 'Halcyon Holdings': 'Halcyon Holdings', 'Blinks across the room in a puff of smoke. His suit stops almost everything until he has to recharge.': 'Прыгает по комнате в облаке дыма. Его костюм останавливает почти всё, пока не нужна подзарядка.', 'He is exposed for a moment after every blink and after every volley.': 'Он уязвим после каждого прыжка и каждой очереди.',
+  'THE OYABUN': 'ОЯБУН', 'Head of the Syndicate': 'Глава синдиката', 'Cuts through you with a katana, draws a pair of pistols and calls his killers. Armored until his guns run dry.': 'Рубит катаной, достаёт пару пистолетов и зовёт убийц. Бронирован, пока не опустеют пистолеты.', 'Step aside from the charge. When the pistols are empty, he cannot hold his guard.': 'Уходите от рывка. Когда пистолеты пусты, он не держит защиту.',
+  // floors
+  'THE STASH HOUSE': 'НЫЧКА', 'Floor 1A - The Cartel': 'Этаж 1A - Картель', 'PRECINCT NINE': 'ДЕВЯТЫЙ УЧАСТОК', 'Floor 3A - Bought police': 'Этаж 3A - Купленная полиция',
+  'Floor 5A - A clean front': 'Этаж 5A - Чистая вывеска', 'THE SYNDICATE TOWER': 'БАШНЯ СИНДИКАТА', 'Floor 7A - The ones above': 'Этаж 7A - Те, кто наверху',
+  'THE SYNDICATE FALLS': 'СИНДИКАТ ПАЛ', 'Open crate': 'Открыть ящик', 'Unlock the door': 'Открыть дверь', 'Locked. Needs a key': 'Заперто. Нужен ключ',
+  'The door is locked. Something on this floor must fit it.': 'Дверь заперта. Что-то на этом этаже должно подойти.', 'The key turns. The floor drops away...': 'Ключ поворачивается. Пол уходит из-под ног...',
+  'GUARDS!': 'ОХРАНА!', 'MORE GUARDS!': 'ЕЩЁ ОХРАНА!', 'EXPOSED': 'УЯЗВИМ', 'WINDED': 'ЗАДЫХАЕТСЯ', 'OPEN': 'ОТКРЫТ', 'SECURITY!': 'ОХРАНА!', 'KILL THEM!': 'УБЕЙТЕ ИХ!', 'NO MERCY': 'БЕЗ ПОЩАДЫ', 'BACKUP!': 'ПОДКРЕПЛЕНИЕ!',
+  // achievements
+  'Speed Run': 'Спидран', 'Defeat Diesel less than 3 minutes into a run.': 'Победите Дизеля менее чем через 3 минуты после начала забега.', 'The Strange Key': 'Странный ключ',
+  'Down the Rabbit Hole': 'В кроличью нору', 'Open the cage on floor 5 with the Strange Key.': 'Откройте клетку на 5 этаже Странным ключом.', 'nothing, only a way down': 'ничего, только путь вниз',
+  'Cartel Cleanup': 'Чистка картеля', 'Kill 30 cartel members.': 'Убейте 30 членов картеля.', 'Internal Affairs': 'Внутренние дела', 'Kill 20 officers of Precinct Nine.': 'Убейте 20 полицейских Девятого участка.',
+  'Hostile Takeover': 'Враждебное поглощение', 'Kill 20 Halcyon employees.': 'Убейте 20 сотрудников Halcyon.', 'Loose Ends': 'Концы в воду', 'Kill 15 Syndicate killers.': 'Убейте 15 убийц синдиката.',
+  'Slow Cooked': 'Томление', 'Burn 8 enemies to death.': 'Сожгите заживо 8 врагов.', 'Arrest the Arresting': 'Арест арестующего', 'Defeat the Captain.': 'Победите Капитана.',
+  'Meeting Adjourned': 'Заседание окончено', 'Defeat the Chairman.': 'Победите Председателя.', 'End of the Line': 'Конец линии', 'Defeat the Oyabun.': 'Победите Оябуна.',
+  'Red Handed': 'С поличным', 'Open 6 red weapon crates.': 'Откройте 6 красных ящиков с оружием.', 'Scattered': 'Россыпью', 'Kill 25 enemies with shotguns.': 'Убейте 25 врагов из дробовиков.',
+  'Silent Hunter': 'Тихий охотник', 'Kill 10 enemies with a crossbow.': 'Убейте 10 врагов из арбалета.', 'Off the Hook': 'Сорвался с крючка', 'Defeat El Padrino.': 'Победите Эль Падрино.', 'nothing, only pride': 'ничего, только гордость',
+});
 const RU_UPPER = {};
 for (const k in RU) RU_UPPER[k.toUpperCase()] = RU[k].toUpperCase();
 
@@ -483,9 +633,9 @@ const RU_PATTERNS = [
   [/^HOSTILES (\d+)$/, m => 'ВРАГОВ: ' + m[1]],
   [/^DPS (\d+)$/, m => 'УРОН/С ' + m[1]],
   [/^(.+?)  (\d+) rds$/, m => T(m[1]) + '  ' + m[2] + ' патр.'],
-  [/^FLOOR (\d+) OF (\d+)$/, m => 'ЭТАЖ ' + m[1] + ' ИЗ ' + m[2]],
-  [/^(.+?)   (BOSS|FLOOR \d+ OF \d+)$/, m => T(m[1]) + '   ' + T(m[2])],
-  [/^Floor (\d+) of (\d+) - (.+)$/, m => 'Этаж ' + m[1] + ' из ' + m[2] + ' - ' + T(m[3])],
+  [/^FLOOR (\d+A?) OF (\d+A?)$/, m => 'ЭТАЖ ' + m[1] + ' ИЗ ' + m[2]],
+  [/^(.+?)   (BOSS|FLOOR \d+A? OF \d+A?)$/, m => T(m[1]) + '   ' + T(m[2])],
+  [/^Floor (\d+A?) of (\d+A?) - (.+)$/, m => 'Этаж ' + m[1] + ' из ' + m[2] + ' - ' + T(m[3])],
   [/^SWITCH: (.+)$/, m => 'СМЕНИТЬ: ' + m[1]],
   [/^(.+)  \(your starting weapon\)$/, m => T(m[1]) + '  (стартовое оружие)'],
   [/^(\d+) rounds   ([\d.]+)s reload   (\d+) dmg(   quiet)?$/, m => 'Патронов: ' + m[1] + '  перезар. ' + m[2] + ' с  урон ' + m[3] + (m[4] ? '  тихий' : '')],
@@ -851,6 +1001,18 @@ const WEAPONS = {
 // how hard each gun shoves the shooter back, in pixels per shot (body only: aim and camera never move)
 for (const [id, k] of Object.entries({ p9: 2.6, magnum: 5.5, m18: 1.2, mp5: 1.1, uzi: 1, pump: 7, auto12: 4.5, ar15: 1.7, ak: 2.2, dmr: 4, sniper: 8, lmg: 1.8 })) WEAPONS[id].kick = k;
 
+Object.assign(WEAPONS, {
+  deagle:   { name: 'Gilded .50', cls: 'Heavy pistol', mag: 7, reload: 1.8, delay: .3, auto: false, dmg: 30, spread: .01, speed: 1800, noise: 350, snd: 'gun_magnum', pellets: 1, pierce: 1, kick: 5, desc: 'A gold-plated hand cannon. Seven rounds, and each one goes through a body.' },
+  vector:   { name: 'TDI Vector', cls: 'SMG', mag: 25, reload: 1.5, delay: .05, auto: true, dmg: 7, spread: .045, speed: 1500, noise: 230, snd: 'gun_smg', pellets: 1, pierce: 0, kick: .7, desc: 'Absurd rate of fire and almost no kick. Empties itself in a second.' },
+  scorpion: { name: 'Skorpion', cls: 'Machine pistol', mag: 20, reload: 1.2, delay: .075, auto: true, dmg: 10, spread: .06, speed: 1500, noise: 200, snd: 'gun_smg', pellets: 1, pierce: 0, kick: 1.1, desc: 'Compact, quick to reload, a courier\'s favourite.' },
+  sawedoff: { name: 'Sawed-Off', cls: 'Shotgun', mag: 2, reload: .9, shells: true, delay: .28, auto: false, dmg: 9, spread: .26, speed: 1300, noise: 360, snd: 'gun_shotgun', pellets: 10, pierce: 0, kick: 7, desc: 'Two barrels, ten pellets each. Loads one shell at a time.' },
+  lever:    { name: 'Lever Carbine', cls: 'Rifle', mag: 9, reload: .55, shells: true, delay: .42, auto: false, dmg: 26, spread: .008, speed: 2000, noise: 330, snd: 'gun_rifle', pellets: 1, pierce: 1, kick: 3.5, desc: 'Slow to cycle, hits hard at any range. Loads one round at a time.' },
+  crossbow: { name: 'Crossbow', cls: 'Crossbow', mag: 1, reload: 1.7, delay: .9, auto: false, dmg: 60, spread: .004, speed: 1300, noise: 150, supp: true, snd: 'gun_supp', pellets: 1, pierce: 1, kick: 1.5, desc: 'Whisper-quiet and deadly. One bolt, then reload.' },
+  spas:     { name: 'SPAS-12', cls: 'Shotgun', mag: 8, reload: 2.1, delay: .4, auto: false, dmg: 6, spread: .12, speed: 1350, noise: 340, snd: 'gun_shotgun', pellets: 9, pierce: 0, kick: 6, desc: 'A semi-automatic combat shotgun. Eight shells, no pump.' },
+  fal:      { name: 'FAL', cls: 'Battle rifle', mag: 20, reload: 2.3, delay: .14, auto: true, dmg: 22, spread: .04, speed: 2000, noise: 370, snd: 'gun_rifle', pellets: 1, pierce: 0, heavy: true, kick: 3, desc: 'Hits like a truck. Heavy, and slows you a little.' },
+});
+const AWEAPONS = ['deagle', 'vector', 'scorpion', 'sawedoff', 'lever', 'crossbow', 'spas', 'fal'];     // what the red crates of the A floors hold
+
 const ATTACH = {
   supp:   { name: 'Suppressor', sprite: 'att_supp', desc: 'Shots 73% quieter' },
   extmag: { name: 'Extended Mag', sprite: 'att_extmag', desc: '+50% magazine' },
@@ -914,6 +1076,21 @@ const ITEMS = {
   ricoheal:    { name: 'Second Wind', desc: 'Survive a fatal hit once, then this is spent.' },
 };
 
+Object.assign(ITEMS, {
+  strangekey:  { name: 'Strange Key', desc: 'Fits a lock on this floor that should have stayed shut.' },
+  hushmoney:   { name: 'Hush Money', desc: 'Enemies killed in silence (takedowns and suppressed guns) drop 2 extra coins.' },
+  badge:       { name: 'Stolen Badge', desc: 'Police need 50% longer to notice you.' },
+  casefile:    { name: 'Case File', desc: 'Enemy view cones are always visible, even when you are not sneaking.' },
+  steadyhand:  { name: 'Steady Hand', desc: 'After standing still for a second, your next shots deal +25% damage until you move.' },
+  cooked:      { name: 'Cooked Rounds', desc: 'Burning enemies take 50% more damage from your bullets.' },
+  cuffs:       { name: 'Handcuffs', desc: 'A takedown also stuns every enemy within a short reach for two seconds.' },
+  contraband:  { name: 'Contraband', desc: 'Supply machines sell everything for 30% less.' },
+  syndplate:   { name: 'Syndicate Plate', desc: '+1 maximum armor plate, and restore one plate.' },
+  redtag:      { name: 'Red Tag', desc: 'Every weapon crate you open has a 15% chance to hold an armor plate.' },
+  shellgame:   { name: 'Shell Game', desc: 'Shotguns reload 40% faster.' },
+  quietarrow:  { name: 'Quiet Arrow', desc: 'Suppressed and silent weapons have a 20% chance to not use a round.' },
+});
+
 const ENEMIES = {
   thug:      { name: 'Thug', faction: 'rust', hp: 20, speed: 46, weapon: 'p9', fov: 100, range: 165, react: .5, turn: 6, ai: 'gunner', burst: [1, 2], pause: .65, coins: [1, 2], desc: 'Rank and file of the Rust Dogs. Slow to react and narrow-sighted, but his pistol is just as fast as yours.', tip: 'Come from the side. One ambush shot ends it.' },
   slugger:   { name: 'Slugger', faction: 'rust', hp: 30, speed: 76, weapon: 'bat', fov: 110, range: 150, react: .3, turn: 8, ai: 'rusher', coins: [1, 2], desc: 'Rushes you with a bat the moment he sees you. No gun, no hesitation.', tip: 'Shoot while backing away, or dash past the swing.' },
@@ -932,11 +1109,33 @@ const ENEMIES = {
   convict:   { name: 'Inmate', faction: 'inmate', hp: 24, speed: 86, weapon: 'bat', mel: 'shiv', wlabel: 'Shiv', fov: 115, range: 150, react: .22, turn: 9, ai: 'rusher', reach: 15, wind: .2, cd: .45, coins: [1, 3], desc: 'An escaped test subject with a sharpened bar. Fast and fearless. They are always kept in pairs.', tip: 'Drop the first one before he reaches you. The second is right behind.' },
   butcher:   { name: 'Butcher', faction: 'choir', hp: 80, speed: 66, weapon: 'bat', mel: 'cleaver', wlabel: 'Cleaver', fov: 120, range: 175, react: .3, turn: 7, ai: 'rusher', reach: 25, wind: .42, cd: 1.1, lunge: true, coins: [3, 5], desc: 'Lunges across the room with a cleaver. One hit is enough.', tip: 'His swing is slow to start. Back off and shoot, or dash through the lunge.' },
 };
+Object.assign(ENEMIES, {
+  sicario:   { name: 'Sicario', faction: 'cartel', hp: 26, speed: 66, weapon: 'vector', fov: 110, range: 175, react: .35, turn: 8, ai: 'flanker', burst: [3, 5], pause: .8, coins: [2, 3], dodge: true, desc: 'Cartel gunman with a Vector. Sidesteps the moment you aim at him.', tip: 'Do not hold your aim on him. Fire when he stops.' },
+  enforcer:  { name: 'Enforcer', faction: 'cartel', hp: 55, speed: 52, weapon: 'sawedoff', fov: 100, range: 130, react: .4, turn: 5, ai: 'closer', burst: [1, 2], pause: 1.0, coins: [3, 4], desc: 'Walks straight at you with a sawed-off. Two shells, then he has to reload.', tip: 'Shoot from across the room, then take cover while he reloads.' },
+  courier:   { name: 'Courier', faction: 'cartel', hp: 18, speed: 92, weapon: 'scorpion', fov: 150, range: 200, react: .5, turn: 7, ai: 'lookout', burst: [2, 3], pause: .9, coins: [2, 3], desc: 'Fast and wide-eyed. Runs for the radio and the whole house hears about you.', tip: 'First priority. If he runs, let him go and fight at a door.' },
+  chemist:   { name: 'Chemist', faction: 'cartel', hp: 30, speed: 50, weapon: 'scorpion', fov: 100, range: 190, react: .55, turn: 6, ai: 'grenadier', nadeKind: 'molotov', burst: [2, 3], pause: 1.1, coins: [3, 5], desc: 'Throws cooked-up molotovs at the spot where he last saw you.', tip: 'Leave the circle. Fire does not stop at doors.' },
+  patrolman: { name: 'Patrolman', faction: 'law', hp: 28, speed: 54, weapon: 'deagle', fov: 105, range: 185, react: .45, turn: 7, ai: 'tactical', burst: [1, 2], pause: .8, coins: [2, 3], desc: 'A bought cop with a heavy pistol. Calls it in, then holds an angle.', tip: 'Each shot goes through cover. Do not stand behind a thin wall.' },
+  riot:      { name: 'Riot Officer', faction: 'law', hp: 75, speed: 44, weapon: 'spas', shield: true, fov: 110, range: 150, react: .5, turn: 2.8, ai: 'shield', burst: [1, 2], pause: .9, coins: [4, 5], desc: 'A shield in front and a shotgun behind it.', tip: 'Flank him. Bullets from the side and back go through.' },
+  detective: { name: 'Detective', faction: 'law', hp: 24, speed: 40, weapon: 'lever', fov: 60, range: 290, react: .8, turn: 3.5, ai: 'sniper', burst: [1, 1], pause: 1.4, coins: [3, 4], desc: 'Patient and accurate with a lever carbine. His laser gives him away.', tip: 'When the line locks on, move.' },
+  sergeant:  { name: 'Sergeant', faction: 'law', hp: 48, speed: 56, weapon: 'fal', fov: 100, range: 200, react: .4, turn: 7, ai: 'tactical', nade: 6.5, burst: [2, 4], pause: .8, coins: [4, 5], dodge: true, desc: 'Leads the others, throws grenades at cover and dodges your aim.', tip: 'Break line of sight and ambush him at the corner.' },
+  agent:     { name: 'Halcyon Agent', faction: 'front', hp: 34, speed: 62, weapon: 'ar15', fov: 105, range: 200, react: .35, turn: 8, ai: 'flanker', burst: [2, 4], pause: .8, coins: [3, 4], dodge: true, desc: 'Corporate wetwork in a good suit. Flanks, and sidesteps your aim.', tip: 'Watch your sides. Move after every burst.' },
+  technician:{ name: 'Technician', faction: 'front', hp: 30, speed: 58, weapon: 'scorpion', fov: 120, range: 170, react: .6, turn: 6, ai: 'medic', burst: [1, 2], pause: .9, coins: [3, 4], desc: 'Stays behind the line and patches up the wounded.', tip: 'He undoes your work. Shoot him first.' },
+  sapper:    { name: 'Sapper', faction: 'front', hp: 40, speed: 48, weapon: 'spas', fov: 100, range: 180, react: .55, turn: 6, ai: 'grenadier', burst: [1, 2], pause: 1.0, coins: [3, 5], desc: 'Lobs grenades to flush you out, then finishes the job with a shotgun.', tip: 'Do not hide in the same place twice.' },
+  overseer:  { name: 'Overseer', faction: 'front', hp: 95, speed: 32, weapon: 'fal', fov: 85, range: 210, react: .8, turn: 2.2, ai: 'heavy', burst: [6, 9], pause: 1.4, coins: [5, 7], desc: 'Armored and slow. Holds a corridor with a FAL.', tip: 'Circle behind him. A takedown still works.' },
+  assassin:  { name: 'Assassin', faction: 'syndicate', hp: 26, speed: 80, weapon: 'crossbow', fov: 120, range: 200, react: .3, turn: 9, ai: 'flanker', burst: [1, 1], pause: .6, coins: [4, 5], silent: true, dodge: true, desc: 'Moves without a sound and shoots a crossbow. You will not hear him load.', tip: 'Watch the dark corners. One bolt is enough.' },
+  gunman:    { name: 'Gunman', faction: 'syndicate', hp: 42, speed: 60, weapon: 'deagle', fov: 105, range: 190, react: .35, turn: 8, ai: 'tactical', nade: 7.5, burst: [1, 2], pause: .7, coins: [4, 5], dodge: true, desc: 'A professional. Takes cover, throws grenades and does not panic.', tip: 'Take him from the side, never from the front.' },
+  blade:     { name: 'Blade', faction: 'syndicate', hp: 45, speed: 104, weapon: 'bat', mel: 'cleaver', wlabel: 'Katana', fov: 120, range: 190, react: .2, turn: 10, ai: 'rusher', reach: 22, wind: .22, cd: .5, lunge: true, coins: [4, 5], desc: 'Closes the distance faster than you can back away, and one cut is enough.', tip: 'Dash through his lunge. Do not run in a straight line.' },
+  lieutenant:{ name: 'Lieutenant', faction: 'syndicate', hp: 105, speed: 38, weapon: 'fal', fov: 90, range: 210, react: .7, turn: 2.6, ai: 'heavy', burst: [7, 10], pause: 1.2, coins: [6, 8], desc: 'The Oyabun\'s right hand. Suppresses whole rooms.', tip: 'Behind him is the only place he does not look.' },
+});
 const FACTIONS = {
   rust: { name: 'RUST DOGS', color: '#e8804c', desc: 'Street gang holding the lower floors.' },
   aegis: { name: 'AEGIS SECURITY', color: '#63b6d6', desc: 'Corporate mercenaries. Disciplined.' },
   choir: { name: 'THE CHOIR', color: '#c85ec0', desc: 'The Director\'s personal killers.' },
   inmate: { name: 'INMATES', color: '#e8741e', desc: 'Test subjects who got out of their cells.' },
+  cartel: { name: 'THE CARTEL', color: '#e0b030', desc: 'Drug runners who own the stash houses below the Spire.' },
+  law: { name: 'THE PRECINCT', color: '#4c7be8', desc: 'Police on the cartel\'s payroll.' },
+  front: { name: 'HALCYON HOLDINGS', color: '#52d6b0', desc: 'A clean company that launders the dirty money.' },
+  syndicate: { name: 'THE SYNDICATE', color: '#e84060', desc: 'The ones the Spire\'s owner answered to.' },
 };
 const BOSSES = {
   diesel:   { name: 'DIESEL', title: 'Alpha of the Rust Dogs', faction: 'rust', hp: 700, speed: 44, weapon: 'auto12', coins: 40, desc: 'Charges like a truck and fires a shotgun wide. Stuns himself if he hits a wall.', tip: 'Bait the charge into a wall, then unload.' },
@@ -944,6 +1143,13 @@ const BOSSES = {
   warden:   { name: 'WARDEN', title: 'Aegis Head of Security', faction: 'aegis', hp: 620, speed: 34, weapon: 'ar15', coins: 70, desc: 'Shield up in front while his rifle is raised. Calls reinforcements.', tip: 'Shots in the back hurt far more. Circle him, or strike while he reloads.' },
   director: { name: 'THE DIRECTOR', title: 'Owner of Blackspire', faction: 'choir', hp: 1100, speed: 62, weapon: 'magnum', coins: 150, desc: 'A duellist, then a sniper, then something desperate. His suit deflects almost everything.', tip: 'Take cover from each volley. Right after it he vents and is exposed.' },
 };
+
+Object.assign(BOSSES, {
+  padrino:  { name: 'EL PADRINO', title: 'Boss of the Stash House', faction: 'cartel', hp: 680, speed: 56, weapon: 'vector', coins: 90, desc: 'Hides behind his bodyguards: while any of them lives, his coat stops almost everything. Sprays a Vector and throws molotovs.', tip: 'Kill the bodyguards first. They come back when he is hurt.' },
+  captain:  { name: 'THE CAPTAIN', title: 'Precinct 9, bought and paid for', faction: 'law', hp: 720, speed: 42, weapon: 'deagle', coins: 110, desc: 'Riot shield up while his gun is loaded. Bashes through anything in his way and calls the beat cops.', tip: 'Shots in the back hurt far more. Strike while he reloads.' },
+  chairman: { name: 'THE CHAIRMAN', title: 'Halcyon Holdings', faction: 'front', hp: 940, speed: 66, weapon: 'fal', coins: 130, desc: 'Blinks across the room in a puff of smoke. His suit stops almost everything until he has to recharge.', tip: 'He is exposed for a moment after every blink and after every volley.' },
+  oyabun:   { name: 'THE OYABUN', title: 'Head of the Syndicate', faction: 'syndicate', hp: 1250, speed: 70, weapon: 'deagle', coins: 200, desc: 'Cuts through you with a katana, draws a pair of pistols and calls his killers. Armored until his guns run dry.', tip: 'Step aside from the charge. When the pistols are empty, he cannot hold his guard.' },
+});
 
 const FLOORS = [
   { name: 'THE LOADING DOCKS', sub: 'Floor 1 - Rust Dog territory', theme: 'brick', w: 58, h: 40, count: 22, boss: 'diesel',
@@ -959,6 +1165,27 @@ const FLOORS = [
     mix: { operative: 30, breacher: 14, grenadier: 12, heavy: 10, phantom: 16, shield: 8, marksman: 10 }, floorsA: 'marble', floorsB: 'redcarpet',
     rooms: ['gallery', 'library', 'suite', 'dining', 'lounge', 'gallery', 'security'], ambient: '#8c7c94' },
 ];
+
+const FLOORS_A = [
+  { name: 'THE STASH HOUSE', sub: 'Floor 1A - The Cartel', theme: 'brick', w: 62, h: 44, count: 30, boss: 'padrino',
+    mix: { sicario: 34, enforcer: 18, courier: 14, chemist: 12, thug: 10, hustler: 12 }, floorsA: 'plank', floorsB: 'concrete',
+    rooms: ['warehouse', 'lab', 'kitchen', 'storage', 'lounge', 'garage', 'security'], ambient: '#b89a62' },
+  { name: 'PRECINCT NINE', sub: 'Floor 3A - Bought police', theme: 'office', w: 66, h: 46, count: 32, boss: 'captain',
+    mix: { patrolman: 30, riot: 14, detective: 12, sergeant: 12, sicario: 10, enforcer: 10, chemist: 6 }, floorsA: 'carpet', floorsB: 'concrete',
+    rooms: ['office', 'security', 'breakroom', 'server', 'lounge', 'office', 'storage'], ambient: '#7088c8' },
+  { name: 'HALCYON HOLDINGS', sub: 'Floor 5A - A clean front', theme: 'lab', w: 68, h: 48, count: 34, boss: 'chairman',
+    mix: { agent: 30, technician: 14, sapper: 14, overseer: 8, patrolman: 10, sergeant: 8, riot: 8, detective: 8 }, floorsA: 'labtile', floorsB: 'carpet',
+    rooms: ['office', 'lab', 'server', 'lab', 'breakroom', 'office', 'security'], ambient: '#74d0b8' },
+  { name: 'THE SYNDICATE TOWER', sub: 'Floor 7A - The ones above', theme: 'pent', w: 68, h: 48, count: 36, boss: 'oyabun',
+    mix: { assassin: 24, gunman: 22, blade: 16, lieutenant: 10, agent: 10, overseer: 6, sapper: 6, detective: 6 }, floorsA: 'marble', floorsB: 'redcarpet',
+    rooms: ['gallery', 'library', 'suite', 'dining', 'lounge', 'gallery', 'security'], ambient: '#a8848c' },
+];
+const brA = () => !!(typeof G !== 'undefined' && G.run && G.run.branch === 'A');
+const areaDef = (floor, branch) => ((branch === undefined ? brA() : branch === 'A') ? FLOORS_A : FLOORS)[floor >> 1];
+const floorTag = (floor, branch) => (floor + 1) + ((branch === undefined ? brA() : branch === 'A') ? 'A' : '');
+// the A floors run on the same enemy logic, but there are more of them and they are smarter. 1A is like floor 5, 8A is 1.7x floor 8
+const aCount = n => Math.round((20 + n * .5) * (1 + n * .1));
+const strangeKeyOpen = () => SAVE.unlocks.includes('fastdiesel');
 
 // permanent upgrades for your starting weapon, bought at the workbench (each starter has its own)
 const UPGRADES = {
@@ -995,6 +1222,20 @@ const UNLOCKS = {
   nogear: { name: 'Bare Hands, Bare Walls', desc: 'Defeat Viper without picking up a single artifact.', gives: 'Second Offer', items: ['twinpedestal'] },
   hipfire: { name: 'Hip Fire', desc: 'Kill every enemy on a floor without aiming once.', gives: 'Dead Center', items: ['deadeye'] },
   trigger: { name: 'Trigger Discipline', desc: 'Kill every enemy on a floor without firing a shot.', gives: 'Iron Grip', items: ['longgrip'] },
+  enterA: { name: 'Down the Rabbit Hole', desc: 'Open the cage on floor 5 with the Strange Key.', gives: 'nothing, only a way down' },
+  fastdiesel: { name: 'Speed Run', desc: 'Defeat Diesel less than 3 minutes into a run.', gives: 'The Strange Key', keyUnlock: true },
+  cartelkills: { name: 'Cartel Cleanup', desc: 'Kill 30 cartel members.', gives: 'Hush Money', items: ['hushmoney'], goal: 30, stat: 'k_cartel' },
+  lawkills: { name: 'Internal Affairs', desc: 'Kill 20 officers of Precinct Nine.', gives: 'Stolen Badge', items: ['badge'], goal: 20, stat: 'k_law' },
+  frontkills: { name: 'Hostile Takeover', desc: 'Kill 20 Halcyon employees.', gives: 'Case File', items: ['casefile'], goal: 20, stat: 'k_front' },
+  synkills: { name: 'Loose Ends', desc: 'Kill 15 Syndicate killers.', gives: 'Steady Hand', items: ['steadyhand'], goal: 15, stat: 'k_syndicate' },
+  burnkills: { name: 'Slow Cooked', desc: 'Burn 8 enemies to death.', gives: 'Cooked Rounds', items: ['cooked'], goal: 8, stat: 'burnkills' },
+  captain:  { name: 'Arrest the Arresting', desc: 'Defeat the Captain.', gives: 'Handcuffs', items: ['cuffs'] },
+  chairman: { name: 'Meeting Adjourned', desc: 'Defeat the Chairman.', gives: 'Contraband', items: ['contraband'] },
+  oyabun:   { name: 'End of the Line', desc: 'Defeat the Oyabun.', gives: 'Syndicate Plate', items: ['syndplate'] },
+  redcrates: { name: 'Red Handed', desc: 'Open 6 red weapon crates.', gives: 'Red Tag', items: ['redtag'], goal: 6, stat: 'redcrates' },
+  shotkills: { name: 'Scattered', desc: 'Kill 25 enemies with shotguns.', gives: 'Shell Game', items: ['shellgame'], goal: 25, stat: 'shotkills' },
+  bowkills: { name: 'Silent Hunter', desc: 'Kill 10 enemies with a crossbow.', gives: 'Quiet Arrow', items: ['quietarrow'], goal: 10, stat: 'bowkills' },
+  padrino:  { name: 'Off the Hook', desc: 'Defeat El Padrino.', gives: 'nothing, only pride' },
   powderkeg: { name: 'Demolition Crew', desc: 'Kill 10 enemies with explosions.', gives: 'Powder Keg', items: ['powderkeg'], goal: 10, stat: 'explkills' },
 };
 const TOTAL_FLOORS = FLOORS.length * 2;   // two floors per area, a boss after each pair
@@ -1058,7 +1299,7 @@ function grantUnlock(id) {
   return true;
 }
 const unlockedWeapons = () => BASE_WEAPONS.concat(...SAVE.unlocks.map(u => (UNLOCKS[u] && UNLOCKS[u].weapons) || []));
-const unlockedItems = () => BASE_ITEMS.concat(...SAVE.unlocks.map(u => (UNLOCKS[u] && UNLOCKS[u].items) || []));
+const unlockedItems = () =>  BASE_ITEMS.concat(...SAVE.unlocks.map(u => (UNLOCKS[u] && UNLOCKS[u].items) || []));
 
 // ---------------------------------------------------------------- level: grid, collision, sight, paths, generation
 const T_FLOOR = 0, T_WALL = 1, T_WINDOW = 2, T_DOOR = 3;
@@ -1078,7 +1319,7 @@ const PROPS = {
   arcade: { w: 1, h: 1, block: 'full', glow: '#63b6d6' }, slot: { w: 1, h: 1, block: 'full', glow: '#f2a92b' }, jukebox: { w: 1, h: 1, block: 'full', glow: '#c85ec0' },
   speaker: { w: 1, h: 1, block: 'full' }, car: { w: 4, h: 2, block: 'low' }, car_red: { w: 4, h: 2, block: 'low' }, van: { w: 4, h: 2, block: 'full' },
   pallet: { w: 1, h: 1, block: 'none', flat: true }, lamp: { w: 1, h: 1, block: 'none', light: true, hp: 1 }, rug: { w: 4, h: 2, block: 'none', flat: true },
-  wcrate: { w: 2, h: 1, block: 'low' }, pedestal: { w: 1, h: 1, block: 'low' },
+  wcrate: { w: 2, h: 1, block: 'low' }, cage: { w: 2, h: 1, block: 'low' }, pedestal: { w: 1, h: 1, block: 'low' },
   workbench: { w: 3, h: 1, block: 'low' }, dummy: { w: 1, h: 1, block: 'none' }, computer: { w: 2, h: 1, block: 'low' },
 };
 
@@ -1484,8 +1725,9 @@ function roomHops(L, a, b) {
 }
 
 function genFloor(floorNo, seed) {
-  const def = FLOORS[floorNo >> 1], rng = makeRng(seed);      // two floors per area, then its boss
-  const sc = floorNo === 0 ? .8 : .9, FW = Math.round(def.w * sc), FH = Math.round(def.h * sc);
+  const A = brA(), def = areaDef(floorNo), rng = makeRng(seed);      // two floors per area, then its boss
+  const keyFloor = !A && floorNo === 4 && strangeKeyOpen();
+  const sc = floorNo === 0 && !A ? .8 : .9, FW = Math.round(def.w * sc), FH = Math.round(def.h * sc);
   const L = new Level(FW, FH, def.theme);
   L.ambient = def.ambient;
   // binary space partition
@@ -1509,9 +1751,9 @@ function genFloor(floorNo, seed) {
   const corners = L.rooms.filter(r => (r.x <= 2 || r.x + r.w >= FW - 2) && (r.y + r.h >= FH - 2));
   const corners4 = L.rooms.filter(r => (r.x <= 2 || r.x + r.w >= FW - 2) && (r.y <= 2 || r.y + r.h >= FH - 2));
   // floor 1: you always start in a corner, and the one weapon box is in the opposite corner
-  const start = floorNo === 0 && corners4.length >= 2 ? rng.pick(corners4) : rng.pick(corners.length ? corners : L.rooms);
+  const start = floorNo === 0 && !A && corners4.length >= 2 ? rng.pick(corners4) : rng.pick(corners.length ? corners : L.rooms);
   let oppRoom = null;
-  if (floorNo === 0) {
+  if (floorNo === 0 && !A) {
     const cands = corners4.length >= 2 ? corners4.filter(r => r !== start) : L.rooms.filter(r => r !== start);
     const sx = start.x + start.w / 2, sy = start.y + start.h / 2;
     oppRoom = cands.sort((a, b) => dist(b.x + b.w / 2, b.y + b.h / 2, sx, sy) - dist(a.x + a.w / 2, a.y + a.h / 2, sx, sy))[0];
@@ -1599,7 +1841,12 @@ function genFloor(floorNo, seed) {
 
   const F = furnisher(L, rng, reserved);
   // loot first so it always fits
-  const far = rng.shuffle(L.rooms.filter(r => r !== start)).sort((a, b) => a.depth - b.depth);
+  // the cage room: only once the Strange Key is unlocked, a separate dead-end room with a locked cage in the wall
+  if (keyFloor) {
+    const cc = L.rooms.filter(r => r !== start && r !== exitRoom && r.w >= 6 && r.h >= 5);
+    L.cageRoom = rng.shuffle(cc).sort((a, b) => b.depth - a.depth)[0] || null;
+  }
+  const far = rng.shuffle(L.rooms.filter(r => r !== start && r !== L.cageRoom)).sort((a, b) => a.depth - b.depth);
   const placeIn = (rooms, kind, sides, extra) => {
     for (const r of rooms) {
       const d = PROPS[kind];
@@ -1614,19 +1861,30 @@ function genFloor(floorNo, seed) {
   const mid = far.filter(r => r.depth >= 1);
   const pickRooms = () => rng.shuffle(mid.slice());
   L.crates = [];
-  if (floorNo === 0) { const p = placeIn([oppRoom, ...far.filter(r => r !== oppRoom)], 'wcrate', 'any', { loot: true }); if (p) L.crates.push(p); }
-  else for (let i = 0, n = rng.chance(.45) ? 3 : 2; i < n; i++) { const p = placeIn(i === 0 ? far.slice(0, 3) : pickRooms(), 'wcrate', 'any', { loot: true }); if (p) L.crates.push(p); }
+  if (floorNo === 0 && !A) { const p = placeIn([oppRoom, ...far.filter(r => r !== oppRoom)], 'wcrate', 'any', { loot: true }); if (p) L.crates.push(p); }
+  else for (let i = 0, n = rng.chance(.45) ? 3 : 2; i < n; i++) { const p = placeIn(i === 0 ? far.slice(0, 3) : pickRooms(), 'wcrate', 'any', A ? { loot: true, red: true, sprite: 'p_wcrate_red', idle: 'p_wcrate_red' } : { loot: true }); if (p) L.crates.push(p); }
   L.pedestals = [];
-  const nPed = rng.chance(.05) ? 2 : 1;   // one artifact per floor, 5% for a second
+  const nPed = keyFloor ? 2 : rng.chance(.05) ? 2 : 1;   // one artifact per floor, 5% for a second. With the Strange Key unlocked, floor 5 has exactly two: one normal, one the key
+  L.keyFloor = keyFloor;
   for (let i = 0; i < nPed; i++) { const p = placeIn(rng.shuffle(far.slice(Math.floor(far.length / 2) * i, i ? far.length : Math.ceil(far.length / 2))), 'pedestal', 'any', { loot: true }) || placeIn(pickRooms(), 'pedestal', 'any', { loot: true }); if (p) L.pedestals.push(p); }
   L.vendor = rng.chance(.55) ? placeIn(pickRooms(), 'vending', 'n', { shop: true }) : null;   // the supply machine is only on 55% of floors
   placeIn([start], 'locker', 'n');
 
-  for (const r of L.rooms) if (r !== start) furnishRoom(L, F, rng, r);
+  if (L.cageRoom) {
+    let cr = L.cageRoom;
+    const tryCage = r => { const mid = r.x + (r.w >> 1) - 1; for (let k = 0; k < r.w; k++) for (const dx of k ? [k, -k] : [0]) { const x = mid + dx; if (x < r.x + 1 || x > r.x + r.w - 3) continue; const q = F.tryPlace('cage', x, r.y, { cage: true }); if (q) return q; } return null; };
+    L.cage = tryCage(cr);
+    if (!L.cage) for (const alt of rng.shuffle(L.rooms.filter(r => r !== start && r !== exitRoom && r !== cr && r.w >= 6 && r.h >= 5))) { L.cage = tryCage(alt); if (L.cage) { L.cageRoom = cr = alt; break; } }
+    for (const [tx, ty] of [[cr.x + 1, cr.y + 1], [cr.x + cr.w - 2, cr.y + 1], [cr.x + 1, cr.y + cr.h - 2], [cr.x + cr.w - 2, cr.y + cr.h - 2]]) F.tryPlace('lamp', tx, ty);
+    L.lights.push({ x: (cr.x + cr.w / 2) * TILE, y: (cr.y + cr.h / 2) * TILE, r: Math.max(cr.w, cr.h) * TILE * .8, color: '#ff3a2a', on: true, soft: true, room: cr.id });
+    L.rooms.forEach(r => { if (r === cr) r.noEnemies = true; });
+  }
+  for (const r of L.rooms) if (r !== start && r !== L.cageRoom) furnishRoom(L, F, rng, r);
   F.wall(start, ['crate', 'barrel', 'lamp'], 2);
 
   // wall decor and room lights
   for (const r of L.rooms) {
+    if (r === L.cageRoom) continue;
     const tint = def.theme === 'club' ? rng.pick(['#e070d0', '#70c0ff', '#a080ff']) : def.theme === 'office' ? '#d8e8ff' : def.theme === 'pent' ? '#ffd8a0' : '#ffc890';
     const nx = r.w > 14 ? 2 : 1;
     for (let i = 0; i < nx; i++) L.lights.push({ x: (r.x + r.w * (i + .5) / nx) * TILE, y: (r.y + r.h / 2) * TILE, r: Math.max(r.w, r.h) * TILE * .62, color: tint, on: rng.chance(.88), soft: true, room: r.id });
@@ -1649,14 +1907,14 @@ function genFloor(floorNo, seed) {
 }
 
 function spawnEnemies(L, floorNo, rng) {
-  const def = Object.assign({}, FLOORS[floorNo >> 1]);
-  def.count = Math.round(def.count * (floorNo === 0 ? .5 : floorNo % 2 ? .78 : .66));   // 8 floors in a run: each one is shorter
-  const rooms = L.rooms.filter(r => r !== L.startRoom).sort((a, b) => a.depth - b.depth);
+  const A = brA(), def = Object.assign({}, areaDef(floorNo));
+  def.count = A ? aCount(floorNo) : Math.round(def.count * (floorNo === 0 ? .5 : floorNo % 2 ? .78 : .66));   // 8 floors in a run: each one is shorter
+  const rooms = L.rooms.filter(r => r !== L.startRoom && r !== L.cageRoom).sort((a, b) => a.depth - b.depth);
   const totalArea = rooms.reduce((s, r) => s + r.w * r.h, 0);
   const types = Object.keys(def.mix);
   // floors 5-6: one or two pairs of inmates, each pair alone in a room with nobody else
   const cRooms = new Set();
-  if (floorNo === 4 || floorNo === 5) {
+  if (!A && (floorNo === 4 || floorNo === 5)) {
     const cand = rng.shuffle(rooms.filter(r => r.depth > 1 && r.w * r.h >= 36));
     for (let k = 0, n = rng.chance(.4) ? 2 : 1; k < n && k < cand.length; k++) cRooms.add(cand[k]);
   }
@@ -1687,7 +1945,7 @@ function spawnEnemies(L, floorNo, rng) {
       types.forEach((t, k) => { if (r.depth > 1 || k < 2) pool[t] = def.mix[t]; });
       let type = rng.weighted(pool);
       const same = L.spawns.filter(s => s.type === type).length;
-      if ((type === 'heavy' && same >= 3) || (type === 'lookout' && same >= 3) || (type === 'medic' && same >= 3) || (type === 'marksman' && same >= 4)) type = types[0];
+      if ((type === 'heavy' && same >= 3) || (type === 'lookout' && same >= 3) || (type === 'medic' && same >= 3) || (type === 'marksman' && same >= 4) || (['overseer', 'lieutenant', 'riot', 'detective'].includes(type) && same >= 3 + (floorNo >> 1))) type = types[0];
       const x = tx * TILE + 8, y = ty * TILE + 8;
       // look along the longest open direction, with a little variety
       let best = 0, bl = -1;
@@ -1706,7 +1964,7 @@ function spawnEnemies(L, floorNo, rng) {
     }
   });
   // floor 7: a few butchers, each in a different room
-  if (floorNo === 6) {
+  if (!A && floorNo === 6) {
     const cand = rng.shuffle(rooms.filter(r => r.depth > 1));
     for (let k = 0, n = rng.chance(.35) ? 3 : 2; k < n && k < cand.length; k++) {
       const f = rng.shuffle(L.freeTiles(cand[k], 1).filter(([x, y]) => dist(x * TILE, y * TILE, L.spawn.x, L.spawn.y) > 170))[0];
@@ -1717,7 +1975,7 @@ function spawnEnemies(L, floorNo, rng) {
 
 // ---------------------------------------------------------------- boss arenas and the base
 function genArena(floorNo, seed) {
-  const def = FLOORS[floorNo >> 1], area = floorNo >> 1, rng = makeRng(seed ^ 0x5eed);
+  const def = areaDef(floorNo), area = floorNo >> 1, rng = makeRng(seed ^ 0x5eed);
   const L = new Level(34, 24, def.theme);
   L.ambient = def.ambient;
   const room = { x: 2, y: 3, w: 30, h: 18, depth: 0, type: 'arena' };
@@ -1923,7 +2181,7 @@ function fireBullets(x, y, ang, s, owner, opt = {}) {
       x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ox: x, oy: y, dmg: s.dmg * (opt.dmgMul || 1), owner,
       pierce: isP ? s.pierce + (has('piercing') ? 1 : 0) : 0, bounces: isP && has('rubber') ? 2 : 0, bounced: 0,
       hit: new Set(), life: 1.2, trail: [{ x: x + ux + Math.cos(ang) * (sup ? 18 : 9), y: y + uy + Math.sin(ang) * (sup ? 18 : 9) }], src: opt.src,
-      sid: opt.sid, stw: isP && !!opt.starter, lock: opt.deadeye, ads: isP && G.player.ads > .6, supp: isP && !!s.supp, long: isP && has('longarm'), bend: isP && has('bending'),
+      sid: opt.sid, wid: isP ? opt.wid : undefined, stw: isP && !!opt.starter, lock: opt.deadeye, ads: isP && G.player.ads > .6, supp: isP && !!s.supp, long: isP && has('longarm'), bend: isP && has('bending'),
     });
     if (isP && opt.od) { const b = G.bullets[G.bullets.length - 1]; b.pierce = 99; b.od = true; b.dmg *= 1.15; }
   }
@@ -2096,7 +2354,11 @@ function bulletHits(b, e, x, y) {
   let dmg = b.dmg;
   if (e.boss && bossArmored(e)) {                              // plated: only a trickle gets through until he opens up
     dmg *= .08; FX.spark(x, y - 6); sfx('hit_metal', { x, y, vol: .6 }); e.armT = .12;
-  } else if (e.type === 'warden' && Math.abs(angDiff(e.face, ang)) < 1.0) dmg *= 1.8;   // from behind
+  } else if ((e.type === 'warden' || e.type === 'captain') && Math.abs(angDiff(e.face, ang)) < 1.0) dmg *= 1.8;   // from behind
+  if (b.owner === 'p') {
+    if (has('cooked') && e.burnT > 0) dmg *= 1.5;
+    if (has('steadyhand') && (G.player.stillT || 0) > .8) dmg *= 1.25;
+  }
   const unaware = !e.boss && e.state !== 'combat';
   if (unaware) dmg *= has('ambush') ? 3.2 : 2;
   if (b.lock === e && !e.boss) dmg = Math.max(dmg, e.hp + 1);          // Dead Center: a bullet placed on the target kills it
@@ -2184,6 +2446,11 @@ function killEnemy(e, ang, how) {
     { const cw = curWeapon(); cw.magKills = (cw.magKills || 0) + 1; }
   }
   if (how === 'blast' && G.explCtx) G.explCtx.kills++;
+  { const fc = e.boss ? null : e.def.faction;
+    if (!e.summoned && (fc === 'cartel' || fc === 'law' || fc === 'front' || fc === 'syndicate')) bumpProg('k_' + fc, 1);
+    if (how === 'burn') bumpProg('burnkills', 1);
+    if (kb && kb.wid && WEAPONS[kb.wid]) { if (WEAPONS[kb.wid].pellets > 1) bumpProg('shotkills', 1); if (kb.wid === 'crossbow') bumpProg('bowkills', 1); }
+    if (has('hushmoney') && !e.boss && (how === 'takedown' || (kb && kb.supp))) dropCoins(e.x, e.y, 2); }
   P.rhythm = Math.min(5, (P.rhythm || 0) + 1);
   if (how === 'takedown' && has('pickpocket')) dropCoins(e.x, e.y, 3);
   if (how === 'blast' && has('powderkeg') && Math.random() < .5 && (G.kegDepth || 0) < 3 && !e.boss) {
@@ -2392,8 +2659,8 @@ function startReload() {
   if (P.reloadT > 0 || w.ammo >= s.mag) return;
   let rl = s.reload;
   if (w.ammo > 0 && has('tactical')) rl *= .8;
-  P.shellRh = 1;
-  if (has('rhythm') && P.rhythm) { P.shellRh = 1 - .1 * P.rhythm; rl *= P.shellRh; P.rhythm = 0; }
+  P.shellRh = has('shellgame') && s.pellets > 1 ? .6 : 1; rl *= P.shellRh;
+  if (has('rhythm') && P.rhythm) { { const rk = 1 - .1 * P.rhythm; P.shellRh *= rk; rl *= rk; } P.rhythm = 0; }
   if (w.ammo === 0 && has('chambered') && w.magKills > 0) w.chamber = (w.chamber || 0) + 1;   // only this weapon's magazine grows
   w.magKills = 0;
   P.reloadDur = P.reloadT = rl;
@@ -2447,6 +2714,7 @@ function tryFire() {
   if (G.run) G.run.stats.shots++;
   P.fireCd = s.delay; P.clickBuf = 0; P.shotT = .08; P.coldT = Math.min(P.coldT, 0);
   if (w.id === 'sniper' && P.ads > .3) { P.ads = Math.max(0, P.ads - .45); G.timers.push({ t: .5, fn: () => sfx('swap', { rate: .65, vol: .7 }) }); }
+  if (has('quietarrow') && s.supp && Math.random() < .2) { w.ammo = Math.min(s.mag, w.ammo + 1); }
   if (has('refund') && w.starter && Math.random() < .275) { w.ammo = Math.min(s.mag, w.ammo + 5); sfx('casing1', { vol: .6, rate: 1.3 }); }
   if (w.ammo === 0) P.autoReload = .28;
   return true;
@@ -2569,6 +2837,7 @@ function updateTakedown(dt) {
   if (!T.killed && T.t >= .24) {
     T.killed = true; e.held = false;
     killEnemy(e, T.a, 'takedown');
+    if (has('cuffs')) for (const o of G.enemies) if (!o.dead && o !== e && !o.boss && dist(o.x, o.y, e.x, e.y) < 46) { o.stunT = Math.max(o.stunT, 2); setIcon(o, 'ic_stun', 2); }
     if (has('coldblood')) P.coldT = 4;
   }
   if (T.t >= .42) P.take = null;
@@ -2619,6 +2888,7 @@ function interactTarget() {
     const d = dist(P.x, P.y, clamp(P.x, p.x, p.x + p.w), clamp(P.y, p.y, p.y + p.h));
     if (p.kind === 'locker' && !(P.lockerBan > 0)) consider(d + 6, { type: 'hide', p, label: 'Hide', x: p.x + 8, y: p.y - 18 });
     if (p.kind === 'wcrate') consider(d + 2, { type: 'crate', p, label: 'Open crate', x: p.x + p.w / 2, y: p.y - 6 });
+    if (p.kind === 'cage') consider(d + 2, { type: 'cage', p, label: has('strangekey') ? 'Unlock the door' : 'Locked. Needs a key', x: p.x + p.w / 2, y: p.y - 12 });
     if (p.kind === 'vending' && p.shop) consider(d + 2, { type: 'shop', p, label: 'Supply machine', x: p.x + 8, y: p.y - 20 });
   }
   if (G.mode === 'base') {
@@ -2661,6 +2931,13 @@ function interact() {
     }
     case 'item': takeItem(t.k.id); t.k.dead = true; G.pickups = G.pickups.filter(k => !(k.dead || (t.k.group && k.group === t.k.group))); break;
     case 'crate': if (G.tut) tutOpenCrate(t.p); else openCrate(t.p); break;
+    case 'cage':
+      if (!has('strangekey')) { toast('The door is locked. Something on this floor must fit it.', '#e8604c'); sfx('door', { rate: .7 }); break; }
+      if (G.ride) break;
+      sfx('door', { rate: .6 }); sfx('reload_in');
+      toast('The key turns. The floor drops away...', '#e84060');
+      beginRide(() => { delete G.run.items.strangekey; G.run.branch = 'A'; G.run.floor = 0; G.run.seed = (Math.random() * 1e9) | 0; grantUnlock('enterA'); loadFloor(0, false); });
+      break;
     case 'shop': openShop(t.p); break;
     case 'bench': UI.open('bench'); break;
     case 'computer': UI.open('computer'); break;
@@ -2712,6 +2989,7 @@ function updatePlayer(dt) {
   const ml = Math.hypot(mx, my) || 1; mx /= ml; my /= ml;
   P.sneaking = !(G.tut && G.tut.noSneak) && (k.has('ShiftLeft') || k.has('ShiftRight') || k.has('KeyC'));
   P.moving = !!(mx || my);
+  P.stillT = P.moving ? 0 : (P.stillT || 0) + dt;
   // calm: nobody is searching and nobody has been in sight for 5 seconds -> move faster
   P.calmCheck = (P.calmCheck || 0) - dt;
   if (P.calmCheck <= 0) {
@@ -2820,7 +3098,7 @@ function makeEnemy(sp) {
     reactT: 0, burstLeft: 0, burstCd: 0, fireCd: 0, ammo: wid ? WEAPONS[wid].mag : 0, reloadT: 0, path: null, pathI: 0, repathT: 0,
     home: { x: sp.x, y: sp.y }, patrol: sp.patrol, pi: 0, waitT: Math.random() * 2, strafeDir: Math.random() < .5 ? -1 : 1, strafeT: 0,
     stunT: 0, burnT: 0, hurtT: 0, iconT: 0, icon: null, lookT: 0, searchPts: null, anim: Math.random() * 4, moving: false, grenadeT: 3, abilityT: 2,
-    laserT: 0, alerted: false, shieldUp: sp.type === 'shield', thinkT: Math.random() * .2, hitY: sp.boss ? [0, -7, -14] : null, hitR: sp.boss ? 10 : 5.5,
+    laserT: 0, alerted: false, shieldUp: sp.type === 'shield' || !!def.shield, thinkT: Math.random() * .2, hitY: sp.boss ? [0, -7, -14] : null, hitR: sp.boss ? 10 : 5.5,
     swingT: 0, aimErr: 0,
   };
 }
@@ -2901,7 +3179,7 @@ function alertEnemy(e, x, y) {
 
 function enterCombat(e) {
   if (e.state === 'combat' || e.boss) return;
-  const slow = (e.alerted ? .4 : 1) * (G.run && G.run.floor === 0 ? 1.45 : 1);   // the very first floor is forgiving
+  const slow = (e.alerted ? .4 : 1) * (G.run && G.run.floor === 0 && !brA() ? 1.45 : 1);   // the very first floor is forgiving
   e.state = 'combat'; e.meter = 1; e.lostT = 0; e.alerted = true; e.path = null;
   e.reactT = e.def.react * slow * (.85 + Math.random() * .3);
   setIcon(e, 'ic_alert', 1.1);
@@ -3056,13 +3334,13 @@ function handleFire(e, dt, target, canFire) {
   if (e.burstLeft <= 0) {
     if (e.burstCd > 0) return;
     e.burstLeft = def.burst[0] + Math.floor(Math.random() * (def.burst[1] - def.burst[0] + 1));
-    e.aimErr = (Math.random() - .5) * (G.run && G.run.floor === 0 ? .14 : .09);
+    e.aimErr = (Math.random() - .5) * (G.run && G.run.floor === 0 && !brA() ? .14 : .09);
   }
   if (e.fireCd <= 0) {
     enemyShoot(e, target + e.aimErr);
     e.ammo--; e.burstLeft--;
     e.fireCd = Math.max(w.delay, .1) * (w.auto ? 1.2 : 1.6);
-    if (e.burstLeft <= 0) e.burstCd = def.pause * (.8 + Math.random() * .5) * (G.run && G.run.floor === 0 ? 1.4 : 1);
+    if (e.burstLeft <= 0) e.burstCd = def.pause * (.8 + Math.random() * .5) * (G.run && G.run.floor === 0 && !brA() ? 1.4 : 1);
     if (e.ammo <= 0) { e.reloadT = w.shells ? 2.2 : w.reload; e.burstLeft = 0; e.coverPt = null; e.reloadDur = e.reloadT; if (!w.shells) FX.magazine(e.x, e.y, e.face); sfx('reload_out', { x: e.x, y: e.y, range: 240 }); }
   }
 }
@@ -3082,6 +3360,16 @@ function combat(e, dt) {
   }
   const toT = Math.atan2(e.lastSeen.y - e.y, e.lastSeen.x - e.x);
   e.moving = false;
+  // the A floors are smarter: some enemies sidestep the moment you hold your aim on them
+  if (def.dodge && !e.boss) {
+    e.dodgeCd = (e.dodgeCd || 0) - dt;
+    if (e.dodgeT > 0) { e.dodgeT -= dt; e.moving = true; step(e, e.dodgeV.x, e.dodgeV.y, dt); }
+    else if (e.dodgeCd <= 0 && e.seeing && d < 260 && (input.down || input.rdown || P.ads > .4) && Math.abs(angDiff(P.aim, Math.atan2(e.y - P.y, e.x - P.x))) < .09) {
+      const sd = Math.random() < .5 ? 1 : -1, sp = def.speed * 3.2;
+      e.dodgeT = .2; e.dodgeCd = 1.3 + Math.random() * .8; e.dodgeV = { x: -Math.sin(toT) * sd * sp, y: Math.cos(toT) * sd * sp };
+      sfx('dash', { x: e.x, y: e.y, vol: .4, rate: 1.6 });
+    }
+  }
 
   if (def.ai === 'rusher') {
     if (e.swingT > 0) {
@@ -3191,7 +3479,7 @@ function combat(e, dt) {
     case 'grenadier':
       e.grenadeT -= dt;
       if (e.grenadeT <= 0 && d > 60 && d < 210 && (!e.seeing || behindCover(e.x, e.y, P.x, P.y) || Math.random() < .25 * dt)) {
-        throwGrenade(e.x, e.y, e.lastSeen.x + (Math.random() - .5) * 16, e.lastSeen.y + (Math.random() - .5) * 16, e.type);
+        throwGrenade(e.x, e.y, e.lastSeen.x + (Math.random() - .5) * 16, e.lastSeen.y + (Math.random() - .5) * 16, e.type, def.nadeKind || 'grenade');
         e.grenadeT = 5.5; e.burstCd = .8; setIcon(e, 'ic_alert', .5);
       }
       if (seekCover()) break;
@@ -3202,6 +3490,10 @@ function combat(e, dt) {
       e.suppress = e.burstLeft > 0;
       if (e.suppress && e.lostT < 1.2) canFire = aimed;
       break;
+  }
+  if (def.nade && def.ai !== 'grenadier') {                    // sergeants and gunmen throw a grenade to flush you out of cover
+    e.grenadeT -= dt;
+    if (e.grenadeT <= 0 && d > 70 && d < 210 && (!e.seeing || !clear)) { throwGrenade(e.x, e.y, e.lastSeen.x, e.lastSeen.y, e.type); e.grenadeT = def.nade * (.8 + Math.random() * .4); setIcon(e, 'ic_alert', .5); }
   }
   if (!clear) canFire = false;                                // never shoot at a car or a wall
   handleFire(e, dt, def.ai === 'heavy' && e.suppress ? e.face : toT, canFire);
@@ -3300,6 +3592,7 @@ function updateEnemy(e, dt) {
       if (P.sneaking) t *= 1.35;
       if (!P.moving) t *= has('shadowhem') ? 1.6 : 1.1;
       if (has('cloak')) t *= 1.3;
+      if (has('badge') && e.def.faction === 'law') t *= 1.5;
       const gs = gunSize();                                  // a big weapon in your hands gets you noticed
       if (gs > .5 && !P.hidden) { t /= 1 + gs * .9; if (gs >= 1.2 && e.meter > .3 && !e.gunAlert) { e.gunAlert = true; e.alerted = true; setIcon(e, 'ic_alert', .8); } }
       if (e.alerted) t *= .3;      // someone who knows you are around is almost never caught off guard
@@ -3458,6 +3751,7 @@ function endBossCut(skipped) {
     FX.smoke(CX, CY - 4, 30, 46, 1.5);
     FX.rings.push({ x: CX, y: CY, r: 70, t: 0 }); FX.rings.push({ x: CX, y: CY, r: 38, t: .12, faint: true });
     FX.flash(CX, CY - 8, 140, '#ffe8c0', .25);
+    FX.flash(CX, CY - 8, 320, '#fff4de', .35); G.hitstop = Math.max(G.hitstop, .22); G.damageFlash = Math.max(G.damageFlash || 0, .0);
     if (SAVE.settings.shake) { G.shake = Math.max(G.shake, .75); punch(-Math.PI / 2, 4); }
     sfx('explosion', { vol: .9, rate: .6, fixed: true }); sfx('door_kick', { vol: 1, rate: .55 }); sfx('neck', { vol: .9, rate: .5 }); sfx('death1', { vol: .7, rate: .6 });
     for (let k = 0; k < 3; k++) G.timers.push({ t: .06 + k * .07, fn: () => sfx('hit_flesh1', { vol: .8, rate: .5 + k * .08 }) });
@@ -3481,12 +3775,20 @@ function endBossCut(skipped) {
 }
 
 function updateCut(realDt) {
-  const dt = realDt / CUT_SLOW;                          // everything runs in slower "story time"
+  const c0 = G.cut, slowK = c0 && c0.t > 16.15 ? .4 : 1;      // the last instant before the landing drags
+  const dt = realDt / CUT_SLOW * slowK;                  // everything runs in slower "story time"
   const c = G.cut, P = G.player, L = G.level, n = c.npc, CX = CUT_AX, CY = CUT_CY;
   c.t += dt;
   const t = c.t, once = (k, at, fn) => { if (t >= at && !c.said[k]) { c.said[k] = 1; fn(); } };
   if (t > .5 && (input.pressed.has('Space') || input.pressed.has('Enter'))) { endBossCut(true); return; }
   c.fade = clamp(1 - t / 1.3, 0, 1);
+  // camera work: starts on the caller, drifts down as the lift arrives, then rises to frame the middle of the room for the landing
+  { const ez = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+    let cy = 244 + t * 1.2;
+    cy = lerp(cy, 284, ez((t - 8.6) / 1.6));
+    cy = lerp(cy, CY + 22, ez((t - 13.0) / 2.6));
+    if (t > 15.7) cy -= (t - 15.7) * 4;
+    c.cy = cy; c.cx = CUT_AX + Math.sin(t * .35) * 3 * (t < 13 ? 1 : 0); }
   c.bars = clamp(t / 1.0, 0, 1);
   n.anim += dt * 7; n.jolt = Math.max(0, n.jolt - realDt);
   P.shotT = Math.max(0, (P.shotT || 0) - realDt); P.kickT = Math.max(0, (P.kickT || 0) - realDt * 9);
@@ -3594,6 +3896,8 @@ function cutDrawList(list) {
   if (!n.gone) list.push([n.y, () => drawCutNpc(c)]);
   if (c.boss_z < 330 && c.boss_z > 0) list.push([CY + 40, () => {
     const z = c.boss_z;
+    ctx.fillStyle = 'rgba(255,230,190,.28)';
+    for (const dx of [-11, -6, 6, 11]) ctx.fillRect(CX + dx, CY + 4 - z - 44 - (dx & 3) * 6, 1, 26 + (dx & 7) * 3);     // speed lines
     spr(ctx, 'c_diesel_f_i0', CX, CY + 4 - z - 26, false, false, .12);
     spr(ctx, 'c_diesel_f_i0', CX, CY + 4 - z - 13, false, false, .25);
     spr(ctx, 'c_diesel_f_i0', CX, CY + 4 - z);
@@ -3690,7 +3994,12 @@ function summon(types) {
   sfx('elevator', { vol: .8 });
 }
 
+const bodyguards = () => G.enemies.some(o => !o.dead && o.bodyguard);
+function summonG(types) { const n0 = G.enemies.length; summon(types); for (let i = n0; i < G.enemies.length; i++) G.enemies[i].bodyguard = true; }
 function bossArmored(e) {
+  if (e.type === 'padrino') return bodyguards();
+  if (e.type === 'oyabun') return !(e.reloadT > 0);
+  if (e.type === 'chairman') return !(e.exposeT > 0);
   if (e.type === 'viper') return !(e.reloadT > 0);
   if (e.type === 'director') return !(e.exposeT > 0);
   return false;
@@ -3721,7 +4030,7 @@ function updateBoss(e, dt) {
   if (P.dead) { e.moving = false; return; }
   const d = dist(e.x, e.y, P.x, P.y);
   const toT = Math.atan2(e.lastSeen.y - e.y, e.lastSeen.x - e.x);
-  const turn = e.type === 'warden' ? 2.2 : e.type === 'diesel' ? 4 : 9;
+  const turn = e.type === 'warden' ? 2.2 : e.type === 'captain' ? 2.4 : e.type === 'diesel' ? 4 : 9;
   if (e.act !== 'charge') e.face = turnTo(e.face, toT, turn * dt);
   e.actT = (e.actT === undefined ? 1.2 : e.actT) - dt;
   e.fireCd -= dt; e.abilityT -= dt; e.moving = false; if (e.exposeT > 0) e.exposeT -= dt; if (e.armT > 0) e.armT -= dt;
@@ -3863,6 +4172,116 @@ function updateBoss(e, dt) {
       if (e.abilityT <= 0) { e.abilityT = 4.5; for (let i = 0; i < 3; i++) throwGrenade(e.x, e.y - 4, P.x + (i - 1) * 36 * Math.cos(toT + 1.57), P.y + (i - 1) * 36 * Math.sin(toT + 1.57), e.type); }
     }
   }
+
+  // ---- the bosses of the A floors
+  else if (e.type === 'padrino') {
+    // untouchable while a bodyguard stands; the guard returns when he is hurt
+    const guarded = bodyguards();
+    if (!e.g1) { e.g1 = true; summonG(['sicario', 'enforcer']); FX.popup(e.x, e.y - 34, 'GUARDS!', '#e0b030'); }
+    if ((frac < .6 && !e.g2) || (frac < .3 && !e.g3)) { if (!e.g2) e.g2 = true; else e.g3 = true; summonG(frac < .3 ? ['sicario', 'sicario', 'courier'] : ['enforcer', 'sicario']); FX.popup(e.x, e.y - 34, 'MORE GUARDS!', '#e0b030'); }
+    if (e.wasGuarded && !guarded) { FX.popup(e.x, e.y - 34, 'EXPOSED', '#84e04c'); sfx('swap', { x: e.x, y: e.y, rate: .6 }); }
+    e.wasGuarded = guarded;
+    chase(e.def.speed * (frac < .35 ? 1.25 : 1), guarded ? 150 : 100);
+    if (e.fireCd <= 0 && e.seeing && aimed && d < 200 && burstReady(e, dt)) {
+      e.idleGun = 0; e.burst = (e.burst || 0) + 1;
+      bossShot(e, toT + (Math.random() - .5) * .12, 'vector');
+      e.fireCd = e.burst % 6 === 0 ? (guarded ? 1.3 : .95) : .085;
+    }
+    if (e.abilityT <= 0 && d > 40) { e.abilityT = frac < .5 ? 4.2 : 6.5; for (let i = 0; i < (frac < .3 ? 3 : 2); i++) throwGrenade(e.x, e.y - 4, P.x + (Math.random() - .5) * 60, P.y + (Math.random() - .5) * 60, e.type, 'molotov'); }
+  }
+
+  else if (e.type === 'captain') {
+    e.ammoC = e.ammoC === undefined ? 10 : e.ammoC;
+    e.shieldUp = e.reloadT <= 0;
+    if (e.act === 'bashwind') {
+      e.telegraph = true; e.moving = false;
+      if (e.actT <= 0) { e.act = 'bash'; e.actT = .5; e.bashA = Math.atan2(P.y - e.y, P.x - e.x); e.face = e.bashA; e.telegraph = false; sfx('roar', { x: e.x, y: e.y, rate: 1.3 }); }
+    } else if (e.act === 'bash') {
+      e.face = e.bashA; step(e, Math.cos(e.bashA) * 230, Math.sin(e.bashA) * 230, dt); FX.smoke(e.x, e.y + 4, 1, 8, .3);
+      if (d < 18 && P.dashInv <= 0 && !e.bashHit) { e.bashHit = true; hurtPlayer(e.bashA, e.type); }
+      if (e.actT <= 0) { e.act = null; e.bashHit = false; e.reloadT = 1.5; sfx('door_kick', { x: e.x, y: e.y }); FX.popup(e.x, e.y - 34, 'WINDED', '#63b6d6'); if (SAVE.settings.shake) G.shake = .2; }
+    } else if (e.reloadT > 0) {
+      e.reloadT -= dt;
+      if (e.reloadT <= 0) e.ammoC = 10;
+    } else {
+      chase(e.def.speed, 105);
+      if (e.fireCd <= 0 && e.seeing && aimed && burstReady(e, dt)) {
+        e.burst = (e.burst || 0) + 1; e.idleGun = 0;
+        bossShot(e, toT - .05, 'deagle'); bossShot(e, toT + .05, 'deagle'); e.ammoC -= 2;
+        e.fireCd = e.burst % 2 === 0 ? 1.15 : .32;
+        if (e.ammoC <= 0) { e.reloadT = 2.3; sfx('reload_out', { x: e.x, y: e.y }); FX.popup(e.x, e.y - 34, 'RELOADING', '#63b6d6'); }
+      }
+      if (e.abilityT <= 0 && d > 40 && e.seeing) { e.abilityT = frac < .4 ? 4.5 : 6.5; e.act = 'bashwind'; e.actT = .7; sfx('roar', { x: e.x, y: e.y, range: 800 }); }
+    }
+    if (d < 20 && P.dashInv <= 0 && e.act !== 'bash' && (e.bashT = (e.bashT || .3) - dt) <= 0) { e.bashT = 1.2; hurtPlayer(toT, e.type); sfx('door_kick', { x: e.x, y: e.y }); }
+    if ((frac < .66 && !e.wave1) || (frac < .33 && !e.wave2)) {
+      if (!e.wave1) { e.wave1 = true; summon(['patrolman', 'patrolman']); } else { e.wave2 = true; summon(['riot', 'patrolman']); }
+      FX.popup(e.x, e.y - 34, 'BACKUP!', '#4c7be8');
+    }
+  }
+
+  else if (e.type === 'chairman') {
+    if (e.dashT > 0) { e.dashT -= dt; step(e, Math.cos(e.dashA) * 240, Math.sin(e.dashA) * 240, dt); FX.smoke(e.x, e.y, 1, 4, .3); }
+    else if (e.exposeT > 0) { /* recharging his suit, standing still */ } else chase(e.def.speed, 130);
+    if (e.fireCd <= 0 && e.seeing && aimed && d < 230 && e.exposeT <= 0 && burstReady(e, dt)) {
+      e.idleGun = 0; e.burst = (e.burst || 0) + 1;
+      bossShot(e, toT + (Math.random() - .5) * .08, 'fal');
+      if (e.burst % 5 === 0) { e.fireCd = 1.0; bossExpose(e, 1.3); } else e.fireCd = .11;
+    }
+    if (e.abilityT <= 0) {
+      e.abilityT = frac < .5 ? 4 : 5.5;
+      // blink: a puff of smoke at both ends, then he is open for a moment
+      const spots = L.freeTiles(L.startRoom, 2).filter(([tx, ty]) => { const dd = dist(tx * TILE + 8, ty * TILE + 8, P.x, P.y); return dd > 80 && dd < 190; });
+      if (spots.length) {
+        const [tx, ty] = spots[(Math.random() * spots.length) | 0];
+        for (let i = 0; i < 8; i++) FX.smoke(e.x + (Math.random() - .5) * 16, e.y - 4 + (Math.random() - .5) * 16, 1, 6, .6);
+        e.x = tx * TILE + 8; e.y = ty * TILE + 8;
+        for (let i = 0; i < 8; i++) FX.smoke(e.x + (Math.random() - .5) * 16, e.y - 4 + (Math.random() - .5) * 16, 1, 6, .6);
+        sfx('dash', { x: e.x, y: e.y, rate: .5 }); bossExpose(e, 1.2); e.fireCd = Math.max(e.fireCd, .6);
+      }
+      if (frac < .66) for (let i = 0; i < 2; i++) throwGrenade(e.x, e.y - 4, P.x + (Math.random() - .5) * 70, P.y + (Math.random() - .5) * 70, e.type);
+    }
+    if ((frac < .6 && !e.wave1) || (frac < .25 && !e.wave2)) {
+      if (!e.wave1) { e.wave1 = true; summon(['agent', 'agent']); } else { e.wave2 = true; summon(['agent', 'sapper']); }
+      FX.popup(e.x, e.y - 34, 'SECURITY!', '#52d6b0');
+    }
+  }
+
+  else if (e.type === 'oyabun') {
+    const phase = frac > .66 ? 1 : frac > .33 ? 2 : 3;
+    e.ammoO = e.ammoO === undefined ? 14 : e.ammoO;
+    if (phase !== e.phase) {
+      e.phase = phase; e.actT = 1.2;
+      if (phase === 2) { summon(['blade', 'gunman']); FX.popup(e.x, e.y - 36, 'KILL THEM!', '#e84060'); sfx('roar', { rate: 1.4 }); }
+      if (phase === 3) { summon(['assassin', 'assassin']); FX.popup(e.x, e.y - 36, 'NO MERCY', '#e84060'); sfx('roar'); }
+    }
+    if (e.act === 'cutwind') {
+      e.telegraph = true;
+      if (e.actT <= 0) { e.act = 'cut'; e.actT = .45; e.cutA = Math.atan2(P.y - e.y, P.x - e.x); e.face = e.cutA; e.telegraph = false; sfx('dash', { x: e.x, y: e.y, rate: .6 }); }
+    } else if (e.act === 'cut') {
+      e.face = e.cutA; step(e, Math.cos(e.cutA) * 290, Math.sin(e.cutA) * 290, dt); FX.smoke(e.x, e.y, 1, 5, .3);
+      if (d < 17 && P.dashInv <= 0 && !e.cutHit) { e.cutHit = true; hurtPlayer(e.cutA, e.type); }
+      if (e.actT <= 0) { e.act = null; e.cutHit = false; e.reloadT = 1.3; FX.popup(e.x, e.y - 34, 'OPEN', '#84e04c'); }
+    } else if (e.reloadT > 0) {
+      e.reloadT -= dt;
+      walkTo(e, e.x + (e.x - P.x) * .3, e.y + (e.y - P.y) * .3, e.def.speed * .3, dt, false);
+      if (e.reloadT <= 0) e.ammoO = 14;
+    } else {
+      if (e.dashT > 0) { e.dashT -= dt; step(e, Math.cos(e.dashA) * 250, Math.sin(e.dashA) * 250, dt); FX.smoke(e.x, e.y, 1, 4, .3); }
+      else chase(e.def.speed * (phase === 3 ? 1.1 : .85), 115);
+      if (e.fireCd <= 0 && e.seeing && aimed && burstReady(e, dt)) {
+        e.burst = (e.burst || 0) + 1; e.idleGun = 0;
+        bossShot(e, toT - .07, 'deagle'); bossShot(e, toT + .07, 'deagle'); e.ammoO -= 2;
+        e.fireCd = e.burst % 3 === 0 ? (phase === 3 ? .8 : 1.1) : .22;
+        if (e.ammoO <= 0) { e.reloadT = phase === 3 ? 2.4 : 3; sfx('reload_out', { x: e.x, y: e.y }); FX.popup(e.x, e.y - 34, 'RELOADING', '#e84060'); }
+      }
+      if (e.actT <= 0) {
+        e.actT = phase === 3 ? 1.1 : 1.7;
+        if (Math.random() < (phase === 1 ? .15 : .45) && d > 45 && e.seeing) { e.act = 'cutwind'; e.actT = .55; sfx('roar', { x: e.x, y: e.y, range: 800 }); }
+        else { e.dashT = .18; e.dashA = toT + (Math.random() < .5 ? 1 : -1) * (1.2 + Math.random() * .6); sfx('dash', { x: e.x, y: e.y }); }
+      }
+    }
+  }
 }
 
 function bossDied(e) {
@@ -3873,12 +4292,13 @@ function bossDied(e) {
   for (const o of G.enemies) if (!o.dead) killEnemy(o, Math.random() * TAU, 'boss');
   G.grenades = []; G.bullets = G.bullets.filter(b => b.owner === 'p');
   grantUnlock(id);
+  if (id === 'diesel' && !brA() && G.run.time < 180) grantUnlock('fastdiesel');
   if (!G.sidearmBroken) { const m = { viper: 'sidearm_viper', warden: 'sidearm_warden', director: 'sidearm_director' }[id]; if (m) grantUnlock(m); }
   if (id === 'director' && !G.run.pickedWeapon) grantUnlock('homebrew');
   if (id === 'viper' && !Object.keys(G.run.items).length) grantUnlock('nogear');
   Audio2.playLoop('amb_floor');
   G.bossDown = true; G.cleared = true;
-  if (G.run.floor >= TOTAL_FLOORS - 1) { G.timers.push({ t: 2.2, fn: victory }); return; }
+  if (G.run.floor >= TOTAL_FLOORS - 1) { G.timers.push({ t: 2.2, fn: victory }); return; }   // floor 8 of the main run, or 8A of the other
   // three passives to choose from, and a way up
   const pool = rnd.shuffle(unlockedItems().filter(i => !G.run.items[i])).slice(0, 3);
   const L = G.level;
@@ -4078,7 +4498,7 @@ function drawFog(cx, cy) {
 
 function drawCones(cx, cy) {
   const P = G.player, L = G.level;
-  if (!SAVE.settings.cones && !P.sneaking) return;
+  if (!SAVE.settings.cones && !P.sneaking && !has('casefile')) return;
   for (const e of G.enemies) {
     if (e.dead || e.boss || e.stunT > 0 || !inView(e)) continue;
     const range = P.sneaking ? sightRange(e) : Math.min(sightRange(e), 92);
@@ -4352,7 +4772,7 @@ function renderWorld() {
       // body jerk: snaps away along the shot and shudders back
       const jk = e.joltT > 0 ? e.joltT / .16 : 0, jw = Math.sin(jk * 19) * 1.6 * jk, jp = jk * jk * (e.boss ? 2 : 4);
       const jx = Math.cos(e.joltA || 0) * jp - Math.sin(e.joltA || 0) * jw, jy = Math.sin(e.joltA || 0) * jp + Math.cos(e.joltA || 0) * jw;
-      drawActor({ gunAnim: e.reloadT > 0 && !e.boss ? { reload: 1 - e.reloadT / (e.reloadDur || 2) } : e.boss && e.reloadT > 0 ? { reload: 1 - clamp(e.reloadT / 2.4, 0, 1) } : { kick: clamp((e.shotT || 0) / .07, 0, 1) }, id: e.type, x: e.x + jx, y: e.y + jy, face: e.face, moving: e.moving, anim: e.anim, wid, att: e.def.silent ? ['supp'] : null, flash, shield: e.type === 'shield' || (e.type === 'warden' && e.shieldUp), boss: e.boss, swing: e.swingT > 0 ? 1 - e.swingT / .26 : undefined });
+      drawActor({ gunAnim: e.reloadT > 0 && !e.boss ? { reload: 1 - e.reloadT / (e.reloadDur || 2) } : e.boss && e.reloadT > 0 ? { reload: 1 - clamp(e.reloadT / 2.4, 0, 1) } : { kick: clamp((e.shotT || 0) / .07, 0, 1) }, id: e.type, x: e.x + jx, y: e.y + jy, face: e.face, moving: e.moving, anim: e.anim, wid, att: e.def.silent ? ['supp'] : null, flash, shield: e.type === 'shield' || !!e.def.shield || ((e.type === 'warden' || e.type === 'captain') && e.shieldUp), boss: e.boss, swing: e.swingT > 0 ? 1 - e.swingT / .26 : undefined });
       if (e.wounds) for (const w of e.wounds) { ctx.fillStyle = '#5a0f18'; ctx.fillRect(Math.round(e.x + w.ox) - 1, Math.round(e.y + w.oy) - 1, 3, 3); ctx.fillStyle = '#e03a30'; ctx.fillRect(Math.round(e.x + w.ox), Math.round(e.y + w.oy), 1, 1 + (w.drip > 0 ? Math.min(3, Math.round((e.bleed > 0 ? 1 : 0) * (G.time * 6 + w.ox) % 4)) : 0)); }
     }]);
   }
@@ -4597,8 +5017,8 @@ function drawBigMap() {
   ctx.fillStyle = '#0b0712'; ctx.fillRect(px - 3, py - 3, 7, 7);
   ctx.fillStyle = '#ffd94a'; ctx.fillRect(px - 2, py - 2, 5, 5);
   pline(ctx, px, py, px + Math.cos(a) * 8, py + Math.sin(a) * 8, '#ffd94a');
-  const fl = L.arena ? 'BOSS' : 'FLOOR ' + (G.run.floor + 1) + ' OF ' + TOTAL_FLOORS;
-  text(ctx, FLOORS[G.run.floor >> 1].name + '   ' + fl, VW / 2, 6, '#ffd94a', { align: 'center' });
+  const fl = L.arena ? 'BOSS' : 'FLOOR ' + floorTag(G.run.floor) + ' OF ' + TOTAL_FLOORS + (brA() ? 'A' : '');
+  text(ctx, areaDef(G.run.floor).name + '   ' + fl, VW / 2, 6, '#ffd94a', { align: 'center' });
   const leg = [['#84b84c', 'weapon crate'], ['#63b6d6', 'relic'], ['#e8604c', 'vending / enemy'], [G.cleared ? '#84b84c' : '#d9741e', 'elevator']];
   let lx = Math.round(VW / 2 - leg.reduce((s2, l) => s2 + textW(l[1]) + 16, 0) / 2);
   for (const [c, t] of leg) { ctx.fillStyle = c; ctx.fillRect(lx, VH - 13, 5, 5); text(ctx, t, lx + 8, VH - 14, '#8b8a9c'); lx += textW(t) + 16; }
@@ -4712,7 +5132,7 @@ function drawHUD() {
       panel(ctx, x, 18, bw, 9);
       ctx.fillStyle = '#c23a3a'; ctx.fillRect(x + 2, 20, Math.round((bw - 4) * Math.max(0, boss.hp) / boss.maxHp), 5);
       ctx.fillStyle = '#140c1c';
-      for (const m of boss.type === 'director' || boss.type === 'warden' ? [1 / 3, 2 / 3] : []) ctx.fillRect(x + Math.round(bw * m), 20, 1, 5);
+      for (const m of ['director', 'warden', 'captain', 'oyabun'].includes(boss.type) ? [1 / 3, 2 / 3] : boss.type === 'padrino' ? [.3, .6] : boss.type === 'chairman' ? [.25, .6] : []) ctx.fillRect(x + Math.round(bw * m), 20, 1, 5);
     }
     if (G.bossIntro > 0) {
       const b = G.enemies.find(e => e.boss);
@@ -4726,8 +5146,8 @@ function drawHUD() {
       const a = clamp(G.floorCard, 0, 1);
       ctx.globalAlpha = a;
       ctx.fillStyle = 'rgba(11,7,18,0.75)'; ctx.fillRect(0, VH / 2 - 58, VW, 40);
-      text(ctx, FLOORS[run.floor >> 1].name, VW / 2, VH / 2 - 52, '#f6f6f2', { align: 'center', scale: 2 });
-      text(ctx, 'Floor ' + (run.floor + 1) + ' of ' + TOTAL_FLOORS + ' - ' + FLOORS[run.floor >> 1].sub.replace(/^Floor \d+ - /, ''), VW / 2, VH / 2 - 30, '#ffd94a', { align: 'center' });
+      text(ctx, areaDef(run.floor).name, VW / 2, VH / 2 - 52, '#f6f6f2', { align: 'center', scale: 2 });
+      text(ctx, 'Floor ' + floorTag(run.floor) + ' of ' + TOTAL_FLOORS + (brA() ? 'A' : '') + ' - ' + areaDef(run.floor).sub.replace(/^Floor \d+A? - /, ''), VW / 2, VH / 2 - 30, '#ffd94a', { align: 'center' });
       ctx.globalAlpha = 1;
     }
     if (!(G.bossIntro > 0)) drawHint();
@@ -4945,7 +5365,7 @@ function screenShop() {
 }
 
 // ---- workbench
-const p5 = v => Math.round(v / 1.3 / 5) * 5;                     // every price: /1.3, rounded to the nearest 0 or 5
+const p5 = v => Math.round(v / 1.3 * (has('contraband') ? .7 : 1) / 5) * 5;                     // every price: /1.3, rounded to the nearest 0 or 5
 const upgCost = (id, lv) => p5(UPGRADES[id].costs[lv] * STARTER_COST[STARTERS.indexOf(SAVE.starter)]);
 function screenBench() {
   dim(.6);
@@ -5260,7 +5680,7 @@ function appWeapons(x, y, w, h) {
 
 function runSummary(r, x, y, w) {
   const rows = [
-    ['Outcome', r.win ? 'REACHED THE TOP' : r.cause], ['Floor reached', r.floor + 1 + '  ' + FLOORS[r.floor >> 1].name], ['Time', fmtTime(r.time)],
+    ['Outcome', r.win ? (r.branch === 'A' ? 'THE SYNDICATE FALLS' : 'REACHED THE TOP') : r.cause], ['Floor reached', floorTag(r.floor, r.branch) + '  ' + areaDef(r.floor, r.branch).name], ['Time', fmtTime(r.time)],
     ['Bosses defeated', r.stats.bosses.length ? r.stats.bosses.join(', ') : 'none'], ['Kills', r.stats.kills + '  (' + r.stats.takedowns + ' takedowns, ' + r.stats.ambushes + ' ambushes)'],
     ['Shots fired', String(r.stats.shots)], ['Times spotted', String(r.stats.spotted)], ['Hits taken', String(r.stats.hitsTaken)], ['Coins banked', String(r.coins)],
   ];
@@ -5298,7 +5718,7 @@ function screenDead() {
   text(ctx, 'YOU DIED', VW / 2, VH * .22, '#e8604c', { align: 'center', scale: 4 });
   const r = SAVE.lastRun;
   text(ctx, r.cause, VW / 2, VH * .22 + 40, '#f6f6f2', { align: 'center' });
-  text(ctx, FLOORS[r.floor >> 1].name + '   ' + r.stats.kills + ' kills   ' + fmtTime(r.time), VW / 2, VH * .22 + 54, '#8b8a9c', { align: 'center' });
+  text(ctx, areaDef(r.floor, r.branch).name + '   ' + r.stats.kills + ' kills   ' + fmtTime(r.time), VW / 2, VH * .22 + 54, '#8b8a9c', { align: 'center' });
   spr(ctx, 'coin0', VW / 2 - 40, VH * .22 + 72); text(ctx, '+' + r.coins + ' banked', VW / 2 - 33, VH * .22 + 69, '#ffd94a');
   if (r.unlocks.length) text(ctx, 'NEW UNLOCKS: ' + r.unlocks.length, VW / 2, VH * .22 + 84, '#c6d86a', { align: 'center' });
   const left = Math.max(0, 5.5 - UI.t);
@@ -5310,7 +5730,7 @@ function screenVictory() {
   drawTitle(); dim(.82);
   const w = Math.min(400, VW - 12), h = Math.min(240, VH - 6), x = (VW - w) / 2, y = (VH - h) / 2;
   panel(ctx, x, y, w, h, { edge: '#ffd94a' });
-  text(ctx, 'THE SPIRE IS YOURS', VW / 2, y + 8, '#ffd94a', { align: 'center', scale: 2 });
+  text(ctx, SAVE.lastRun.branch === 'A' ? 'THE SYNDICATE FALLS' : 'THE SPIRE IS YOURS', VW / 2, y + 8, SAVE.lastRun.branch === 'A' ? '#e84060' : '#ffd94a', { align: 'center', scale: 2 });
   runSummary(SAVE.lastRun, x + 10, y + 30, w - 20);
   if (button(x + w / 2 - 60, y + h - 20, 120, 15, 'RETURN TO BASE')) goBase();
 }
@@ -5350,7 +5770,7 @@ function startRun() {
 function checkpoint(arena) {
   const P = G.player, r = G.run;
   SAVE.run = JSON.parse(JSON.stringify({
-    seed: r.seed, floor: r.floor, arena, items: r.items, coins: r.coins, time: r.time, medicCount: r.medicCount, newUnlocks: r.newUnlocks, pickedWeapon: r.pickedWeapon,
+    seed: r.seed, branch: r.branch || null, floor: r.floor, arena, items: r.items, coins: r.coins, time: r.time, medicCount: r.medicCount, newUnlocks: r.newUnlocks, pickedWeapon: r.pickedWeapon,
     weaponsUsed: r.weaponsUsed, stats: r.stats, plates: P.plates, maxPlates: P.maxPlates, shield: P.shield || 0, weapons: P.weapons.map(w => w && { id: w.id, att: w.att, starter: w.starter, chamber: w.chamber || 0 }), cur: P.cur, chamber: r.chamber || 0,
   }));
   persist();
@@ -5368,7 +5788,7 @@ function continueRun() {
 function loadFloor(n, arena) {
   const run = G.run;
   run.floor = n;
-  const seed = run.seed + n * 7919;
+  const seed = run.seed + n * 7919 + (run.branch === 'A' ? 0xA11CE : 0);
   G.level = arena ? genArena(n, seed) : genFloor(n, seed);
   G.level.arena = arena;
   G.firedFloor = false; G.aimedFloor = false; G.sidearmBroken = false;
@@ -5382,12 +5802,13 @@ function loadFloor(n, arena) {
   if (!arena) {
     const pool = rng.shuffle(unlockedItems().filter(i => !run.items[i]));
     L.pedestals.forEach((p, i) => {
+      if (L.keyFloor && i === L.pedestals.length - 1 && L.pedestals.length === 2) { G.pickups.push({ type: 'item', id: 'strangekey', x: p.x + 8, y: p.y + 8, t: 0, pedestal: p }); return; }
       if (has('twinpedestal') && pool[i * 2 + 1]) { for (const k of [0, 1]) G.pickups.push({ type: 'item', id: pool[i * 2 + k], x: p.x + 8 + (k ? 9 : -9), y: p.y + 8, t: 0, pedestal: p, group: 'ped' + i }); }
       else if (pool[i]) G.pickups.push({ type: 'item', id: pool[i], x: p.x + 8, y: p.y + 8, t: 0, pedestal: p });
     });
     // armor plates are rare: never more than 2 per floor (the supply machine's plate counts), usually 0 or 1
     const rr = rng();
-    let meds = n === 0 ? (rr < .8 ? 1 : 2) : (rr < .42 ? 0 : rr < .92 ? 1 : 2);
+    let meds = n === 0 && !brA() ? (rr < .8 ? 1 : 2) : (rr < .42 ? 0 : rr < .92 ? 1 : 2);
     if (L.vendor && meds >= 1 && rng.chance(.5)) { L.vendor.plateStock = true; meds--; }
     for (let m = 0; m < meds; m++) {
       const spot = rng.pick(L.freeTiles(rng.pick(L.rooms.filter(r => r !== L.startRoom)), 1));
@@ -5397,14 +5818,14 @@ function loadFloor(n, arena) {
     L.startRoom.visited = true;
     G.floorCard = 3.2;
     Audio2.playLoop('amb_floor');
-    if (n >= 1) grantUnlock('floor2');
-    SAVE.stats.bestFloor = Math.max(SAVE.stats.bestFloor, n + 1);
-    if (n === 0) G.player.weapons[0].starter = true;
+    if (n >= 1 && !brA()) grantUnlock('floor2');
+    if (!brA()) SAVE.stats.bestFloor = Math.max(SAVE.stats.bestFloor, n + 1);
+    if (n === 0 && !brA()) G.player.weapons[0].starter = true;
   } else {
     L.startRoom.visited = true;
     Audio2.playLoop('amb_boss');
     for (const e of G.enemies) markSeen(e);
-    if (n === 1) startBossCut();                  // the first boss gets an entrance: the lift, a phone call and a hole in the ceiling
+    if (n === 1 && !brA()) startBossCut();                  // the first boss gets an entrance: the lift, a phone call and a hole in the ceiling
     else { G.bossIntro = 2.4; sfx('roar', { vol: .8 }); }
   }
   checkpoint(arena);
@@ -5490,6 +5911,7 @@ function useElevator() {
 function takeItem(id) {
   const run = G.run, P = G.player;
   run.items[id] = true;
+  if (id === 'syndplate') { P.maxPlates = Math.min(6, P.maxPlates + 1); P.plates = Math.min(P.maxPlates, P.plates + 1); }
   if (id === 'bandolier') for (const w of P.weapons) if (w) w.ammo = wstat(w, true).mag;
   sfx('item');
   toast(ITEMS[id].name + ': ' + ITEMS[id].desc, '#ffd94a');
@@ -5497,11 +5919,11 @@ function takeItem(id) {
 
 function openCrate(p) {
   const rng = rnd;
-  const pool = unlockedWeapons();
+  const pool = p.red ? AWEAPONS.slice() : unlockedWeapons();
   // better hardware shows up higher in the tower
   const heavy = ['auto12', 'ar15', 'ak', 'dmr', 'sniper', 'lmg'];
   const weights = {};
-  for (const id of pool) weights[id] = heavy.includes(id) ? .35 + G.run.floor * .2 : 1.2 - G.run.floor * .09;
+  for (const id of pool) weights[id] = p.red ? 1 : heavy.includes(id) ? .35 + G.run.floor * .2 : 1.2 - G.run.floor * .09;
   const roll = () => {
     const id = rng.weighted(weights), att = [];
     if (rng.chance(.45)) att.push(rng.pick(Object.keys(ATTACH)));
@@ -5513,7 +5935,9 @@ function openCrate(p) {
     G.pickups.push({ type: 'weapon', x: p.x + p.w / 2 + dx, y: p.y + p.h + 6, w, t: 0 });
     SAVE.weapons[w.id] = true;
   }
-  p.kind = 'wcrate_open'; p.sprite = 'p_wcrate_open';
+  p.kind = 'wcrate_open'; p.sprite = p.red ? 'p_wcrate_red_open' : 'p_wcrate_open';
+  if (p.red) bumpProg('redcrates', 1);
+  if (has('redtag') && rnd() < .15) G.pickups.push({ type: 'shield', x: p.x + p.w / 2, y: p.y + p.h + 14, t: 0 });
   checkAch();
   sfx('door', { rate: 1.5 }); sfx('reload_out');
 }
@@ -5531,7 +5955,7 @@ function finishRun(win) {
   run.done = true;
   const weapons = Object.keys(run.weaponsUsed);
   SAVE.coins += run.coins;
-  SAVE.lastRun = { win, cause: run.cause || 'Unknown', floor: run.floor, time: run.time, coins: run.coins, stats: run.stats, items: Object.keys(run.items), weapons, unlocks: run.newUnlocks };
+  SAVE.lastRun = { branch: run.branch || null, win, cause: run.cause || 'Unknown', floor: run.floor, time: run.time, coins: run.coins, stats: run.stats, items: Object.keys(run.items), weapons, unlocks: run.newUnlocks };
   if (win) SAVE.stats.wins++;
   SAVE.run = null;
   persist();
