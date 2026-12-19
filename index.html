@@ -233,6 +233,7 @@ function extendAtlas(img) {
   const ico = (name, f2) => { const q = put(name, 16, 16, 8, 8); f2(q); return q; };
   const R = (q, x, y, w, h, c) => px(q, x, y, w, h, c);
   ico('it_strangekey', q => { R(q, 2, 6, 6, 6, '#140c1c'); R(q, 3, 7, 4, 4, '#ffd94a'); R(q, 4, 8, 2, 2, '#140c1c'); R(q, 7, 8, 8, 2, '#140c1c'); R(q, 7, 8, 7, 1, '#ffd94a'); R(q, 7, 9, 7, 1, '#d9a441'); R(q, 11, 10, 2, 2, '#d9a441'); R(q, 13, 10, 2, 3, '#d9a441'); R(q, 3, 3, 1, 2, '#c85ec0'); R(q, 4, 2, 1, 1, '#f6f6f2'); R(q, 12, 5, 2, 2, '#c85ec0'); });
+  ico('it_massprod', q => { for (const [x, y] of [[1, 5], [6, 2], [9, 7]]) { R(q, x, y, 6, 8, '#140c1c'); R(q, x + 1, y + 1, 4, 6, '#ffd94a'); R(q, x + 1, y + 1, 4, 1, '#fff2a0'); R(q, x + 2, y + 3, 2, 2, '#140c1c'); } });
   ico('it_hushmoney', q => { R(q, 2, 5, 12, 8, '#140c1c'); R(q, 3, 6, 10, 6, '#4a8a3f'); R(q, 3, 6, 10, 1, '#84b84c'); R(q, 6, 7, 4, 4, '#c6d86a'); R(q, 7, 8, 2, 2, '#4a8a3f'); R(q, 4, 8, 1, 2, '#84b84c'); R(q, 11, 8, 1, 2, '#84b84c'); R(q, 5, 2, 6, 3, '#140c1c'); R(q, 6, 3, 4, 1, '#c8c8d0'); });
   ico('it_badge', q => { R(q, 3, 2, 10, 12, '#140c1c'); R(q, 4, 3, 8, 10, '#4c7be8'); R(q, 4, 3, 8, 1, '#8ab0ff'); R(q, 5, 5, 6, 6, '#ffd94a'); R(q, 6, 6, 4, 4, '#d9a441'); R(q, 7, 7, 2, 2, '#140c1c'); R(q, 7, 5, 2, 1, '#f6f6f2'); });
   ico('it_casefile', q => { R(q, 2, 3, 12, 11, '#140c1c'); R(q, 3, 4, 10, 9, '#d9a441'); R(q, 3, 4, 10, 1, '#ffd94a'); R(q, 2, 2, 5, 2, '#140c1c'); R(q, 3, 2, 3, 1, '#ffd94a'); R(q, 5, 6, 6, 1, '#6e4429'); R(q, 5, 8, 6, 1, '#6e4429'); R(q, 5, 10, 4, 1, '#6e4429'); R(q, 10, 9, 3, 3, '#c23a3a'); });
@@ -244,7 +245,7 @@ function extendAtlas(img) {
   ico('it_redtag', q => { R(q, 3, 3, 10, 11, '#140c1c'); R(q, 4, 4, 8, 9, '#c23a3a'); R(q, 4, 4, 8, 1, '#e8604c'); R(q, 7, 1, 2, 4, '#140c1c'); R(q, 7, 2, 2, 2, '#f6f6f2'); R(q, 6, 7, 4, 1, '#f6f6f2'); R(q, 7, 8, 2, 4, '#f6f6f2'); R(q, 5, 11, 6, 1, '#5a1620'); });
   ico('it_shellgame', q => { for (const [x, c] of [[2, '#c23a3a'], [6, '#e8604c'], [10, '#c23a3a']]) { R(q, x, 4, 4, 10, '#140c1c'); R(q, x + 1, 5, 2, 8, c); R(q, x + 1, 5, 1, 6, '#ff8a70'); R(q, x, 11, 4, 3, '#140c1c'); R(q, x + 1, 11, 2, 2, '#d9a441'); } R(q, 2, 2, 12, 1, '#c8c8d0'); });
   ico('it_quietarrow', q => { R(q, 1, 7, 11, 2, '#140c1c'); R(q, 2, 7, 9, 1, '#d9a441'); R(q, 11, 5, 4, 6, '#140c1c'); R(q, 12, 6, 2, 4, '#c8c8d0'); R(q, 14, 7, 1, 2, '#f6f6f2'); R(q, 0, 4, 4, 2, '#140c1c'); R(q, 1, 5, 3, 1, '#63b6d6'); R(q, 0, 10, 4, 2, '#140c1c'); R(q, 1, 10, 3, 1, '#63b6d6'); R(q, 5, 13, 6, 1, '#66637a'); });
-  for (const [ach, it] of [['fastdiesel', 'strangekey'], ['cartelkills', 'hushmoney'], ['lawkills', 'badge'], ['frontkills', 'casefile'], ['synkills', 'steadyhand'], ['burnkills', 'cooked'], ['captain', 'cuffs'], ['chairman', 'contraband'], ['oyabun', 'syndplate'], ['redcrates', 'redtag'], ['shotkills', 'shellgame'], ['bowkills', 'quietarrow'], ['padrino', 'hushmoney']]) ATLAS['ach_' + ach] = ATLAS['it_' + it];
+  for (const [ach, it] of [['enterA', 'massprod'], ['fastdiesel', 'strangekey'], ['cartelkills', 'hushmoney'], ['lawkills', 'badge'], ['frontkills', 'casefile'], ['synkills', 'steadyhand'], ['burnkills', 'cooked'], ['captain', 'cuffs'], ['chairman', 'contraband'], ['oyabun', 'syndplate'], ['redcrates', 'redtag'], ['shotkills', 'shellgame'], ['bowkills', 'quietarrow'], ['padrino', 'hushmoney']]) ATLAS['ach_' + ach] = ATLAS['it_' + it];
   return c;
 }
 
@@ -565,12 +566,12 @@ Object.assign(RU, {
   // artifacts
   'Strange Key': 'Странный ключ', 'Fits a lock on this floor that should have stayed shut.': 'Подходит к замку на этом этаже, который лучше было не трогать.',
   'Hush Money': 'Деньги за молчание', 'Enemies killed in silence (takedowns and suppressed guns) drop 2 extra coins.': 'Враги, убитые тихо (добиванием или оружием с глушителем), роняют ещё 2 монеты.',
-  'Stolen Badge': 'Краденый жетон', 'Police need 50% longer to notice you.': 'Полиции нужно на 50% больше времени, чтобы заметить вас.',
+  'Stolen Badge': 'Краденый жетон', 'Enemies give up the chase and the search 40% sooner.': 'Враги на 40% быстрее бросают погоню и поиск.',
   'Case File': 'Дело', 'Enemy view cones are always visible, even when you are not sneaking.': 'Конусы зрения врагов всегда видны, даже когда вы не крадётесь.',
   'Steady Hand': 'Твёрдая рука', 'After standing still for a second, your next shots deal +25% damage until you move.': 'Простояв секунду на месте, вы наносите на 25% больше урона, пока не сдвинетесь.',
   'Cooked Rounds': 'Прожаренные патроны', 'Burning enemies take 50% more damage from your bullets.': 'Горящие враги получают на 50% больше урона от ваших пуль.',
   'Handcuffs': 'Наручники', 'A takedown also stuns every enemy within a short reach for two seconds.': 'Добивание ещё и оглушает на две секунды всех врагов рядом.',
-  'Contraband': 'Контрабанда', 'Supply machines sell everything for 30% less.': 'Автоматы снабжения продают всё на 30% дешевле.',
+  'Contraband': 'Контрабанда', 'Every weapon crate you open also spills 12 coins.': 'Каждый открытый ящик с оружием ещё и высыпает 12 монет.',
   'Syndicate Plate': 'Пластина синдиката', '+1 maximum armor plate, and restore one plate.': '+1 к максимуму пластин брони и восстанавливает одну.',
   'Red Tag': 'Красная бирка', 'Every weapon crate you open has a 15% chance to hold an armor plate.': 'В каждом открытом ящике с оружием с шансом 15% лежит пластина брони.',
   'Shell Game': 'Игра в напёрстки', 'Shotguns reload 40% faster.': 'Дробовики перезаряжаются на 40% быстрее.',
@@ -611,7 +612,7 @@ Object.assign(RU, {
   'GUARDS!': 'ОХРАНА!', 'MORE GUARDS!': 'ЕЩЁ ОХРАНА!', 'EXPOSED': 'УЯЗВИМ', 'WINDED': 'ЗАДЫХАЕТСЯ', 'OPEN': 'ОТКРЫТ', 'SECURITY!': 'ОХРАНА!', 'KILL THEM!': 'УБЕЙТЕ ИХ!', 'NO MERCY': 'БЕЗ ПОЩАДЫ', 'BACKUP!': 'ПОДКРЕПЛЕНИЕ!',
   // achievements
   'Speed Run': 'Спидран', 'Defeat Diesel less than 3 minutes into a run.': 'Победите Дизеля менее чем через 3 минуты после начала забега.', 'The Strange Key': 'Странный ключ',
-  'Down the Rabbit Hole': 'В кроличью нору', 'Open the cage on floor 5 with the Strange Key.': 'Откройте клетку на 5 этаже Странным ключом.', 'nothing, only a way down': 'ничего, только путь вниз',
+  'Down the Rabbit Hole': 'В кроличью нору', 'Open the cage on floor 5 with the Strange Key.': 'Откройте клетку на 5 этаже Странным ключом.', 'Mass Production': 'Массовое производство', 'Artifacts you already own can appear again on pedestals and in supply machines, so you can stack copies.': 'Артефакты, которые у вас уже есть, могут снова появляться на пьедесталах и в автоматах, и копии складываются.',
   'Cartel Cleanup': 'Чистка картеля', 'Kill 30 cartel members.': 'Убейте 30 членов картеля.', 'Internal Affairs': 'Внутренние дела', 'Kill 20 officers of Precinct Nine.': 'Убейте 20 полицейских Девятого участка.',
   'Hostile Takeover': 'Враждебное поглощение', 'Kill 20 Halcyon employees.': 'Убейте 20 сотрудников Halcyon.', 'Loose Ends': 'Концы в воду', 'Kill 15 Syndicate killers.': 'Убейте 15 убийц синдиката.',
   'Slow Cooked': 'Томление', 'Burn 8 enemies to death.': 'Сожгите заживо 8 врагов.', 'Arrest the Arresting': 'Арест арестующего', 'Defeat the Captain.': 'Победите Капитана.',
@@ -1077,14 +1078,15 @@ const ITEMS = {
 };
 
 Object.assign(ITEMS, {
+  massprod:    { name: 'Mass Production', desc: 'Artifacts you already own can appear again on pedestals and in supply machines, so you can stack copies.' },
   strangekey:  { name: 'Strange Key', desc: 'Fits a lock on this floor that should have stayed shut.' },
   hushmoney:   { name: 'Hush Money', desc: 'Enemies killed in silence (takedowns and suppressed guns) drop 2 extra coins.' },
-  badge:       { name: 'Stolen Badge', desc: 'Police need 50% longer to notice you.' },
+  badge:       { name: 'Stolen Badge', desc: 'Enemies give up the chase and the search 40% sooner.' },
   casefile:    { name: 'Case File', desc: 'Enemy view cones are always visible, even when you are not sneaking.' },
   steadyhand:  { name: 'Steady Hand', desc: 'After standing still for a second, your next shots deal +25% damage until you move.' },
   cooked:      { name: 'Cooked Rounds', desc: 'Burning enemies take 50% more damage from your bullets.' },
   cuffs:       { name: 'Handcuffs', desc: 'A takedown also stuns every enemy within a short reach for two seconds.' },
-  contraband:  { name: 'Contraband', desc: 'Supply machines sell everything for 30% less.' },
+  contraband:  { name: 'Contraband', desc: 'Every weapon crate you open also spills 12 coins.' },
   syndplate:   { name: 'Syndicate Plate', desc: '+1 maximum armor plate, and restore one plate.' },
   redtag:      { name: 'Red Tag', desc: 'Every weapon crate you open has a 15% chance to hold an armor plate.' },
   shellgame:   { name: 'Shell Game', desc: 'Shotguns reload 40% faster.' },
@@ -1139,7 +1141,7 @@ const FACTIONS = {
 };
 const BOSSES = {
   diesel:   { name: 'DIESEL', title: 'Alpha of the Rust Dogs', faction: 'rust', hp: 700, speed: 44, weapon: 'auto12', coins: 40, desc: 'Charges like a truck and fires a shotgun wide. Stuns himself if he hits a wall.', tip: 'Bait the charge into a wall, then unload.' },
-  viper:    { name: 'VIPER', title: 'Queen of the Neon Floor', faction: 'rust', hp: 560, speed: 96, weapon: 'm18', coins: 55, desc: 'Plated armor shrugs off bullets. Twin machine pistols, and she keeps spraying the cover you hide behind.', tip: 'Hide until her magazine runs dry. Only while she reloads can she be hurt.' },
+  viper:    { name: 'VIPER', title: 'Queen of the Neon Floor', faction: 'rust', hp: 480, speed: 96, weapon: 'm18', coins: 55, desc: 'Plated armor shrugs off bullets. Twin machine pistols, and she keeps spraying the cover you hide behind.', tip: 'Hide until her magazine runs dry. Only while she reloads can she be hurt.' },
   warden:   { name: 'WARDEN', title: 'Aegis Head of Security', faction: 'aegis', hp: 620, speed: 34, weapon: 'ar15', coins: 70, desc: 'Shield up in front while his rifle is raised. Calls reinforcements.', tip: 'Shots in the back hurt far more. Circle him, or strike while he reloads.' },
   director: { name: 'THE DIRECTOR', title: 'Owner of Blackspire', faction: 'choir', hp: 1100, speed: 62, weapon: 'magnum', coins: 150, desc: 'A duellist, then a sniper, then something desperate. His suit deflects almost everything.', tip: 'Take cover from each volley. Right after it he vents and is exposed.' },
 };
@@ -1222,7 +1224,7 @@ const UNLOCKS = {
   nogear: { name: 'Bare Hands, Bare Walls', desc: 'Defeat Viper without picking up a single artifact.', gives: 'Second Offer', items: ['twinpedestal'] },
   hipfire: { name: 'Hip Fire', desc: 'Kill every enemy on a floor without aiming once.', gives: 'Dead Center', items: ['deadeye'] },
   trigger: { name: 'Trigger Discipline', desc: 'Kill every enemy on a floor without firing a shot.', gives: 'Iron Grip', items: ['longgrip'] },
-  enterA: { name: 'Down the Rabbit Hole', desc: 'Open the cage on floor 5 with the Strange Key.', gives: 'nothing, only a way down' },
+  enterA: { name: 'Down the Rabbit Hole', desc: 'Open the cage on floor 5 with the Strange Key.', gives: 'Mass Production', items: ['massprod'] },
   fastdiesel: { name: 'Speed Run', desc: 'Defeat Diesel less than 3 minutes into a run.', gives: 'The Strange Key', keyUnlock: true },
   cartelkills: { name: 'Cartel Cleanup', desc: 'Kill 30 cartel members.', gives: 'Hush Money', items: ['hushmoney'], goal: 30, stat: 'k_cartel' },
   lawkills: { name: 'Internal Affairs', desc: 'Kill 20 officers of Precinct Nine.', gives: 'Stolen Badge', items: ['badge'], goal: 20, stat: 'k_law' },
@@ -1357,7 +1359,7 @@ class Level {
     if (t === T_WALL) solid = stop = opaque = 1;
     else if (t === T_WINDOW) { solid = 1; stop = 3; }
     else if (d && !d.open) solid = stop = opaque = 1;
-    if (p && !p.dead) {
+    if (p && !p.dead && !p.open) {
       const b = p.def.block;
       if (b === 'full') solid = stop = opaque = 1;
       else if (b === 'low') { solid = 1; stop = p.def.thru && !p.def.explosive ? 4 : 2; }   // 4: lets bullets through
@@ -1867,6 +1869,7 @@ function genFloor(floorNo, seed) {
   const nPed = keyFloor ? 2 : rng.chance(.05) ? 2 : 1;   // one artifact per floor, 5% for a second. With the Strange Key unlocked, floor 5 has exactly two: one normal, one the key
   L.keyFloor = keyFloor;
   for (let i = 0; i < nPed; i++) { const p = placeIn(rng.shuffle(far.slice(Math.floor(far.length / 2) * i, i ? far.length : Math.ceil(far.length / 2))), 'pedestal', 'any', { loot: true }) || placeIn(pickRooms(), 'pedestal', 'any', { loot: true }); if (p) L.pedestals.push(p); }
+  if (!L.props.some(q => q.kind === 'barrel_red')) placeIn(pickRooms(), 'barrel_red', 'any');   // every floor has at least one red barrel
   L.vendor = rng.chance(.55) ? placeIn(pickRooms(), 'vending', 'n', { shop: true }) : null;   // the supply machine is only on 55% of floors
   placeIn([start], 'locker', 'n');
 
@@ -2105,7 +2108,10 @@ const FX = {
 };
 
 // ---------------------------------------------------------------- weapons, bullets, damage, explosions, pickups
-const has = id => !!(G.run && G.run.items[id]);
+const cnt = id => { const v = G.run && G.run.items[id]; return v === true ? 1 : (v | 0); };   // the same artifact can be taken twice, and then it counts twice
+const has = id => cnt(id) > 0;
+const massOkR = (run, i) => !run.items[i] || (i !== 'massprod' && !!run.items.massprod);   // with Mass Production an owned artifact may come up again
+const massOk = i => massOkR(G.run, i);
 
 function makeWeapon(id, att = []) {
   const w = { id, att, ammo: 0 };
@@ -2128,12 +2134,12 @@ function wstat(w, isPlayer) {
   if (a('quick')) s.reload *= .7;
   if (a('barrel')) { s.dmg *= 1.2; s.speed *= 1.2; }
   if (isPlayer && G.run) {
-    if (has('bandolier')) s.mag = Math.ceil(s.mag * 1.35);
-    if (has('hands')) s.reload *= .7;
-    if (has('hollow')) s.dmg *= 1.25;
+    if (has('bandolier')) s.mag = Math.ceil(s.mag * (1 + .35 * cnt('bandolier')));
+    if (has('hands')) s.reload *= Math.pow(.7, cnt('hands'));
+    if (has('hollow')) s.dmg *= 1 + .25 * cnt('hollow');
     if (has('muffler')) s.noise *= .5;
-    if (has('hairtrigger') && !s.auto) s.delay *= .8;
-    if (has('hoarder')) s.dmg *= 1 + Math.min(1, Math.floor(G.run.coins / 50) * .05);
+    if (has('hairtrigger') && !s.auto) s.delay *= Math.pow(.8, cnt('hairtrigger'));
+    if (has('hoarder')) s.dmg *= 1 + Math.min(1, Math.floor(G.run.coins / 50) * .05) * cnt('hoarder');
     if (w.chamber) s.mag += w.chamber;
   }
   if (s.supp) { s.noise *= .27; s.snd = 'gun_supp'; }
@@ -2179,7 +2185,7 @@ function fireBullets(x, y, ang, s, owner, opt = {}) {
     const v = s.speed * (opt.speedMul || 1) * (n > 1 ? .92 + Math.random() * .16 : 1);
     G.bullets.push({
       x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ox: x, oy: y, dmg: s.dmg * (opt.dmgMul || 1), owner,
-      pierce: isP ? s.pierce + (has('piercing') ? 1 : 0) : 0, bounces: isP && has('rubber') ? 2 : 0, bounced: 0,
+      pierce: isP ? s.pierce + cnt('piercing') : 0, bounces: isP ? 2 * cnt('rubber') : 0, bounced: 0,
       hit: new Set(), life: 1.2, trail: [{ x: x + ux + Math.cos(ang) * (sup ? 18 : 9), y: y + uy + Math.sin(ang) * (sup ? 18 : 9) }], src: opt.src,
       sid: opt.sid, wid: isP ? opt.wid : undefined, stw: isP && !!opt.starter, lock: opt.deadeye, ads: isP && G.player.ads > .6, supp: isP && !!s.supp, long: isP && has('longarm'), bend: isP && has('bending'),
     });
@@ -2310,7 +2316,7 @@ function wallImpact(b, hit) {
   sfx(p && /server|cabinet|locker|shelf|car|van|fridge/.test(p.kind) ? 'hit_metal' : 'hit_wall' + (1 + (Math.random() * 2 | 0)), { x: hit.x, y: hit.y, vol: .55 });
   if (p) FX.debris(vx, vy, 'splinter', 3); else FX.stamp('hole', vx, vy);
   if (b.owner === 'p') makeNoise(hit.x, hit.y, 45, 'impact');
-  if (b.owner === 'p' && has('volatile') && Math.random() < .1) explode(hit.x + hit.nx * 4, hit.y + hit.ny * 4, 30, 'p', { volatile: true });
+  if (b.owner === 'p' && has('volatile') && Math.random() < .1 * cnt('volatile')) explode(hit.x + hit.nx * 4, hit.y + hit.ny * 4, 30, 'p', { volatile: true });
   if (b.bounces > 0 && (hit.nx || hit.ny)) {
     b.bounces--; b.bounced++;
     if (hit.nx) b.vx = -b.vx; else b.vy = -b.vy;
@@ -2340,7 +2346,7 @@ function bulletHits(b, e, x, y) {
   }
   if (e.tutDummy) return tutDummyHit(b, e);
   if (e === G.dummy) {
-    const d = b.dmg * (b.bounced && has('hunter') ? 1.5 : 1);
+    const d = b.dmg * (b.bounced && has('hunter') ? 1 + .5 * cnt('hunter') : 1);
     G.mark = { t: .13, kill: false }; sfx('hit_confirm', { vol: .55, fixed: true });
     dummyHit(d, x, y - 5);
     return true;
@@ -2362,11 +2368,11 @@ function bulletHits(b, e, x, y) {
   const unaware = !e.boss && e.state !== 'combat';
   if (unaware) dmg *= has('ambush') ? 3.2 : 2;
   if (b.lock === e && !e.boss) dmg = Math.max(dmg, e.hp + 1);          // Dead Center: a bullet placed on the target kills it
-  if (b.bounced && has('hunter')) dmg *= 1.5;
+  if (b.bounced && has('hunter')) dmg *= 1 + .5 * cnt('hunter');
   if (b.long) dmg *= 1 + Math.min(.5, dist(b.ox, b.oy, x, y) / 320 * .5);
   sfx('hit_flesh' + (1 + (Math.random() * 2 | 0)), { x, y });
-  if (has('incendiary') && Math.random() < .2) e.burnT = 2.5;
-  if (has('shock') && Math.random() < .15) e.stunT = Math.max(e.stunT, e.boss ? .25 : 1.1);
+  if (has('incendiary') && Math.random() < .2 * cnt('incendiary')) e.burnT = 2.5;
+  if (has('shock') && Math.random() < .15 * cnt('shock')) e.stunT = Math.max(e.stunT, e.boss ? .25 : 1.1);
   G.killCtx = b.owner === 'p' ? b : null;
   damageEnemy(e, dmg, ang, unaware ? 'ambush' : 'shot', b.ox, b.oy);
   G.killCtx = null;
@@ -2461,15 +2467,15 @@ function killEnemy(e, ang, how) {
   const info = e.boss ? BOSSES[e.type] : ENEMIES[e.type];
   let coins = e.boss ? info.coins : Math.round(info.coins[0] + Math.random() * (info.coins[1] - info.coins[0]));
   if (e.summoned) coins = 0;
-  if (has('lucky')) coins = Math.ceil(coins * 1.5);
+  if (has('lucky')) coins = Math.ceil(coins * (1 + .5 * cnt('lucky')));
   dropCoins(e.x, e.y, coins);
   // the rare weapon drop: exactly 1%
   if (!e.boss && info.weapon !== 'bat' && Math.random() < 0.01) {
     G.pickups.push({ type: 'weapon', x: e.x, y: e.y, w: makeWeapon(info.weapon, info.silent ? ['supp'] : []), t: 0, rare: true });
   }
   if (!e.boss && !e.summoned && Math.random() < .012) { G.pickups.push({ type: 'shield', x: e.x, y: e.y, t: 0 }); }
-  if (has('scavenger')) { const w = curWeapon(); w.ammo = Math.min(wstat(w, true).mag, w.ammo + 2); }
-  if (has('medic') && ++run.medicCount >= 18) { run.medicCount = 0; healPlayer(1); }
+  if (has('scavenger')) { const w = curWeapon(); w.ammo = Math.min(wstat(w, true).mag, w.ammo + 2 * cnt('scavenger')); }
+  if (has('medic') && ++run.medicCount >= Math.ceil(18 / cnt('medic'))) { run.medicCount = 0; healPlayer(1); }
   if (e.boss) bossDied(e);
   else if (G.enemies.every(x => x.dead)) areaCleared();
 }
@@ -2536,7 +2542,7 @@ function detonate(p, byPlayer) {
 
 function explode(x, y, radius, owner, opt = {}) {
   const L = G.level;
-  if (owner === 'p' && has('overpressure')) radius *= 1.5;
+  if (owner === 'p' && has('overpressure')) radius *= 1 + .5 * cnt('overpressure');
   const ctxk = { kills: 0 }; G.explCtx = ctxk;
   FX.anims.push({ f: Array.from({ length: 10 }, (_, i) => 'boom' + i), t: 0, dur: .5, x, y: y - 6, glow: true, big: radius > 36 });
   FX.flash(x, y, radius * 3.2, '#ff9a40', .25);
@@ -2618,7 +2624,7 @@ function updatePickups(dt) {
     } else if (k.type === 'medkit' && !P.dead && dist(k.x, k.y, P.x, P.y) < 12 && P.plates < P.maxPlates) {
       k.dead = true; healPlayer(1);
     } else if (k.type === 'shield' && !P.dead && dist(k.x, k.y, P.x, P.y) < 12) {
-      k.dead = true; P.shield = Math.min(5, (P.shield || 0) + (has('vest') ? 2 : 1)); sfx('shield_up');
+      k.dead = true; P.shield = Math.min(5, (P.shield || 0) + (1 + cnt('vest'))); sfx('shield_up');
     }
   }
   G.pickups = G.pickups.filter(k => !k.dead);
@@ -2658,10 +2664,10 @@ function startReload() {
   if (G.tut && !G.tut.armed) return;
   if (P.reloadT > 0 || w.ammo >= s.mag) return;
   let rl = s.reload;
-  if (w.ammo > 0 && has('tactical')) rl *= .8;
-  P.shellRh = has('shellgame') && s.pellets > 1 ? .6 : 1; rl *= P.shellRh;
-  if (has('rhythm') && P.rhythm) { { const rk = 1 - .1 * P.rhythm; P.shellRh *= rk; rl *= rk; } P.rhythm = 0; }
-  if (w.ammo === 0 && has('chambered') && w.magKills > 0) w.chamber = (w.chamber || 0) + 1;   // only this weapon's magazine grows
+  if (w.ammo > 0 && has('tactical')) rl *= Math.pow(.8, cnt('tactical'));
+  P.shellRh = has('shellgame') && s.pellets > 1 ? Math.pow(.6, cnt('shellgame')) : 1; rl *= P.shellRh;
+  if (has('rhythm') && P.rhythm) { { const rk = Math.max(.25, 1 - .1 * cnt('rhythm') * P.rhythm); P.shellRh *= rk; rl *= rk; } P.rhythm = 0; }
+  if (w.ammo === 0 && has('chambered') && w.magKills > 0) w.chamber = (w.chamber || 0) + cnt('chambered');   // only this weapon's magazine grows
   w.magKills = 0;
   P.reloadDur = P.reloadT = rl;
   sfx(s.shells ? 'shell_in' : 'reload_out', { vol: .8 });
@@ -2693,10 +2699,10 @@ function tryFire() {
   if (G.level.arena && !(w.starter && w.id === 'p9')) G.sidearmBroken = true;       // the pistol-only achievements need every shot from the starting pistol
   if (has('deadeye') && P.ads > .6) { const aw = aimWorld(); opt.deadeye = G.enemies.find(e => !e.dead && !e.boss && dist(aw.x, aw.y, e.x, e.y - 6) < (e.hitR || 5.5) + 1.5) || null; }
   if (has('overdrive') && P.shotCount % 8 === 0) { opt.od = true; FX.flash(P.x + Math.cos(P.aim) * 10, P.y - 6, 70, '#ffe070', .12); }
-  if (has('lastround') && w.ammo === 0) opt.dmgMul *= 3;
+  if (has('lastround') && w.ammo === 0) opt.dmgMul *= 1 + 2 * cnt('lastround');
   if (P.quickShot) { opt.dmgMul *= 2; P.quickShot = false; }
   fireBullets(P.x, P.y, P.aim, s, 'p', opt);
-  if (has('twin') && Math.random() < .18) fireBullets(P.x, P.y, P.aim + (Math.random() - .5) * .07, s, 'p', Object.assign({}, opt, { extraSpread: .02 }));
+  if (has('twin') && Math.random() < Math.min(.6, .18 * cnt('twin'))) fireBullets(P.x, P.y, P.aim + (Math.random() - .5) * .07, s, 'p', Object.assign({}, opt, { extraSpread: .02 }));
   sfx(s.snd, { vol: s.supp ? .75 : 1 });
   // the shot shoves you back a little; 18 is the decay rate below, so the slide totals `kick` pixels
   const kick = WEAPONS[w.id].kick * (s.supp ? .8 : 1);
@@ -2734,7 +2740,7 @@ function healPlayer(n) {
 function hurtPlayer(ang, src) {
   const P = G.player;
   if (P.dead || P.invuln > 0 || G.godmode) return;
-  P.invuln = .75 + (has('painkiller') ? 1.5 : 0); P.hurtT = .35;
+  P.invuln = .75 + 1.5 * cnt('painkiller'); P.hurtT = .35;
   if (P.shield > 0) {                              // blue plates (stackable) soak hits before the real ones
     P.shield--; sfx('shield_break'); G.damageFlash = .2; G.hitstop = .06;
     FX.rings.push({ x: P.x, y: P.y, r: 26, t: 0 }); FX.flash(P.x, P.y - 6, 60, '#63b6d6', .2);
@@ -2750,7 +2756,7 @@ function hurtPlayer(ang, src) {
   G.lastStand = null;
   if (P.plates === 1 && has('panic')) panicBurst();
   if (P.plates > 0) return;                        // 0 plates = dead
-  if (has('ricoheal')) { delete G.run.items.ricoheal; P.plates = 1; P.invuln = 2; sfx('item'); return; }
+  if (has('ricoheal')) { G.run.items.ricoheal = cnt('ricoheal') - 1; P.plates = 1; P.invuln = 2; sfx('item'); return; }
   P.dead = true; P.deadT = 0;
   G.run.cause = src === 'explosion' ? 'Caught in an explosion' : src ? 'Killed by ' + (BOSSES[src] ? BOSSES[src].name : ENEMIES[src].name) : 'Gunned down';
   sfx('death1');
@@ -3010,16 +3016,16 @@ function updatePlayer(dt) {
 
   if (input.pressed.has('Space') && P.dashCd <= 0 && !tutDashLocked()) {
     P.dashX = P.moving ? mx : Math.cos(P.aim); P.dashY = P.moving ? my : Math.sin(P.aim);
-    P.dashT = .15; P.dashInv = .12; P.dashCd = has('adrenaline') ? .55 : .95;
+    P.dashT = .15; P.dashInv = .12; P.dashCd = .95 * Math.pow(.58, cnt('adrenaline'));
     sfx('dash', { vol: .7 }); makeNoise(P.x, P.y, 45, 'step'); if (G.tut) G.tut.race.dashes++;
   }
   let speed = P.sneaking ? 42 : 82;
   speed *= 1 - (curWeapon().id === 'sniper' ? .4 : .22) * (P.ads || 0);
-  if (has('boots')) speed *= 1.15;
+  if (has('boots')) speed *= 1 + .15 * cnt('boots');
   if (WEAPONS[curWeapon().id].heavy) speed *= .86;
   if (P.coldT > 0) speed *= 1.3;
   if (P.calm && !P.sneaking) speed *= 1.4;
-  if (has('feather')) { const cw = curWeapon(); if (cw.ammo < wstat(cw, true).mag / 2) speed *= 1.2; }
+  if (has('feather')) { const cw = curWeapon(); if (cw.ammo < wstat(cw, true).mag / 2) speed *= 1 + .2 * cnt('feather'); }
   let vx = mx * speed, vy = my * speed;
   if (P.dashT > 0) {
     P.dashT -= dt; vx = P.dashX * 250; vy = P.dashY * 250;
@@ -3062,7 +3068,7 @@ function updatePlayer(dt) {
       const w = curWeapon();
       if (s.shells) {
         w.ammo++; sfx('shell_in', { vol: .8 });
-        if (w.ammo < s.mag) P.reloadDur = P.reloadT = s.reload * (has('tactical') ? .8 : 1) * (P.shellRh || 1); else { P.reloadT = 0; sfx('pump'); }
+        if (w.ammo < s.mag) P.reloadDur = P.reloadT = s.reload * Math.pow(.8, cnt('tactical')) * (P.shellRh || 1); else { P.reloadT = 0; sfx('pump'); }
       } else { w.ammo = s.mag; P.reloadT = 0; sfx('reload_in'); G.timers.push({ t: .12, fn: () => sfx('slide', { vol: .7 }) }); }
     }
   }
@@ -3150,7 +3156,7 @@ function canSeePlayer(e) {
   if (P.dead || (P.hidden && !P.hidden.seen)) return false;
   const d = dist(e.x, e.y, P.x, P.y);
   if (d > sightRange(e)) return false;
-  const fov = (e.def.fov || 200) * Math.PI / 360 * (has('blindspot') && e.state !== 'combat' ? .8 : 1);
+  const fov = (e.def.fov || 200) * Math.PI / 360 * (has('blindspot') && e.state !== 'combat' ? Math.pow(.8, cnt('blindspot')) : 1);
   const off = Math.abs(angDiff(e.face, Math.atan2(P.y - e.y, P.x - e.x)));
   const touching = d < 15 && !P.sneaking;
   if (off > (e.state === 'combat' ? Math.max(fov, 1.6) : fov) && !touching) return false;
@@ -3352,7 +3358,8 @@ function combat(e, dt) {
   else e.lostT += dt;
   let patience = def.ai === 'heavy' || def.ai === 'sniper' ? 2.6 : def.ai === 'rusher' ? 3 : 1.4;
   if (d < 260) patience += 3.5;                              // hiding round a corner does not make them give up
-  if (P.hidden && !P.hidden.seen) patience = .7;               // vanished into a locker unseen: he looks elsewhere
+  if (has('badge')) patience *= Math.pow(.6, cnt('badge'));
+  if (P.hidden && !P.hidden.seen) patience = Math.min(patience, 1.8);     // he runs to the spot where he lost you, then goes and checks the other rooms
   if (e.lostT > patience || P.dead) { startSearch(e); return; }
   if (!e.seeing && e.lostT > .5 && d < 280 && !P.hidden) {                // they lean on you: every second they re-guess where you are
     e.pressT = (e.pressT || 0) - dt;
@@ -3506,20 +3513,26 @@ function combat(e, dt) {
   }
 }
 
+const rng_shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function startSearch(e) {
   const L = G.level;
   e.state = 'search'; e.meter = .5; e.path = null; e.burstLeft = 0; e.laserT = 0; e.lookT = 0;
   setIcon(e, 'ic_quest', 1.2);
   const H = G.player.hidden, pts = [];
   if (H && !H.seen) {
-    // he cannot know about the locker: he checks the doors and the ways you could have run, never the locker itself
-    const away = (x, y) => dist(x, y, H.x, H.y) > 42;
-    for (const d of L.doors.slice().sort((a, b) => dist(a.x, a.y, H.x, H.y) - dist(b.x, b.y, H.x, H.y))) {
-      if (pts.length >= 2) break;
-      if (away(d.x, d.y) && dist(d.x, d.y, H.x, H.y) < 280) pts.push({ x: d.x, y: d.y });
+    // he cannot know about the locker: he goes to where he last saw you, then looks through the neighbouring rooms, never the locker itself
+    const away = (x, y) => dist(x, y, H.x, H.y) > 50;
+    const inRoom = r => ({ x: (r.x + 1 + Math.random() * Math.max(1, r.w - 2)) * TILE, y: (r.y + 1 + Math.random() * Math.max(1, r.h - 2)) * TILE });
+    if (away(e.lastSeen.x, e.lastSeen.y)) pts.push({ x: e.lastSeen.x, y: e.lastSeen.y });
+    const rid = roomAt(L, H.x, H.y), adj = rng_shuffle((L.roomAdj && L.roomAdj[rid]) || []);
+    for (const id of adj) {
+      const r = L.rooms.find(q => q.id === id); if (!r || pts.length >= 4) continue;
+      for (let i = 0; i < 10; i++) { const q = inRoom(r); if (!L.solidAt(q.x, q.y) && away(q.x, q.y)) { pts.push(q); break; } }
     }
-    for (let i = 0; i < 40 && pts.length < 5; i++) {
-      const a = Math.random() * TAU, r = 70 + Math.random() * 110, x = H.x + Math.cos(a) * r, y = H.y + Math.sin(a) * r;
+    const own = L.rooms.find(q => q.id === rid);
+    if (own) for (let i = 0; i < 12 && pts.length < 5; i++) { const q = inRoom(own); if (!L.solidAt(q.x, q.y) && dist(q.x, q.y, H.x, H.y) > 70) pts.push(q); }
+    for (let i = 0; i < 40 && pts.length < 3; i++) {
+      const a = Math.random() * TAU, r = 90 + Math.random() * 120, x = H.x + Math.cos(a) * r, y = H.y + Math.sin(a) * r;
       if (x > 16 && y > 16 && x < L.W * TILE - 16 && y < L.H * TILE - 16 && !L.solidAt(x, y) && away(x, y)) pts.push({ x, y });
     }
     e.awayFor = H;
@@ -3530,7 +3543,7 @@ function startSearch(e) {
       if (x > 16 && y > 16 && x < L.W * TILE - 16 && y < L.H * TILE - 16 && !L.solidAt(x, y)) pts.push({ x, y });
     }
   }
-  e.searchPts = pts; e.searchI = 0; e.searchT = 16;
+  e.searchPts = pts; e.searchI = 0; e.searchT = (H && !H.seen ? 26 : 16) * (has('badge') ? Math.pow(.6, cnt('badge')) : 1);
 }
 
 function checkCorpses(e) {
@@ -3590,9 +3603,8 @@ function updateEnemy(e, dt) {
       const d = dist(e.x, e.y, P.x, P.y), k = clamp(d / sightRange(e), 0, 1);
       let t = lerp(.12, 1.05, k * k);
       if (P.sneaking) t *= 1.35;
-      if (!P.moving) t *= has('shadowhem') ? 1.6 : 1.1;
-      if (has('cloak')) t *= 1.3;
-      if (has('badge') && e.def.faction === 'law') t *= 1.5;
+      if (!P.moving) t *= has('shadowhem') ? 1 + .6 * cnt('shadowhem') : 1.1;
+      if (has('cloak')) t *= 1 + .3 * cnt('cloak');
       const gs = gunSize();                                  // a big weapon in your hands gets you noticed
       if (gs > .5 && !P.hidden) { t /= 1 + gs * .9; if (gs >= 1.2 && e.meter > .3 && !e.gunAlert) { e.gunAlert = true; e.alerted = true; setIcon(e, 'ic_alert', .8); } }
       if (e.alerted) t *= .3;      // someone who knows you are around is almost never caught off guard
@@ -4079,27 +4091,27 @@ function updateBoss(e, dt) {
   }
 
   else if (e.type === 'viper') {
-    e.ammoV = e.ammoV === undefined ? 30 : e.ammoV;
+    e.ammoV = e.ammoV === undefined ? 20 : e.ammoV;
     e.unseenT = e.seeing ? 0 : (e.unseenT || 0) + dt;
     if (e.reloadT > 0) {
       e.reloadT -= dt;
-      if (e.reloadT <= 0) e.ammoV = 30;
+      if (e.reloadT <= 0) e.ammoV = 20;
       walkTo(e, e.x + (e.x - P.x) * .3, e.y + (e.y - P.y) * .3, e.def.speed * .35, dt, false);
     } else {
       if (e.dashT > 0) {
         e.dashT -= dt;
         step(e, Math.cos(e.dashA) * 260, Math.sin(e.dashA) * 260, dt);
         FX.smoke(e.x, e.y, 1, 4, .3);
-      } else chase(e.def.speed * .75, 120);
-      if (e.fireCd <= 0 && (e.seeing || e.unseenT < 2.2) && aimed && burstReady(e, dt)) {   // keeps hosing the cover you hide behind
+      } else chase(e.def.speed * .62, 120);
+      if (e.fireCd <= 0 && (e.seeing || e.unseenT < 1.2) && aimed && burstReady(e, dt)) {   // keeps hosing the cover you hide behind
         e.burst = (e.burst || 0) + 1; e.idleGun = 0;
         bossShot(e, toT - .09, 'm18'); bossShot(e, toT + .09, 'm18');
         e.ammoV -= 2;
-        e.fireCd = e.burst % 4 === 0 ? (frac < .5 ? .75 : 1.05) : .15;
-        if (e.ammoV <= 0) { e.reloadT = 3.2; sfx('reload_out', { x: e.x, y: e.y }); FX.popup(e.x, e.y - 34, 'RELOADING', '#c6d86a'); }
+        e.fireCd = e.burst % 3 === 0 ? (frac < .5 ? 1.1 : 1.5) : .2;
+        if (e.ammoV <= 0) { e.reloadT = 4.6; sfx('reload_out', { x: e.x, y: e.y }); FX.popup(e.x, e.y - 34, 'RELOADING', '#c6d86a'); }
       }
       if (e.actT <= 0) {
-        e.actT = frac < .5 ? 1.1 : 1.7;
+        e.actT = frac < .5 ? 1.8 : 2.5;
         e.dashT = .2; e.dashA = toT + (Math.random() < .5 ? 1 : -1) * (1.2 + Math.random() * .6);
         sfx('dash', { x: e.x, y: e.y });
       }
@@ -4300,7 +4312,7 @@ function bossDied(e) {
   G.bossDown = true; G.cleared = true;
   if (G.run.floor >= TOTAL_FLOORS - 1) { G.timers.push({ t: 2.2, fn: victory }); return; }   // floor 8 of the main run, or 8A of the other
   // three passives to choose from, and a way up
-  const pool = rnd.shuffle(unlockedItems().filter(i => !G.run.items[i])).slice(0, 3);
+  const pool = rnd.shuffle(unlockedItems().filter(i => massOk(i))).slice(0, 3);
   const L = G.level;
   pool.forEach((item, i) => G.pickups.push({ type: 'item', id: item, x: (17 + (i - 1) * 3) * TILE, y: 12 * TILE, t: 0, group: 'boss', mid: i === 1 }));
   G.pickups.push({ type: 'medkit', x: 17 * TILE, y: 15 * TILE, t: 0 });
@@ -5339,7 +5351,7 @@ function screenPause() {
 // ---- supply machine inside a run
 function openShop(p) {
   if (!p.stock) {
-    const pool = rnd.shuffle(unlockedItems().filter(i => !G.run.items[i])).slice(0, 2);
+    const pool = rnd.shuffle(unlockedItems().filter(i => massOk(i))).slice(0, 2);
     p.stock = [...(p.plateStock ? [{ type: 'medkit', price: p5(30) }] : []), ...pool.map(id => ({ type: 'item', id, price: p5(45 + G.run.floor * 5) }))];
   }
   G.shopRef = p; UI.open('shop');
@@ -5365,7 +5377,7 @@ function screenShop() {
 }
 
 // ---- workbench
-const p5 = v => Math.round(v / 1.3 * (has('contraband') ? .7 : 1) / 5) * 5;                     // every price: /1.3, rounded to the nearest 0 or 5
+const p5 = v => Math.round(v / 1.3 / 5) * 5;                     // every price: /1.3, rounded to the nearest 0 or 5
 const upgCost = (id, lv) => p5(UPGRADES[id].costs[lv] * STARTER_COST[STARTERS.indexOf(SAVE.starter)]);
 function screenBench() {
   dim(.6);
@@ -5800,7 +5812,7 @@ function loadFloor(n, arena) {
   for (const w of P.weapons) if (w) w.ammo = wstat(w, true).mag;
   G.enemies = L.spawns.map(makeEnemy);
   if (!arena) {
-    const pool = rng.shuffle(unlockedItems().filter(i => !run.items[i]));
+    const pool = rng.shuffle(unlockedItems().filter(i => massOkR(run, i)));
     L.pedestals.forEach((p, i) => {
       if (L.keyFloor && i === L.pedestals.length - 1 && L.pedestals.length === 2) { G.pickups.push({ type: 'item', id: 'strangekey', x: p.x + 8, y: p.y + 8, t: 0, pedestal: p }); return; }
       if (has('twinpedestal') && pool[i * 2 + 1]) { for (const k of [0, 1]) G.pickups.push({ type: 'item', id: pool[i * 2 + k], x: p.x + 8 + (k ? 9 : -9), y: p.y + 8, t: 0, pedestal: p, group: 'ped' + i }); }
@@ -5910,7 +5922,7 @@ function useElevator() {
 
 function takeItem(id) {
   const run = G.run, P = G.player;
-  run.items[id] = true;
+  run.items[id] = cnt(id) + 1;
   if (id === 'syndplate') { P.maxPlates = Math.min(6, P.maxPlates + 1); P.plates = Math.min(P.maxPlates, P.plates + 1); }
   if (id === 'bandolier') for (const w of P.weapons) if (w) w.ammo = wstat(w, true).mag;
   sfx('item');
@@ -5937,6 +5949,9 @@ function openCrate(p) {
   }
   p.kind = 'wcrate_open'; p.sprite = p.red ? 'p_wcrate_red_open' : 'p_wcrate_open';
   if (p.red) bumpProg('redcrates', 1);
+  if (has('contraband')) dropCoins(p.x + p.w / 2, p.y + p.h + 8, 12 * cnt('contraband'));
+  p.open = true;                                              // an opened crate can be walked through
+  for (let ty = Math.floor(p.y / TILE); ty <= Math.floor((p.y + p.h - 1) / TILE); ty++) for (let tx = Math.floor(p.x / TILE); tx <= Math.floor((p.x + p.w - 1) / TILE); tx++) G.level.refresh(tx, ty);
   if (has('redtag') && rnd() < .15) G.pickups.push({ type: 'shield', x: p.x + p.w / 2, y: p.y + p.h + 14, t: 0 });
   checkAch();
   sfx('door', { rate: 1.5 }); sfx('reload_out');
