@@ -90,7 +90,7 @@ const sprInfo = name => ATLAS[name];
 
 // extra art made in code and appended under the packed atlas: recoloured enemy sets, two melee weapons and the new artifact icons
 function extendAtlas(img) {
-  const [c, g] = makeCanvas(img.width, 1500);
+  const [c, g] = makeCanvas(img.width, 1700);
   g.drawImage(img, 0, 0);
   let cx = 0, cy = 976, rowH = 0;
   const put = (name, w, h, ax, ay, extra) => {
@@ -246,6 +246,54 @@ function extendAtlas(img) {
   ico('it_shellgame', q => { for (const [x, c] of [[2, '#c23a3a'], [6, '#e8604c'], [10, '#c23a3a']]) { R(q, x, 4, 4, 10, '#140c1c'); R(q, x + 1, 5, 2, 8, c); R(q, x + 1, 5, 1, 6, '#ff8a70'); R(q, x, 11, 4, 3, '#140c1c'); R(q, x + 1, 11, 2, 2, '#d9a441'); } R(q, 2, 2, 12, 1, '#c8c8d0'); });
   ico('it_quietarrow', q => { R(q, 1, 7, 11, 2, '#140c1c'); R(q, 2, 7, 9, 1, '#d9a441'); R(q, 11, 5, 4, 6, '#140c1c'); R(q, 12, 6, 2, 4, '#c8c8d0'); R(q, 14, 7, 1, 2, '#f6f6f2'); R(q, 0, 4, 4, 2, '#140c1c'); R(q, 1, 5, 3, 1, '#63b6d6'); R(q, 0, 10, 4, 2, '#140c1c'); R(q, 1, 10, 3, 1, '#63b6d6'); R(q, 5, 13, 6, 1, '#66637a'); });
   for (const [ach, it] of [['enterA', 'massprod'], ['fastdiesel', 'strangekey'], ['cartelkills', 'hushmoney'], ['lawkills', 'badge'], ['frontkills', 'casefile'], ['synkills', 'steadyhand'], ['burnkills', 'cooked'], ['captain', 'cuffs'], ['chairman', 'contraband'], ['oyabun', 'syndplate'], ['redcrates', 'redtag'], ['shotkills', 'shellgame'], ['bowkills', 'quietarrow'], ['padrino', 'hushmoney']]) ATLAS['ach_' + ach] = ATLAS['it_' + it];
+  // ---- clothing: 24 icons (16x16) and the clothing cabinet
+  const gi = (name, rows, lg) => { const q = put(name, 16, 16, 8, 8); rows.forEach((r, y) => { for (let x = 0; x < 16; x++) { const ch = r[x]; if (!ch || ch === '.') continue; px(q, x, y, 1, 1, ch === 'o' ? '#140c1c' : lg[ch] || '#f0f'); } }); return q; };
+  const CI = {
+    cap: [['................', '................', '....oooooo......', '...obbbbbbo.....', '..obbbhhbbbo....', '..obbbbbbbbbo...', '..obbbbbbbbbbo..', '..obbbbbbbbbbbo.', '..oooooooooooooo', '.......odddddddo', '.......oooooooo.', '................', '................', '................', '................', '................'], { b: '#3a6ee0', h: '#8ab0ff', d: '#284aa0' }],
+    backcap: [['................', '................', '......oooooo....', '.....obbbbbbo...', '....obbhhbbbbo..', '...obbbbbbbbbo..', '..obbbbbbbbbbo..', '.obbbbbbbbbbbbo.', 'oooooooooooooooo', 'oddddddo.ossso..', '.oooooo..ooooo..', '................', '................', '................', '................', '................'], { b: '#d23a3a', h: '#ff8a70', d: '#8e2430', s: '#c8c8d0' }],
+    peaked: [['................', '................', '..oooooooooooo..', '.onllllllllllno.', '.onnnnnnnnnnnno.', '..onnnnggnnnno..', '..onnnnggnnnno..', '..obbbbbbbbbbo..', '.obbbbbbbbbbbbo.', '.oooooooooooooo.', '..okkkkkkkkkko..', '...oooooooooo...', '................', '................', '................', '................'], { n: '#2a3a6e', l: '#4c6ab0', g: '#ffd94a', b: '#1c2448', k: '#140c1c' }],
+    glasses: [['................', '................', '................', '................', '.ooooo....ooooo.', 'occccco..occccco', 'ocwwccooooccwwco', 'occccco..occccco', '.ooooo....ooooo.', '..oo..oooo..oo..', '................', '................', '................', '................', '................', '................'], { c: '#63b6d6', w: '#f6f6f2' }],
+    milcap: [['................', '................', '...ooooooooo....', '..ognnnnnnngo...', '.ognnnnnnnnngo..', '.oggggggggggggo.', '..orrrrrrrrrro..', '..orrryyrrrrro..', '.oggggggggggggo.', '.ogggggggggggggo', '..oooooooooooooo', '..oddddddddddddo', '...oooooooooooo.', '................', '................', '................'], { n: '#6a7a3a', g: '#4a5a28', r: '#c23a3a', y: '#ffd94a', d: '#2e3818' }],
+    beanie: [['................', '......oooo......', '.....oyyyyo.....', '....oyyyyyyo....', '...oggggggggo...', '..oggbggbggbgo..', '..ogbggbggbggo..', '..oggggggggggo..', '..oppppppppppo..', '..oppdppdppdpo..', '..opdppdppdppo..', '..oppppppppppo..', '...oooooooooo...', '................', '................', '................'], { y: '#ffd94a', g: '#8a6ab8', b: '#6a4a98', p: '#5a3a88', d: '#3a2468' }],
+    tank: [['................', '...oo......oo...', '...owo....owo...', '...owwo..owwo...', '...owwwooowwo...', '...owwwwwwwwo...', '....owwwwwwo....', '....owwwwwwo....', '....owwhwwwo....', '....owwwwwwo....', '....owwwwwwo....', '....owwwwwwo....', '....owwwwwwo....', '....oooooooo....', '................', '................'], { w: '#f2f2ee', h: '#c8c8d0' }],
+    boxtank: [['................', '...oo......oo...', '...oro....oro...', '...orro..orro...', '...orrrooorro...', '...orrrrrrrro...', '....orrrrrro....', '....orrwwrro....', '....orwrrwro....', '....orrwwrro....', '....orrrrrro....', '....owwwwwwo....', '....orrrrrro....', '....oooooooo....', '................', '................'], { r: '#d23a3a', w: '#f6f6f2' }],
+    sweater: [['................', '..oooo....oooo..', '.onnnnoooonnnno.', '.onnnnwwwwnnnno.', '.onnnnnwwnnnnno.', '.onggnnnnnnggno.', '.onnnnnnnnnnnno.', '.onnnnnnnnnnnno.', '.onnonnnnnnonno.', '.onno.nnnn.onno.', '.onno.nnnn.onno.', '..oo..nnnn..oo..', '......oooo......', '................', '................', '................'], { n: '#2a3a6e', w: '#c8c8d0', g: '#ffd94a' }],
+    robe: [['................', '...oo......oo...', '..orroo..oorro..', '.orrrrrooorrrro.', '.orrrrrrrrrrrro.', '.orrrwooowrrrro.', '.orrrwoooowrrro.', '.orrrrwoowrrrro.', '.orrrrrwwrrrrro.', '.oyyyyyyyyyyyyo.', '.orrrrrrrrrrrro.', '.orrrrrrrrrrrro.', '.orrrrrrrrrrrro.', '..oooooooooooo..', '................', '................'], { r: '#8e2430', w: '#c64a5a', y: '#d9a441' }],
+    miluniform: [['................', '..oooo....oooo..', '.ogggoooooogggo.', '.oyggggggggggyo.', '.ogggggoogggggo.', '.ogggggoogggggo.', '.ogkkgggggkkggo.', '.ogkkgggggkkggo.', '.ogggggoogggggo.', '.ogggggoogggggo.', '.ogggggoogggggo.', '..oggggggggggo..', '...oooooooooo...', '................', '................', '................'], { g: '#6a7a3a', k: '#4a5a28', y: '#ffd94a' }],
+    sweatshirt: [['................', '..oooo....oooo..', '.ooggoooooogoo..', '.oggggggggggggo.', '.ogggggwwggggo..', '.ogggggwwgggggo.', '.oggggggggggggo.', '.ogggoooooogggo.', '.ogggogggggogo..', '.ogggogggggoggo.', '.ogggoooooogggo.', '..oggggggggggo..', '..ooppppppppoo..', '...oooooooooo...', '................', '................'], { g: '#9a98aa', w: '#d8d8e0', p: '#66637a' }],
+    shorts: [['................', '................', '.oooooooooooooo.', '.oyyyyyyyyyyyyo.', '.ottttttttttttto', '.ottttttttttttto', '.otttttooottttto', '.ottttooo.otttto', '.otttto...otttto', '.otttto...otttto', '.oooooo...oooooo', '................', '................', '................', '................', '................'], { t: '#c8a86a', y: '#8a6a3a' }],
+    sportshorts: [['................', '................', '.oooooooooooooo.', '.owwwwwwwwwwwwo.', '.obbbbbbbbbbbbbo', '.owbbbbbbbbbbbwo', '.owbbbbooobbbbwo', '.owbbbooo.obbbwo', '.owbbbo...obbbwo', '.owbbbo...obbbwo', '.oooooo...oooooo', '................', '................', '................', '................', '................'], { b: '#3a6ee0', w: '#f6f6f2' }],
+    uniftrousers: [['................', '.oooooooooooooo.', '.ogggggggggggo..', '.onnnnnnnnnnnno.', '.onnnnnnnnnnnno.', '.onnnnnoonnnnno.', '.onnnnnoonnnnno.', '.onnnnno.onnnno.', '.onnnnno.onnnno.', '.onnnnno.onnnno.', '.onnnnno.onnnno.', '.onnnnno.onnnno.', '.ooooooo.oooooo.', '................', '................', '................'], { n: '#2a3a6e', g: '#ffd94a' }],
+    trousers: [['................', '.oooooooooooooo.', '.okkkkkkkkkkkko.', '.oggggggggggggo.', '.oggggggggggggo.', '.oggggggoogggggo', '.ogggggoo.oggggo', '.oggggoo..oggggo', '.oggggo...oggggo', '.oggggo...oggggo', '.oggggo...oggggo', '.oggggo...oggggo', '.oooooo...oooooo', '................', '................', '................'], { g: '#6a6a7e', k: '#3a2a1a' }],
+    miltrousers: [['................', '.oooooooooooooo.', '.ogggggggggggo..', '.ogggggggggggo..', '.ogggggoogggggo.', '.oggkkgoogkkggo.', '.oggkkgoogkkggo.', '.oggkkgo.gkkggo.', '.ogggggo.ggggo..', '.ogkkggo.gkkggo.', '.ogkkggo.gkkggo.', '.ogggggo.ggggo..', '.ooooooo.ooooo..', '................', '................', '................'], { g: '#6a7a3a', k: '#4a5a28' }],
+    jeans: [['................', '.oooooooooooooo.', '.oyybbbbbbbyyyo.', '.obbbbbbbbbbbbo.', '.obbbbbbbbbbbbo.', '.obbbbbbooobbbo.', '.obbbbbbo.obbbo.', '.obhbbbbo.obbbo.', '.obhbbbbo.obbbo.', '.obbbbbbo.obbbo.', '.obbbbbbo.obbbo.', '.obbdddbo.dddbo.', '.ooooooo..ooooo.', '................', '................', '................'], { b: '#3a5ea8', h: '#6a8ed8', y: '#d9a441', d: '#2a4688' }],
+    sneakers: [['................', '................', '................', '.......ooo......', '......owwwo.....', '......owwwwo....', '......owwwwwo...', '.ooooowwwwwwwo..', '.owwwwwwwwwwwwo.', '.owwrrrrrrrwwwo.', '.owwwwwwwwwwwwo.', '.oooooooooooooo.', '..oggggggggggo..', '...oooooooooo...', '................', '................'], { w: '#f6f6f2', r: '#d23a3a', g: '#c8c8d0' }],
+    slippers: [['................', '................', '................', '................', '................', '....oooooooo....', '...opppppppppo..', '..oppwppwppwppo.', '.oppppppppppppo.', '.oppppppppppppo.', '.oddddddddddddo.', '..oooooooooooo..', '................', '................', '................', '................'], { p: '#e08ab0', w: '#f6d0e0', d: '#a85a80' }],
+    dress: [['................', '................', '................', '.....ooo........', '....okkko.......', '....okkko.......', '....okkkkoo.....', '....okkkkkkoo...', '..ookkkhkkkkko..', '.okkkkkhkkkkkko.', '.okkkkkkkkkkkko.', '.oddddddddddddo.', '..oooooooooooo..', '................', '................', '................'], { k: '#2a2434', h: '#8b8a9c', d: '#0c0814' }],
+    boots: [['................', '................', '...oooooo.......', '..obbbbbbo......', '..obbbbbbo......', '..obbbbbbo......', '..obhbbbbo......', '..obbbbbbo......', '..obbbbbbooo....', '..obbbbbbbbbo...', '..obbbbbbbbbbo..', '..oddddddddddo..', '..oooooooooooo..', '................', '................', '................'], { b: '#8a5a32', h: '#b87a4e', d: '#3a2418' }],
+    combat: [['................', '................', '..oooooooo......', '..okkkkkko......', '..okwkkkko......', '..okkkkkko......', '..okwkkkko......', '..okkkkkko......', '..okwkkkkooo....', '..okkkkkkkkko...', '..okkkkkkkkkko..', '..oddddddddddo..', '..oooooooooooo..', '................', '................', '................'], { k: '#2a2a32', w: '#c8c8d0', d: '#0c0c10' }],
+    shoes: [['................', '................', '................', '................', '......oooo......', '.....ogggo......', '.....oggggo.....', '.....ogggggoo...', '..oooogggggggo..', '.oggggggggggggo.', '.oggggggggggggo.', '.owwwwwwwwwwwwo.', '..oooooooooooo..', '................', '................', '................'], { g: '#9a98aa', w: '#d8d8e0' }],
+  };
+  for (const id of Object.keys(CI)) gi('cl_' + id, CI[id][0], CI[id][1]);
+  // the clothing cabinet: a wide wooden wardrobe, and the same one standing open once its choice has been made
+  for (const open of [false, true]) {
+    const q = put(open ? 'p_wardrobe_open' : 'p_wardrobe', 32, 32, 1, 15);
+    px(q, 0, 0, 32, 32, 'rgba(0,0,0,0)');
+    px(q, 0, 2, 32, 30, '#140c1c'); px(q, 1, 3, 30, 28, '#6e4429'); px(q, 1, 3, 30, 2, '#8a5a32'); px(q, 1, 29, 30, 2, '#4a2c18');
+    px(q, 3, 0, 26, 3, '#140c1c'); px(q, 4, 1, 24, 1, '#b87a4e');
+    if (!open) {
+      for (const dx of [3, 17]) { px(q, dx, 7, 12, 21, '#140c1c'); px(q, dx + 1, 8, 10, 19, '#8a5a32'); px(q, dx + 1, 8, 10, 1, '#b87a4e'); px(q, dx + 2, 10, 8, 6, '#6e4429'); px(q, dx + 2, 18, 8, 6, '#6e4429'); }
+      px(q, 13, 16, 2, 5, '#ffd94a'); px(q, 17, 16, 2, 5, '#ffd94a');
+      px(q, 14, 3, 4, 3, '#c8c8d0'); px(q, 15, 2, 2, 1, '#c8c8d0');                    // a hanger sign on the top
+      px(q, 5, 11, 4, 3, '#3a6ee0'); px(q, 21, 11, 4, 3, '#d23a3a');                    // clothes seen on the panels
+    } else {
+      px(q, 3, 7, 26, 21, '#140c1c'); px(q, 4, 8, 24, 19, '#1e1228');
+      px(q, 4, 11, 24, 1, '#c8c8d0');                                                   // the rail
+      px(q, 6, 12, 5, 9, '#3a6ee0'); px(q, 12, 12, 5, 10, '#d23a3a'); px(q, 18, 12, 5, 8, '#6a7a3a'); px(q, 24, 12, 3, 9, '#9a98aa');
+      px(q, 0, 7, 3, 21, '#140c1c'); px(q, 1, 8, 1, 19, '#8a5a32'); px(q, 29, 7, 3, 21, '#140c1c'); px(q, 30, 8, 1, 19, '#8a5a32');
+      px(q, 14, 3, 4, 3, '#c8c8d0'); px(q, 15, 2, 2, 1, '#c8c8d0');
+    }
+  }
   return c;
 }
 
@@ -620,6 +668,22 @@ Object.assign(RU, {
   'Red Handed': 'С поличным', 'Open 6 red weapon crates.': 'Откройте 6 красных ящиков с оружием.', 'Scattered': 'Россыпью', 'Kill 25 enemies with shotguns.': 'Убейте 25 врагов из дробовиков.',
   'Silent Hunter': 'Тихий охотник', 'Kill 10 enemies with a crossbow.': 'Убейте 10 врагов из арбалета.', 'Off the Hook': 'Сорвался с крючка', 'Defeat El Padrino.': 'Победите Эль Падрино.', 'nothing, only pride': 'ничего, только гордость',
 });
+Object.assign(RU, {
+  'CLOTHING CABINET': 'ШКАФ С ОДЕЖДОЙ', 'Clothing cabinet': 'Шкаф с одеждой', 'Headgear': 'Головной убор', 'Body': 'Торс', 'Legs': 'Ноги', 'Footwear': 'Обувь', 'Empty': 'Пусто', 'Take it': 'Взять',
+  'Pick one. The other is lost. Hover for details.': 'Выберите одно, второе пропадёт. Наведите курсор, чтобы узнать подробности.',
+  '-10% gunshot noise radius and -5% walking noise radius': '-10% к радиусу шума выстрелов и -5% к радиусу шума шагов',
+  '+7.5% walking speed (not dashes)': '+7,5% к скорости ходьбы (рывки не затрагиваются)',
+  '-15% enemy detection speed and -5% enemy vision cone width': '-15% к скорости обнаружения врагами и -5% к ширине конуса зрения врагов',
+  '+15% takedown reach': '+15% к дальности захвата',
+  '+10% firearm bullet damage': '+10% к урону пуль из огнестрельного оружия',
+  '+0.5 shots per second': '+0,5 выстрела в секунду',
+  'Cap': 'Кепка', 'Backwards Cap': 'Кепка задом наперёд', 'Peaked Cap': 'Фуражка', 'Glasses': 'Очки', 'Military Peaked Cap': 'Военная фуражка', 'Beanie': 'Шапка-бини',
+  'Tank Top': 'Майка', 'Boxer Tank Top': 'Боксёрская майка', 'Uniform Sweater': 'Форменный свитер', "Men's Robe": 'Мужской халат', 'Military Uniform': 'Военная форма', 'Sweatshirt': 'Толстовка',
+  'Shorts': 'Шорты', 'Sports Shorts': 'Спортивные шорты', 'Uniform Trousers': 'Форменные брюки', 'Trousers': 'Брюки', 'Military Trousers': 'Военные брюки', 'Jeans': 'Джинсы',
+  'Sneakers': 'Кроссовки', 'Slippers': 'Тапочки', "Men's Dress Shoes": 'Мужские туфли', 'Boots': 'Ботинки', 'Combat Boots': 'Берцы', 'Shoes': 'Туфли',
+});
+Object.assign(RU,{'Artifacts.exe':'Artifacts.exe','ARTIFACTS':'АРТЕФАКТЫ','Hover an artifact to see details':'Наведи на артефакт, чтобы увидеть описание','Locked':'Закрыто'});
+Object.assign(RU,{'WEARING':'НА ВАС','TAKE ONE':'ВЫБЕРИТЕ ОДНО','You can take only one.':'Можно взять только одно.','Hover over a square to see what it does.':'Наведите на квадрат, чтобы увидеть описание.','Click to wear.':'Нажмите, чтобы надеть.',': empty':': пусто'});
 const RU_UPPER = {};
 for (const k in RU) RU_UPPER[k.toUpperCase()] = RU[k].toUpperCase();
 
@@ -1244,12 +1308,47 @@ const TOTAL_FLOORS = FLOORS.length * 2;   // two floors per area, a boss after e
 const BASE_WEAPONS = ['magnum', 'm18', 'mp5', 'uzi', 'pump', 'auto12', 'ar15'];
 const BASE_ITEMS = ['overdrive', 'tactical', 'rhythm', 'chambered', 'blindspot', 'feather', 'pickpocket', 'hoarder', 'rubber', 'volatile', 'piercing', 'hollow', 'hands', 'bandolier', 'boots', 'soles', 'muffler', 'vest', 'adrenaline', 'cloak', 'ambush', 'scavenger', 'medic', 'lucky', 'blast', 'breacher', 'quickdraw'];
 
+// ---------------------------------------------------------------- clothing: a one-off choice from the cabinet on every regular floor
+const CLOTH_SLOTS = ['head', 'body', 'legs', 'feet'];
+const CLOTH_SLOT_NAME = { head: 'Headgear', body: 'Body', legs: 'Legs', feet: 'Footwear' };
+const CLOTH_CAT = {      // every item of one category gives exactly the same bonus, and they add up
+  1: '-10% gunshot noise radius and -5% walking noise radius',
+  2: '+7.5% walking speed (not dashes)',
+  3: '-15% enemy detection speed and -5% enemy vision cone width',
+  4: '+15% takedown reach',
+  5: '+10% firearm bullet damage',
+  6: '+0.5 shots per second',
+};
+const CLOTH = {};
+[['head', [['cap', 'Cap', 1], ['backcap', 'Backwards Cap', 2], ['peaked', 'Peaked Cap', 3], ['glasses', 'Glasses', 4], ['milcap', 'Military Peaked Cap', 5], ['beanie', 'Beanie', 6]]],
+ ['body', [['tank', 'Tank Top', 1], ['boxtank', 'Boxer Tank Top', 2], ['sweater', 'Uniform Sweater', 3], ['robe', "Men's Robe", 4], ['miluniform', 'Military Uniform', 5], ['sweatshirt', 'Sweatshirt', 6]]],
+ ['legs', [['shorts', 'Shorts', 1], ['sportshorts', 'Sports Shorts', 2], ['uniftrousers', 'Uniform Trousers', 3], ['trousers', 'Trousers', 4], ['miltrousers', 'Military Trousers', 5], ['jeans', 'Jeans', 6]]],
+ ['feet', [['sneakers', 'Sneakers', 1], ['slippers', 'Slippers', 2], ['dress', "Men's Dress Shoes", 3], ['boots', 'Boots', 4], ['combat', 'Combat Boots', 5], ['shoes', 'Shoes', 6]]]]
+  .forEach(([slot, list]) => list.forEach(([id, name, cat]) => { CLOTH[id] = { id, slot, name, cat }; }));
+const CLOTH_IDS = Object.keys(CLOTH);
+const emptyClothes = () => ({ head: null, body: null, legs: null, feet: null });
+// how many equipped items belong to a category (0 outside a run, in the tutorial or in the base)
+const clothN = cat => { const c = G.run && G.run.clothes; if (!c) return 0; let n = 0; for (const sl of CLOTH_SLOTS) if (c[sl] && CLOTH[c[sl]] && CLOTH[c[sl]].cat === cat) n++; return n; };
+// the latest equipment lives apart from the floor checkpoint, so Continue Run always gets the newest clothes
+function saveClothes() {
+  if (!G.run || !G.run.clothes) return;
+  SAVE.clothes = { seed: G.run.seed, slots: Object.assign({}, G.run.clothes), used: Object.assign({}, G.run.wardUsed || {}) };
+  persist();
+}
+function restoreClothes(run) {
+  const c = SAVE.clothes, ok = c && typeof c === 'object' && c.seed === run.seed;
+  run.clothes = emptyClothes(); run.wardUsed = {};
+  if (!ok) return;
+  for (const sl of CLOTH_SLOTS) { const id = c.slots && c.slots[sl]; if (id && CLOTH[id] && CLOTH[id].slot === sl) run.clothes[sl] = id; }
+  if (c.used && typeof c.used === 'object') for (const k of Object.keys(c.used)) if (c.used[k]) run.wardUsed[k] = true;
+}
+
 // ---------------------------------------------------------------- persistence
 const SAVE_KEY = 'blackspire_save_v1';
 function freshSave() {
   return {
     coins: 0, upgrades: { p9: { mag: 0, reload: 0, power: 0, laser: 0, supp: 0 } }, starter: 'p9', armor: 0, prog: {}, unlocks: [], pendingUnlocks: [],
-    enemies: {}, weapons: { p9: true }, lastRun: null, run: null,
+    enemies: {}, weapons: { p9: true }, lastRun: null, run: null, clothes: null,
     stats: { kills: 0, takedowns: 0, runs: 0, wins: 0, bestFloor: 1 },
     settings: { vol: 0.8, amb: 0.6, shake: true, cones: true },
   };
@@ -1308,6 +1407,7 @@ const T_FLOOR = 0, T_WALL = 1, T_WINDOW = 2, T_DOOR = 3;
 
 // block: 'full' stops movement, bullets and sight; 'low' stops movement and bullets (unless fired from right beside it)
 const PROPS = {
+  wardrobe: { w: 2, h: 1, block: 'full' },
   crate: { w: 1, h: 1, block: 'low' }, crate_big: { w: 2, h: 2, block: 'low' },
   barrel: { w: 1, h: 1, block: 'low' }, barrel_blue: { w: 1, h: 1, block: 'low' }, barrel_red: { w: 1, h: 1, block: 'low', explosive: true, hp: 1 },
   tires: { w: 1, h: 1, block: 'low' }, shelf: { w: 2, h: 1, block: 'full' }, bookshelf: { w: 2, h: 1, block: 'full' },
@@ -1872,6 +1972,11 @@ function genFloor(floorNo, seed) {
   if (!L.props.some(q => q.kind === 'barrel_red')) placeIn(pickRooms(), 'barrel_red', 'any');   // every floor has at least one red barrel
   L.vendor = rng.chance(.55) ? placeIn(pickRooms(), 'vending', 'n', { shop: true }) : null;   // the supply machine is only on 55% of floors
   placeIn([start], 'locker', 'n');
+  if (!A) {      // exactly one clothing cabinet on every regular floor of the main route. It has its own random stream, so nothing else on the floor moves
+    const r2 = makeRng(seed ^ 0xC107C), rooms2 = L.rooms.filter(q => q !== L.cageRoom);
+    const tryW = side => { for (const r of r2.shuffle(rooms2.slice())) for (let t = 0; t < 30; t++) { const p = F.tryPlace('wardrobe', r2.int(r.x + 1, r.x + r.w - 3), side === 'n' ? r.y : r2.int(r.y + 2, r.y + r.h - 3), { ward: true }); if (p) return p; } return null; };
+    L.wardrobe = tryW('n') || tryW('any');
+  }
 
   if (L.cageRoom) {
     let cr = L.cageRoom;
@@ -2141,6 +2246,12 @@ function wstat(w, isPlayer) {
     if (has('hairtrigger') && !s.auto) s.delay *= Math.pow(.8, cnt('hairtrigger'));
     if (has('hoarder')) s.dmg *= 1 + Math.min(1, Math.floor(G.run.coins / 50) * .05) * cnt('hoarder');
     if (w.chamber) s.mag += w.chamber;
+  }
+  if (isPlayer && G.run) {                                    // clothing: quieter shots (cat 1), harder bullets (cat 5), faster fire (cat 6, added to the shots per second)
+    const c1 = clothN(1), c5 = clothN(5), c6 = clothN(6);
+    if (c1) s.noise *= Math.max(.1, 1 - .1 * c1);
+    if (c5) s.dmg *= 1 + .1 * c5;
+    if (c6) s.delay = 1 / (1 / s.delay + .5 * c6);
   }
   if (s.supp) { s.noise *= .27; s.snd = 'gun_supp'; }
   if (isPlayer && G.player && G.player.ads > .6) s.spread *= .65;          // holding right mouse: steadier aim
@@ -2804,7 +2915,7 @@ function panicBurst() {                            // a ring of bullets when you
     G.bullets.push({ x: P.x + Math.cos(a) * 3, y: P.y + Math.sin(a) * 3, vx: Math.cos(a) * 1300, vy: Math.sin(a) * 1300, ox: P.x, oy: P.y, dmg: Math.max(10, s.dmg), owner: 'p', pierce: 0, bounces: 0, bounced: 0, hit: new Set(), life: .5, trail: [{ x: P.x, y: P.y }], supp: false });
   }
   FX.rings.push({ x: P.x, y: P.y, r: 60, t: 0 }); FX.flash(P.x, P.y - 6, 90, '#ffd27a', .15);
-  sfx(s.snd, { vol: 1 }); makeNoise(P.x, P.y, 200, 'gunshot');
+  sfx(s.snd, { vol: 1 }); makeNoise(P.x, P.y, 200 * Math.max(.1, 1 - .1 * clothN(1)), 'gunshot');
 }
 
 function takedownTarget() {
@@ -2813,7 +2924,7 @@ function takedownTarget() {
   for (const e of G.enemies) {
     if (e.dead || e.boss || e.held || e.state === 'combat') continue;
     const grip = has('longgrip');
-    if (dist(P.x, P.y, e.x, e.y) > (grip ? 31.5 : 21)) continue;
+    if (dist(P.x, P.y, e.x, e.y) > (grip ? 31.5 : 21) * (1 + .15 * clothN(4))) continue;
     if (grip) { if (G.level.canSee(P.x, P.y, e.x, e.y)) return e; continue; }
     const behind = Math.abs(angDiff(e.face, Math.atan2(P.y - e.y, P.x - e.x))) > 1.75;
     if (behind || e.stunT > 0) return e;
@@ -2895,6 +3006,7 @@ function interactTarget() {
     const d = dist(P.x, P.y, clamp(P.x, p.x, p.x + p.w), clamp(P.y, p.y, p.y + p.h));
     if (p.kind === 'locker' && !(P.lockerBan > 0)) consider(d + 6, { type: 'hide', p, label: 'Hide', x: p.x + 8, y: p.y - 18 });
     if (p.kind === 'wcrate') consider(d + 2, { type: 'crate', p, label: 'Open crate', x: p.x + p.w / 2, y: p.y - 6 });
+    if (p.kind === 'wardrobe' && !p.used) consider(d + 2, { type: 'ward', p, label: 'Clothing cabinet', x: p.x + 16, y: p.y - 18 });
     if (p.kind === 'cage') consider(d + 2, { type: 'cage', p, label: has('strangekey') ? 'Unlock the door' : 'Locked. Needs a key', x: p.x + p.w / 2, y: p.y - 12 });
     if (p.kind === 'vending' && p.shop) consider(d + 2, { type: 'shop', p, label: 'Supply machine', x: p.x + 8, y: p.y - 20 });
   }
@@ -2943,9 +3055,10 @@ function interact() {
       if (G.ride) break;
       sfx('door', { rate: .6 }); sfx('reload_in');
       toast('The key turns. The floor drops away...', '#e84060');
-      beginRide(() => { delete G.run.items.strangekey; G.run.branch = 'A'; G.run.floor = 0; G.run.seed = (Math.random() * 1e9) | 0; grantUnlock('enterA'); loadFloor(0, false); });
+      beginRide(() => { delete G.run.items.strangekey; G.run.branch = 'A'; G.run.floor = 0; G.run.seed = (Math.random() * 1e9) | 0; saveClothes(); grantUnlock('enterA'); loadFloor(0, false); });
       break;
     case 'shop': openShop(t.p); break;
+    case 'ward': openWard(t.p); break;
     case 'bench': UI.open('bench'); break;
     case 'computer': UI.open('computer'); break;
     case 'exit': beginRide(startRun); break;
@@ -3018,9 +3131,10 @@ function updatePlayer(dt) {
   if (input.pressed.has('Space') && P.dashCd <= 0 && !tutDashLocked()) {
     P.dashX = P.moving ? mx : Math.cos(P.aim); P.dashY = P.moving ? my : Math.sin(P.aim);
     P.dashT = .15; P.dashInv = .12; P.dashCd = .95 * Math.pow(.58, cnt('adrenaline'));
-    sfx('dash', { vol: .7 }); makeNoise(P.x, P.y, 45, 'step'); if (G.tut) G.tut.race.dashes++;
+    sfx('dash', { vol: .7 }); makeNoise(P.x, P.y, 45 * Math.max(.1, 1 - .05 * clothN(1)), 'step'); if (G.tut) G.tut.race.dashes++;
   }
   let speed = P.sneaking ? 42 : 82;
+  speed *= 1 + .075 * clothN(2);                                     // clothing, category 2: walking and sneaking only, the dash has its own speed
   speed *= 1 - (curWeapon().id === 'sniper' ? .4 : .22) * (P.ads || 0);
   if (has('boots')) speed *= 1 + .15 * cnt('boots');
   if (WEAPONS[curWeapon().id].heavy) speed *= .86;
@@ -3050,7 +3164,7 @@ function updatePlayer(dt) {
       const s = /plank/.test(f) ? 'step_wood' : /carpet/.test(f) ? 'step_carpet' : 'step_concrete';
       const silent = P.coldT > 0 || (has('soles') && !P.sneaking);
       sfx(s + (1 + (Math.random() * 2 | 0)), { vol: P.sneaking || silent ? .15 : .5 });
-      if (!P.sneaking && !silent) { makeNoise(P.x, P.y, /carpet/.test(f) ? 40 : 62, 'step'); FX.rings.push({ x: P.x, y: P.y + 3, r: 10, t: .25, faint: true }); }
+      if (!P.sneaking && !silent) { makeNoise(P.x, P.y, (/carpet/.test(f) ? 40 : 62) * Math.max(.1, 1 - .05 * clothN(1)), 'step'); FX.rings.push({ x: P.x, y: P.y + 3, r: 10, t: .25, faint: true }); }
     }
   } else P.stepT = .05;
 
@@ -3165,7 +3279,7 @@ function canSeePlayer(e) {
   if (P.dead || (P.hidden && !P.hidden.seen)) return false;
   const d = dist(e.x, e.y, P.x, P.y);
   if (d > sightRange(e)) return false;
-  const fov = (e.def.fov || 200) * Math.PI / 360 * (has('blindspot') && e.state !== 'combat' ? Math.pow(.8, cnt('blindspot')) : 1);
+  const fov = (e.def.fov || 200) * Math.PI / 360 * Math.max(.2, 1 - .05 * clothN(3)) * (has('blindspot') && e.state !== 'combat' ? Math.pow(.8, cnt('blindspot')) : 1);
   const off = Math.abs(angDiff(e.face, Math.atan2(P.y - e.y, P.x - e.x)));
   const touching = d < 15 && !P.sneaking;
   if (off > (e.state === 'combat' ? Math.max(fov, 1.6) : fov) && !touching) return false;
@@ -3559,7 +3673,7 @@ function checkCorpses(e) {
   for (const c of G.corpses) {
     if (c.seen.has(e)) continue;
     const d = dist(e.x, e.y, c.x, c.y);
-    if (d > e.def.range * .8 || Math.abs(angDiff(e.face, Math.atan2(c.y - e.y, c.x - e.x))) > e.def.fov * Math.PI / 360) continue;
+    if (d > e.def.range * .8 || Math.abs(angDiff(e.face, Math.atan2(c.y - e.y, c.x - e.x))) > e.def.fov * Math.PI / 360 * Math.max(.2, 1 - .05 * clothN(3))) continue;
     if (!G.level.canSee(e.x, e.y, c.x, c.y)) continue;
     c.seen.add(e);
     e.alerted = true; e.lastSeen = { x: c.x, y: c.y }; e.state = 'investigate'; e.meter = .6; e.path = null;
@@ -3614,6 +3728,7 @@ function updateEnemy(e, dt) {
       if (P.sneaking) t *= 1.35;
       if (!P.moving) t *= has('shadowhem') ? 1 + .6 * cnt('shadowhem') : 1.1;
       if (has('cloak')) t *= 1 + .3 * cnt('cloak');
+      t *= Math.max(.1, 1 - .15 * clothN(3));                // clothing, category 3: the meter grows slower
       const gs = gunSize();                                  // a big weapon in your hands gets you noticed
       if (gs > .5 && !P.hidden) { t /= 1 + gs * .9; if (gs >= 1.2 && e.meter > .3 && !e.gunAlert) { e.gunAlert = true; e.alerted = true; setIcon(e, 'ic_alert', .8); } }
       if (e.alerted) t *= .3;      // someone who knows you are around is almost never caught off guard
@@ -4527,7 +4642,7 @@ function drawCones(cx, cy) {
     if (e.x + range < cx || e.y + range < cy || e.x - range > cx + VW || e.y - range > cy + VH) continue;
     if (!isRevealed(e.x, e.y)) continue;
     if (e.state === 'combat' && !P.sneaking) continue;
-    const half = e.def.fov * Math.PI / 360, n = 20;
+    const half = e.def.fov * Math.PI / 360 * Math.max(.2, 1 - .05 * clothN(3)), n = 20;
     const pts = [];
     for (let i = 0; i <= n; i++) {
       const a = e.face - half + half * 2 * i / n;
@@ -4700,7 +4815,7 @@ function drawGlowTint(name, x, y) {
   ctx.drawImage(g.tc, Math.round(x) - g.ax, Math.round(y) - g.ay);
   ctx.globalAlpha = 1;
 }
-const isUsable = p => !p.dead && (p.kind === 'wcrate' || p.kind === 'locker' || (p.kind === 'vending' && p.shop) || (G.mode === 'base' && (p === G.level.workbench || p === G.level.computer)));
+const isUsable = p => !p.dead && (p.kind === 'wcrate' || p.kind === 'locker' || (p.kind === 'vending' && p.shop) || (p.kind === 'wardrobe' && !p.used) || (G.mode === 'base' && (p === G.level.workbench || p === G.level.computer)));
 
 function renderWorld() {
   const L = G.level, P = G.player;
@@ -5385,6 +5500,66 @@ function screenShop() {
   if (button(x + w / 2 - 40, y + h - 22, 80, 15, 'CLOSE')) UI.close();
 }
 
+
+// ---- clothing cabinet
+function openWard(p) {
+  if (p.used || !G.run.clothes) return;
+  if (!p.offers) {
+    const worn = new Set(CLOTH_SLOTS.map(sl => G.run.clothes[sl]).filter(Boolean));
+    p.offers = rnd.shuffle(CLOTH_IDS.filter(id => !worn.has(id))).slice(0, 2);
+  }
+  G.wardRef = p; UI.open('ward');
+}
+function equipCloth(p, id) {
+  const run = G.run, it = CLOTH[id];
+  run.clothes[it.slot] = id;
+  run.wardUsed = run.wardUsed || {}; run.wardUsed[run.floor] = true;
+  p.used = true; p.sprite = 'p_wardrobe_open'; p.offers = null;
+  saveClothes();
+  sfx('item'); toast(it.name, '#ffd94a');
+  UI.close();
+}
+function clothIcon(id, x, y, k) { const sp = ATLAS['cl_' + id]; ctx.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], Math.round(x), Math.round(y), sp[2] * k, sp[3] * k); }
+function screenWard() {
+  dim(.6);
+  const p = G.wardRef, run = G.run, w = 300, h = 184, x = Math.round((VW - w) / 2), y = Math.round((VH - h) / 2);
+  if (!p || p.used || !p.offers) { UI.close(); return; }
+  panel(ctx, x, y, w, h);
+  text(ctx, 'CLOTHING CABINET', x + 10, y + 8, '#ffd94a');
+  if (button(x + w - 62, y + 5, 54, 14, 'CLOSE')) { UI.close(); return; }
+  let tip = null;
+  const sq = (cx, cy, s, hov, edge) => panel(ctx, cx, cy, s, s, { fill: hov ? '#3a2a55' : '#1e1b2e', edge: hov ? '#ffd94a' : edge });
+  text(ctx, 'WEARING', x + 10, y + 24, '#8b8a9c');
+  CLOTH_SLOTS.forEach((sl, i) => {                                       // worn items: plain squares
+    const cx = x + 10 + (i % 3) * 38, cy = y + 36 + (i >> 1 >= 0 ? Math.floor(i / 3) : 0) * 38, id = run.clothes[sl], hov = hoverAt(cx, cy, 34, 34);
+    sq(cx, cy, 34, hov, '#45425a');
+    if (id) clothIcon(id, cx + 9, cy + 9, 1); else text(ctx, '-', cx + 17, cy + 13, '#45425a', { align: 'center' });
+    if (hov) tip = { id, slot: sl, worn: true };
+  });
+  text(ctx, 'TAKE ONE', x + 150, y + 24, '#8b8a9c');
+  p.offers.forEach((id, i) => {                                          // the two offers: plain squares
+    const cx = x + 150 + i * 70, cy = y + 36, hov = hoverAt(cx, cy, 62, 62);
+    sq(cx, cy, 62, hov, '#c85ec0');
+    if (hov && UI.hover !== 'w' + id) { UI.hover = 'w' + id; sfx('ui_move'); }
+    clothIcon(id, cx + 17, cy + 17, 2);
+    if (hov) tip = { id, slot: CLOTH[id].slot, offer: true };
+    if (hov && input.clicked) { input.clicked = false; sfx('ui_click'); equipCloth(p, id); }
+  });
+  text(ctx, 'You can take only one.', x + 150, y + 104, '#66637a');
+  // info band, always in the same place
+  const ty = y + 120, tw = w - 20;
+  panel(ctx, x + 10, ty, tw, 56, { fill: '#0f0a18', edge: tip ? '#ffd94a' : '#45425a' });
+  if (tip) {
+    const it = tip.id ? CLOTH[tip.id] : null;
+    if (it) {
+      text(ctx, it.name, x + 16, ty + 5, '#ffd94a');
+      text(ctx, CLOTH_SLOT_NAME[it.slot], x + tw + 4, ty + 5, '#8b8a9c', { align: 'right' });
+      wrapText(CLOTH_CAT[it.cat], tw - 12).slice(0, 3).forEach((l, k) => text(ctx, l, x + 16, ty + 16 + k * 9, '#b8ecf0'));
+      if (tip.offer) { const cur = run.clothes[it.slot]; text(ctx, 'Click to wear.', x + 16, ty + 36, '#c6d86a'); if (cur) { text(ctx, 'Replaces:', x + 16, ty + 45, '#e8604c'); text(ctx, CLOTH[cur].name, x + 70, ty + 45, '#e8604c'); } }
+    } else { text(ctx, CLOTH_SLOT_NAME[tip.slot], x + 16, ty + 5, '#ffd94a'); text(ctx, 'Empty', x + 16, ty + 16, '#8b8a9c'); }
+  } else wrapText('Hover over a square to see what it does.', tw - 12).forEach((l, k) => text(ctx, l, x + 16, ty + 5 + k * 9, '#8b8a9c'));
+}
+
 // ---- workbench
 const p5 = v => Math.round(v / 1.3 / 5) * 5;                     // every price: /1.3, rounded to the nearest 0 or 5
 const upgCost = (id, lv) => p5(UPGRADES[id].costs[lv] * STARTER_COST[STARTERS.indexOf(SAVE.starter)]);
@@ -5466,10 +5641,10 @@ function screenComputer(phone) {
     for (let i = 0; i < sw; i += 16) ctx.fillRect(sx + i, sy, 1, sh);
     for (let i = 0; i < sh; i += 16) ctx.fillRect(sx, sy + i, sw, 1);
     text(ctx, 'BLACKSPIRE', sx + sw / 2, sy + sh / 2 - 24, '#24507a', { align: 'center', scale: 3, shadow: false });
-    [['enemies', 'Enemies.exe'], ['weapons', 'Weapons.exe'], ['lastrun', 'LastRun.exe'], ['ach', 'Achievements.docs']].filter(a => !(phone && a[0] === 'lastrun')).forEach(([id, label], i) => {
+    [['enemies', 'Enemies.exe'], ['weapons', 'Weapons.exe'], ['lastrun', 'LastRun.exe'], ['ach', 'Achievements.docs'], ['artifacts', 'Artifacts.exe']].filter(a => !(phone && a[0] === 'lastrun')).forEach(([id, label], i) => {
       const ix = PH ? sx + 3 + (i % 2) * 88 : sx + 10 + (i > 2 ? 90 : 0), iy = PH ? sy + 14 + (i >> 1) * 52 : sy + 8 + (i % 3) * 46, hov = hoverAt(ix, iy, 84, 42);
       if (hov) { ctx.fillStyle = 'rgba(99,182,214,0.25)'; ctx.fillRect(ix, iy, 84, 42); }
-      spr(ctx, 'app_' + id, ix + 42, iy + 15);
+      if (id === 'artifacts') { ctx.fillStyle = '#b4b4bf'; ctx.fillRect(ix + 32, iy + 1, 20, 18); ctx.fillStyle = '#10233a'; ctx.fillRect(ix + 33, iy + 6, 18, 12); ctx.fillStyle = '#24507a'; ctx.fillRect(ix + 33, iy + 2, 18, 3); ctx.fillStyle = '#e8604c'; ctx.fillRect(ix + 48, iy + 3, 2, 1); spr(ctx, 'it_hollow', ix + 42, iy + 12); } else spr(ctx, 'app_' + id, ix + 42, iy + 15);
       text(ctx, label, ix + 42, iy + 31, '#f6f6f2', { align: 'center' });
       if (id === 'ach' && SAVE.unlocks.length) { ctx.fillStyle = '#ffd94a'; ctx.fillRect(ix + 56, iy + 2, 14, 9); text(ctx, String(SAVE.unlocks.length), ix + 63, iy + 3, '#0b0712', { align: 'center', shadow: false }); }
       if (hov && input.clicked) { input.clicked = false; UI.app = id; UI.detail = false; UI.sel = 0; UI.scroll = 0; UI.sp = UI.sc = 0; sfx('beep'); }
@@ -5478,19 +5653,59 @@ function screenComputer(phone) {
   } else {
     ctx.fillStyle = '#1e1b2e'; ctx.fillRect(sx + 2, sy + 2, sw - 4, sh - 4);
     ctx.fillStyle = '#24507a'; ctx.fillRect(sx + 2, sy + 2, sw - 4, 13);
-    text(ctx, { enemies: 'Enemies.exe', weapons: 'Weapons.exe', lastrun: 'LastRun.exe', ach: 'Achievements.docs' }[UI.app], sx + 7, sy + 5);
+    text(ctx, { enemies: 'Enemies.exe', weapons: 'Weapons.exe', lastrun: 'LastRun.exe', ach: 'Achievements.docs', artifacts: 'Artifacts.exe' }[UI.app], sx + 7, sy + 5);
     if (button(sx + sw - 17, sy + 3, 13, 11, 'x', { color: '#e8604c' })) { if (PH && UI.detail && (UI.app === 'enemies' || UI.app === 'weapons')) UI.detail = false; else UI.app = null; }
     const bx = sx + 6, by = sy + 19, bw = sw - 12, bh = sh - 24;
     if (UI.app === 'enemies') appEnemies(bx, by, bw, bh);
     if (UI.app === 'weapons') appWeapons(bx, by, bw, bh);
     if (UI.app === 'lastrun') appLastRun(bx, by, bw, bh);
     if (UI.app === 'ach') appAch(bx, by, bw, bh);
+    if (UI.app === 'artifacts') appArtifacts(bx, by, bw, bh);
   }
   ctx.fillStyle = 'rgba(0,0,0,0.13)';
   for (let i = sy; i < sy + sh; i += 2) ctx.fillRect(sx, i, sw, 1);
 }
 
 
+// ---- Artifacts.exe
+function appArtifacts(x, y, w, h) {
+  const ids = Object.keys(ITEMS), have = unlockedItems(), got = ids.filter(i => have.includes(i)).length;
+  ctx.fillStyle = '#1a2a3a'; ctx.fillRect(x, y, w, 14);
+  text(ctx, 'ARTIFACTS', x + 4, y + 3, '#63b6d6');
+  text(ctx, got + ' / ' + ids.length, x + w - 4, y + 3, '#b4b4bf', { align: 'right' });
+  const infoH = PH ? 62 : 46, gy = y + 17, gh = h - 17 - infoH - 3, cs = 22, cols = Math.max(1, Math.floor(w / cs)), gx = x + Math.floor((w - cols * cs) / 2);
+  const rows = Math.ceil(ids.length / cols), maxS = Math.max(0, rows * cs - gh);
+  if (UI.sp === undefined) { UI.sp = 0; UI.sc = 0; }
+  if (maxS > 0) {
+    if (input.wheel) UI.sp += input.wheel * cs;
+    if (input.pressed.has('ArrowDown') || input.pressed.has('KeyS')) UI.sp += cs;
+    if (input.pressed.has('ArrowUp') || input.pressed.has('KeyW')) UI.sp -= cs;
+    UI.sp = clamp(UI.sp, 0, maxS); UI.sc += (UI.sp - UI.sc) * .3; if (Math.abs(UI.sp - UI.sc) < .3) UI.sc = UI.sp;
+  } else UI.sp = UI.sc = 0;
+  const off = Math.round(UI.sc); let hov = null;
+  ctx.save(); ctx.beginPath(); ctx.rect(x, gy, w, gh); ctx.clip();
+  ids.forEach((id, i) => {
+    const cx = gx + (i % cols) * cs, cy = gy + Math.floor(i / cols) * cs - off, ok = have.includes(id);
+    if (cy + cs < gy || cy > gy + gh) return;
+    const hv = hoverAt(cx, cy, cs - 2, cs - 2) && input.my >= gy && input.my < gy + gh;
+    if (hv) hov = id;
+    ctx.fillStyle = hv ? '#3a5a7a' : '#2b2840'; ctx.fillRect(cx, cy, cs - 2, cs - 2);
+    ctx.fillStyle = hv ? '#63b6d6' : '#45425a'; ctx.fillRect(cx, cy, cs - 2, 1); ctx.fillRect(cx, cy + cs - 3, cs - 2, 1); ctx.fillRect(cx, cy, 1, cs - 2); ctx.fillRect(cx + cs - 3, cy, 1, cs - 2);
+    const sp = ATLAS['it_' + id];
+    if (sp) { ctx.globalAlpha = ok ? 1 : .35; ctx.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], Math.round(cx + (cs - 2 - sp[2]) / 2), Math.round(cy + (cs - 2 - sp[3]) / 2), sp[2], sp[3]); ctx.globalAlpha = 1; }
+  });
+  ctx.restore();
+  if (maxS > 0) { const th = Math.max(8, gh * gh / (rows * cs)); ctx.fillStyle = '#45425a'; ctx.fillRect(x + w - 2, gy + (gh - th) * (off / maxS), 2, th); }
+  const iy = y + h - infoH; ctx.fillStyle = '#10233a'; ctx.fillRect(x, iy, w, infoH); ctx.fillStyle = '#24507a'; ctx.fillRect(x, iy, w, 1);
+  if (hov) UI.artSel = hov;
+  const id = hov || UI.artSel;
+  if (id && ITEMS[id]) {
+    const it = ITEMS[id], ok = have.includes(id);
+    text(ctx, it.name, x + 4, iy + 4, ok ? '#ffd94a' : '#b4b4bf');
+    wrapText(it.desc, w - 8).slice(0, PH ? 4 : 2).forEach((l, i) => text(ctx, l, x + 4, iy + 14 + i * 9, '#f6f6f2'));
+    if (!ok) { const u = Object.values(UNLOCKS).find(u => (u.items || []).includes(id)); text(ctx, u ? 'Locked: ' + u.name + ' - ' + u.desc : 'Locked', x + 4, iy + infoH - 10, '#e8604c'); }
+  } else text(ctx, 'Hover an artifact to see details', x + 4, iy + 4, '#8b8a9c');
+}
 // ---- Achievements.docs
 function rewardIcons(u, x, y) {
   const ids = [...(u.weapons || []).map(w => 'w_' + w), ...(u.items || []).map(i => 'it_' + i)];
@@ -5759,7 +5974,7 @@ function screenVictory() {
 function drawUI() {
   if (!UI.screen) return;
   if (!UI.stack) UI.stack = [];
-  const fn = { title: screenTitle, options: screenOptions, howto: screenHowto, pause: screenPause, shop: screenShop, bench: screenBench, computer: () => screenComputer(false), phone: () => screenComputer(true), unlock: screenUnlock, dead: screenDead, victory: screenVictory }[UI.screen];
+  const fn = { title: screenTitle, options: screenOptions, howto: screenHowto, pause: screenPause, shop: screenShop, ward: screenWard, bench: screenBench, computer: () => screenComputer(false), phone: () => screenComputer(true), unlock: screenUnlock, dead: screenDead, victory: screenVictory }[UI.screen];
   fn();
 }
 
@@ -5781,8 +5996,10 @@ function startRun() {
   G.run = {
     seed: (Math.random() * 1e9) | 0, floor: 0, items: {}, coins: 0, time: 0, medicCount: 0, cause: null, newUnlocks: [], weaponsUsed: { p9: true },
     stats: { kills: 0, takedowns: 0, ambushes: 0, shots: 0, spotted: 0, hitsTaken: 0, damage: 0, coins: 0, bosses: [] },
+    clothes: emptyClothes(), wardUsed: {},
   };
   SAVE.stats.runs++;
+  saveClothes();                                    // a new run starts naked and forgets every cabinet
   G.player = makePlayer();
   bumpProg('maxplates', G.player.maxPlates, 'max');
   loadFloor(0, false);
@@ -5801,6 +6018,7 @@ function continueRun() {
   const c = SAVE.run;
   if (!c) return;
   G.run = JSON.parse(JSON.stringify(c)); G.run.cause = null;
+  restoreClothes(G.run);                           // the newest clothes and used cabinets, whatever the floor snapshot says
   G.player = makePlayer();
   Object.assign(G.player, { plates: c.plates, maxPlates: c.maxPlates, cur: c.cur, shield: c.shield || 0 });
   G.player.weapons = c.weapons.map(w => { if (!w) return w; const x = makeWeapon(w.id, w.att); if (w.starter) x.starter = true; if (w.chamber) x.chamber = w.chamber; return x; });
@@ -5814,6 +6032,7 @@ function loadFloor(n, arena) {
   G.level = arena ? genArena(n, seed) : genFloor(n, seed);
   G.level.arena = arena;
   G.firedFloor = false; G.aimedFloor = false; G.sidearmBroken = false;
+  if (!arena && G.level.wardrobe && run.wardUsed && run.wardUsed[n]) { G.level.wardrobe.used = true; G.level.wardrobe.sprite = 'p_wardrobe_open'; }
   G.mode = 'play'; UI.set(null);
   resetEntities();
   const L = G.level, P = G.player, rng = makeRng(seed + 99);
@@ -6613,7 +6832,7 @@ function frame(t) {
     else if (UI.screen && !['title', 'dead', 'victory', 'unlock'].includes(UI.screen)) UI.close();
     else if (!UI.screen && (G.mode === 'play' || G.mode === 'base') && !G.player.dead) UI.open('pause');
     input.pressed.delete('Escape'); input.pressed.delete('KeyP');
-  } else if (UI.screen && input.pressed.has('KeyE') && ['bench', 'computer', 'shop'].includes(UI.screen)) { UI.close(); input.pressed.delete('KeyE'); }
+  } else if (UI.screen && input.pressed.has('KeyE') && ['bench', 'computer', 'shop', 'ward'].includes(UI.screen)) { UI.close(); input.pressed.delete('KeyE'); }
   G.toasts.forEach(x => x.t -= real); G.toasts = G.toasts.filter(x => x.t > 0);
   G.damageFlash = Math.max(0, G.damageFlash - real * 1.4);
   const playing = (G.mode === 'play' || G.mode === 'base') && !UI.screen;
