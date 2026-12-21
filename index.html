@@ -6979,20 +6979,20 @@ for (const k of Object.keys(TUT_RU)) RU_UPPER[k.toUpperCase()] = TUT_RU[k].toUpp
 
 const TUT = [
   { id: 'door', why: 'Walking into a door kicks it open, and that is loud.', title: 'OPEN THE DOOR', hint: 'Move with W A S D. Walk into the door to open it.', keys: [['W', 'A', 'S', 'D'], 'move'], done: T => T.D[0].open },
-  { id: 'pistol', why: 'In a run, weapon crates give you new guns.', title: 'GET YOUR PISTOL', hint: 'Open the crate (E), take the pistol (E).', keys: [['E'], 'use'], done: T => T.armed },
-  { id: 'glass', why: 'Gunshots are loud: enemies nearby will hear them.', title: 'BREAK THE GLASS', hint: 'Aim and shoot the window. R to reload.', keys: [['CLICK'], 'shoot', ['R'], 'reload'], done: () => !!(G.level.broken && G.level.broken.length) },
-  { id: 'target', why: 'He moves: shoot where he is going, not where he is.', title: 'TAKE OUT THE TARGET', hint: 'Too far to approach. Shoot him.', keys: [['CLICK'], 'shoot'], done: T => T.target.dead },
-  { id: 'ads', why: 'Aiming makes every shot accurate. Use it at range.', title: 'AIM DOWN SIGHTS', hint: 'Hold right mouse to aim and hit all 3 dummies.', keys: [['RMB'], 'aim', ['CLICK'], 'shoot'], counter: T => ['HIT', T.dummies.filter(d => d.hit).length + '/3'], done: T => T.dummies.every(d => d.hit) },
+  { id: 'pistol', why: 'In a run, weapon crates give you new guns.', title: 'GET YOUR PISTOL', hint: 'Walk up to the crate, press E to open it, then press E again to take the pistol.', keys: [['E'], 'use'], done: T => T.armed },
+  { id: 'glass', why: 'Gunshots are loud: enemies nearby will hear them.', title: 'BREAK THE GLASS', hint: 'Aim with the mouse and click to shoot the window. Press R to reload when you run dry.', keys: [['CLICK'], 'shoot', ['R'], 'reload'], done: () => !!(G.level.broken && G.level.broken.length) },
+  { id: 'target', why: 'He moves: shoot where he is going, not where he is.', title: 'TAKE OUT THE TARGET', hint: 'He is far away and you cannot get closer than the yellow line. Aim at him and shoot.', keys: [['CLICK'], 'shoot'], done: T => T.target.dead },
+  { id: 'ads', why: 'Aiming makes every shot accurate. Use it at range.', title: 'AIM DOWN SIGHTS', hint: 'Hold the right mouse button to aim, then click to hit all 3 dummies. Without aiming your shots always miss here.', keys: [['RMB'], 'aim', ['CLICK'], 'shoot'], counter: T => ['HIT', T.dummies.filter(d => d.hit).length + '/3'], done: T => T.dummies.every(d => d.hit) },
   { id: 'artifact', why: 'Artifacts are perks that last the whole run.', title: 'TAKE THE ARTIFACT', hint: 'Go through the door and press E at the pedestal.', keys: [['E'], 'take'], done: () => !!G.run.items.longarm },
-  { id: 'duel', why: 'Choose artifacts that fit how you fight.', title: 'USE THE ARTIFACT', hint: 'Long Arm: bullets hit harder at range. Shoot from afar.', keys: [['CLICK'], 'shoot'], done: T => T.duelist.dead },
-  { id: 'heal', why: 'Armor plates absorb hits. Medkits restore them.', title: 'PICK UP THE MEDKIT', hint: 'You lost a plate. Pick up the medkit.', keys: [], done: T => T.healed },
-  { id: 'sneak', why: 'Takedowns are silent. Shots wake the room.', title: 'SILENT TAKEDOWN', hint: 'Sneak (SHIFT) up behind him and press F.', keys: [['SHIFT'], 'sneak', ['F'], 'takedown'], extra: T => T.caughtT > 0 ? 'He noticed you! Back to the door. Sneak in and come at him from behind.' : null, done: T => T.sleeper.dead },
-  { id: 'race1', why: 'Dash to cross open ground or dodge.', title: 'RACE 1: ON FOOT', hint: 'Cross START. You run by yourself, dash is locked.', keys: [['W', 'A', 'S', 'D'], 'move'], done: T => T.race.t1 !== null },
-  { id: 'race2', title: 'RACE 2: DASH', hint: 'Cross START again and dash 3 times with SPACE.', keys: [['SPACE'], 'dash'], extra: T => T.race.retry > 0 && T.race.t2 === null ? 'Dash at least 3 times. Cross the START line and tap SPACE as you run.' : null, done: T => T.race.t2 !== null },
-  { id: 'hush', why: 'Silent doors let you reach enemies unheard.', title: 'QUIET DOOR', hint: 'A guard stands behind the door. Sneak in (SHIFT) and press F behind him.', keys: [['SHIFT'], 'sneak', ['F'], 'takedown'], extra: T => T.caughtT > 0 ? 'He noticed you! Back to the door. Sneak in and come at him from behind.' : null, done: T => T.guard.dead },
-  { id: 'bomb', why: 'Explosions hurt you too. Stay back.', title: 'RED BARREL', hint: 'Shoot the red barrel to kill all three guards.', keys: [['CLICK'], 'shoot'], done: T => T.bombGuys.every(g => g.dead) },
-  { id: 'fight', why: 'Cover blocks bullets: fight from behind it.', title: 'DEFEAT THE OPPONENT', hint: 'A real fight. In training he cannot kill you.', keys: [['CLICK'], 'shoot', ['SPACE'], 'dash'], done: T => T.real.dead },
-  { id: 'exit', why: 'Clear the floor, take the elevator.', title: 'TAKE THE ELEVATOR', hint: 'Walk to the elevator and press E. It takes you home.', keys: [['E'], 'use'], done: () => false },
+  { id: 'duel', why: 'Choose artifacts that fit how you fight.', title: 'USE THE ARTIFACT', hint: 'Long Arm makes bullets hit harder the farther they fly. Stay back and shoot: two hits will do it.', keys: [['CLICK'], 'shoot'], done: T => T.duelist.dead },
+  { id: 'heal', why: 'Armor plates absorb hits. Medkits restore them.', title: 'PICK UP THE MEDKIT', hint: 'He hit you and cost you an armor plate. Walk over the medkit to get it back.', keys: [], done: T => T.healed },
+  { id: 'sneak', why: 'A silent takedown makes no noise. Shooting wakes the whole room.', title: 'SILENT TAKEDOWN', hint: 'Hold SHIFT to sneak so he cannot hear you. Walk up behind him and press F.', keys: [['SHIFT'], 'sneak', ['F'], 'takedown'], extra: T => T.caughtT > 0 ? 'He noticed you! Back to the door. Sneak in and come at him from behind.' : null, done: T => T.sleeper.dead },
+  { id: 'race1', why: 'Dash is a short burst: use it to cross open ground or dodge.', title: 'RACE 1: ON FOOT', hint: 'Cross the START line and your character runs to the FINISH line by itself. Dash is locked for this run.', keys: [['W', 'A', 'S', 'D'], 'move'], done: T => T.race.t1 !== null },
+  { id: 'race2', title: 'RACE 2: DASH', hint: 'Cross the START line again. It runs by itself: tap SPACE to dash at least 3 times.', keys: [['SPACE'], 'dash'], extra: T => T.race.retry > 0 && T.race.t2 === null ? 'Dash at least 3 times. Cross the START line and tap SPACE as you run.' : null, done: T => T.race.t2 !== null },
+  { id: 'hush', why: 'Silent doors let you reach enemies unheard.', title: 'QUIET DOOR', hint: 'A guard stands behind this door with his back turned. Hold SHIFT and walk into the door: it opens silently. Then press F behind him.', keys: [['SHIFT'], 'sneak', ['F'], 'takedown'], extra: T => T.caughtT > 0 ? 'He noticed you! Back to the door. Sneak in and come at him from behind.' : null, done: T => T.guard.dead },
+  { id: 'bomb', why: 'Explosions hurt you too. Stay back.', title: 'RED BARREL', hint: 'Three guards stand around a red barrel. Shoot the barrel and the blast takes them all.', keys: [['CLICK'], 'shoot'], done: T => T.bombGuys.every(g => g.dead) },
+  { id: 'fight', why: 'Cover blocks bullets: fight from behind it.', title: 'DEFEAT THE OPPONENT', hint: 'A real fight: keep moving, use cover, dash with SPACE. In training he cannot kill you.', keys: [['CLICK'], 'shoot', ['SPACE'], 'dash'], done: T => T.real.dead },
+  { id: 'exit', why: 'Every floor: clear all enemies, then take the elevator up.', title: 'TAKE THE ELEVATOR', hint: 'Walk to the elevator and press E. It takes you home.', keys: [['E'], 'use'], done: () => false },
 ];
 const TSTEP = {}; TUT.forEach((s, i) => { TSTEP[s.id] = i; });
 
@@ -7120,7 +7120,7 @@ function startTutorial() {
 function finishTutorial(skipped) {
   SAVE.tutDone = true; persist();
   goBase();                                                  // also clears G.tut
-  if (!skipped) { toast('Tutorial complete. Welcome to your base.', '#c6d86a'); toast('Upgrade your pistol at the workbench, then go through the door.', '#ffd94a'); }
+  if (!skipped) { toast('Tutorial complete. Welcome to your base.', '#c6d86a'); toast('Upgrade your pistol at the workbench, then head out through the door.', '#ffd94a'); }
 }
 
 function tutOpenCrate(p) {
@@ -7546,7 +7546,7 @@ function render() {
     drawHUD();
     if (G.mode === 'base' && !UI.screen) {
       text(ctx, 'THE HIDEOUT', VW / 2, 6, '#b4b4bf', { align: 'center' });
-      if (!SAVE.stats.runs) text(ctx, 'Test your pistol on the dummy, then go upstairs.', VW / 2, VH - 58, '#b8ecf0', { align: 'center' });
+      if (!SAVE.stats.runs) text(ctx, 'Test your pistol on the dummy, then take the door upstairs.', VW / 2, VH - 58, '#b8ecf0', { align: 'center' });
     }
   }
   drawUI();
