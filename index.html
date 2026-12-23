@@ -319,6 +319,21 @@ function extendAtlas(img) {
       px(q, 14, 3, 4, 3, '#c8c8d0'); px(q, 15, 2, 2, 1, '#c8c8d0');
     }
   }
+  // ---- a porcelain vase on a stand-in tile, and the shards it leaves
+  {
+    const q = put('p_vase', 16, 22, 0, 6);
+    px(q, 0, 0, 16, 22, 'rgba(0,0,0,0)');
+    px(q, 3, 19, 10, 2, 'rgba(10,5,18,.35)');
+    const rows = [[5, 6, 4], [6, 5, 6], [7, 6, 4], [8, 4, 8], [9, 3, 10], [10, 3, 10], [11, 3, 10], [12, 3, 10], [13, 3, 10], [14, 4, 8], [15, 4, 8], [16, 5, 6], [17, 6, 4], [18, 5, 6]];
+    for (const [y, x, w] of rows) px(q, x - 1, y, w + 2, 1, '#140c1c');
+    px(q, 4, 4, 8, 1, '#140c1c'); px(q, 5, 19, 6, 1, '#140c1c');
+    for (const [y, x, w] of rows) px(q, x, y, w, 1, '#e8e4f2');
+    px(q, 5, 4 + 1, 6, 1, '#f6f6fb'); px(q, 3, 10, 10, 1, '#3a6ee0'); px(q, 3, 12, 10, 1, '#3a6ee0'); px(q, 4, 11, 8, 1, '#ffd94a');
+    px(q, 4, 8, 1, 3, '#ffffff'); px(q, 11, 13, 2, 4, '#b8b4cc'); px(q, 6, 15, 1, 1, '#3a6ee0'); px(q, 9, 15, 1, 1, '#3a6ee0'); px(q, 7, 16, 2, 1, '#3a6ee0');
+    const sh = [['#e8e4f2', '#3a6ee0'], ['#f6f6fb', '#b8b4cc'], ['#3a6ee0', '#e8e4f2']];
+    sh.forEach(([a, b], i) => { const t = put('shard' + i, 3, 3, 1, 1); px(t, 0, 0, 3, 3, a); px(t, 2, 0, 1, 1, 'rgba(0,0,0,0)'); px(t, 0, 2, 3, 1, b); });
+    for (let i = 0; i < 3; i++) { const t = put('shardfloor' + i, 12, 8, 6, 4); px(t, 0, 0, 12, 8, 'rgba(0,0,0,0)'); [[1, 3, 3, 2], [5, 1, 2, 2], [8, 4, 3, 2], [3, 5, 2, 2], [6, 6, 3, 1]].forEach(([x, y, w, h], k) => px(t, x, y, w, h, ['#e8e4f2', '#3a6ee0', '#f6f6fb', '#b8b4cc', '#e8e4f2'][(k + i) % 5])); }
+  }
   // ---- the ruined tower (EX floors): bare hands, a gutted locker, holes in the floor, cracks, rubble, peeling plaster, and the red button on its white pedestal
   {
     let sd = 7771; const rn = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
@@ -906,7 +921,7 @@ Object.assign(RU, {
   'Load a code from the title screen.': 'Загружать код можно из главного меню.', 'This code is damaged or incomplete.': 'Код повреждён или неполный.',
   'Current progress will be replaced. Press Load again.': 'Текущий прогресс будет заменён. Нажми «Загрузить» ещё раз.', 'Save loaded': 'Сохранение загружено',
 });
-Object.assign(RU, { 'COVERING!': 'ПРИКРЫВАЮ!', 'GOING ROUND': 'ОБХОЖУ' });
+Object.assign(RU, { 'Crushed by falling debris': 'Раздавлен обломками', 'COVERING!': 'ПРИКРЫВАЮ!', 'GOING ROUND': 'ОБХОЖУ' });
 Object.assign(RU, { 'Loading bay': 'Погрузочная', 'Workshop': 'Мастерская', 'Cold store': 'Холодильная', 'Changing room': 'Раздевалка', 'VIP booth': 'VIP-ложа', 'Card room': 'Игорный зал', 'Stage': 'Сцена', 'Cigar lounge': 'Сигарная', 'Conference room': 'Переговорная', 'Cubicles': 'Кабинки', 'Archive': 'Архив', 'Infirmary': 'Лазарет', 'Test chamber': 'Испытательный отсек', 'Trophy hall': 'Зал трофеев', 'Music room': 'Музыкальная', 'Interrogation': 'Допросная' });
 const RU_UPPER = {};
 for (const k in RU) RU_UPPER[k.toUpperCase()] = RU[k].toUpperCase();
@@ -1130,10 +1145,10 @@ function keyHint(str) {
 }
 const heldKeys = {};
 window.addEventListener('keydown', e => {
-  if (e.target && e.target.tagName === 'TEXTAREA') { if (e.code === 'Escape') closeSaveIO(); return; }
+  if (document.getElementById('saveio')) { if (e.code === 'Escape') closeSaveIO(); return; }      // the save box owns the keyboard
   if (UI.rebind) {
     e.preventDefault();
-    if (!['Escape', 'Enter', 'F5', 'F11', 'F12'].includes(e.code) && !e.metaKey) { setBind(UI.rebind, e.code); sfx('ui_click'); }
+    if (!['Escape', 'Enter', 'F5', 'F11', 'F12'].includes(e.code) && !/^(Control|Alt|Meta|OS)/.test(e.code) && !e.metaKey && !e.ctrlKey) { setBind(UI.rebind, e.code); sfx('ui_click'); }
     UI.rebind = null; return;
   }
   input.raw.add(e.code);
@@ -1163,7 +1178,15 @@ window.addEventListener('mousedown', e => {
   e.preventDefault();
 });
 window.addEventListener('mouseup', e => { if (e.button === 0) input.down = false; if (e.button === 2) input.rdown = false; });
-window.addEventListener('contextmenu', e => { if (!(e.target.closest && e.target.closest('#saveio'))) e.preventDefault(); });
+// the browser's right-click menu must never open over the game. It can slip through when the cursor is over the page border, when the button is released
+// outside the canvas, or when something other than the window is the event target, so it is stopped at every level and in both phases
+{
+  const noMenu = e => { if (!(e.target && e.target.closest && e.target.closest('#saveio'))) { e.preventDefault(); } };
+  for (const t of [window, document, document.documentElement, document.body, screen]) { if (t) { t.addEventListener('contextmenu', noMenu, true); t.oncontextmenu = noMenu; } }
+  window.addEventListener('auxclick', e => { if (e.button === 2) e.preventDefault(); }, true);
+  window.addEventListener('mouseup', e => { if (e.button === 2) e.preventDefault(); }, true);
+  document.documentElement.style.cssText += ';-webkit-touch-callout:none;-webkit-user-select:none;user-select:none';
+}
 window.addEventListener('wheel', e => { if (e.target.closest && e.target.closest('#saveio')) return; input.wheel += Math.sign(e.deltaY); e.preventDefault(); }, { passive: false });
 function endInputFrame() { input.pressed.clear(); input.clicked = false; input.rclicked = false; input.wheel = 0; }
 
@@ -1737,7 +1760,7 @@ const T_FLOOR = 0, T_WALL = 1, T_WINDOW = 2, T_DOOR = 3;
 
 // block: 'full' stops movement, bullets and sight; 'low' stops movement and bullets (unless fired from right beside it)
 const PROPS = {
-  wardrobe: { w: 2, h: 1, block: 'full' },
+  wardrobe: { w: 2, h: 1, block: 'full' }, vase: { w: 1, h: 1, block: 'low', hp: 1 },
   crate: { w: 1, h: 1, block: 'low' }, crate_big: { w: 2, h: 2, block: 'low' },
   barrel: { w: 1, h: 1, block: 'low' }, barrel_blue: { w: 1, h: 1, block: 'low' }, barrel_red: { w: 1, h: 1, block: 'low', explosive: true, hp: 1 },
   tires: { w: 1, h: 1, block: 'low' }, shelf: { w: 2, h: 1, block: 'full' }, bookshelf: { w: 2, h: 1, block: 'full' },
@@ -1767,7 +1790,7 @@ for (const k of ['shelf', 'bookshelf', 'desk', 'desk_pc', 'labbench', 'sofa', 's
 
 // furniture smaller than a person: you can walk round it, hide behind it, but bullets pass through it
 for (const k of ['crate', 'barrel', 'barrel_blue', 'tires', 'desk', 'desk_pc', 'labbench', 'plant', 'sofa', 'sofa_green', 'sofa_purple', 'table', 'bar', 'pool', 'bed',
-  'toilet', 'sink', 'stove', 'wcrate', 'pedestal', 'workbench', 'computer']) for (const sfx of ['', '_e', '_w', '_n']) if (PROPS[k + sfx]) PROPS[k + sfx].thru = true;
+  'toilet', 'sink', 'stove', 'wcrate', 'pedestal', 'workbench', 'computer', 'vase']) for (const sfx of ['', '_e', '_w', '_n']) if (PROPS[k + sfx]) PROPS[k + sfx].thru = true;
 
 class Level {
   constructor(W, H, theme) {
@@ -1827,6 +1850,7 @@ class Level {
       const st = this.stop[i];
       if (st === 1) return true;
       if (st === 2) { const p = this.propAt[i]; if (p && p.def.explosive) return true; return dist(x0, y0, tx * TILE + 8, ty * TILE + 8) > 24; }
+      if (st === 4) { const p = this.propAt[i]; if (p && !p.dead && p.kind === 'crate') return dist(x0, y0, tx * TILE + 8, ty * TILE + 8) > 24; }
       return false;
     });
   }
@@ -2307,6 +2331,11 @@ function genFloor(floorNo, seed) {
     if (alt || r.type === 'kitchen') for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) L.floor[L.idx(x, y)] = altKind;
     if (def.floorsA === 'concrete' && r.type === 'garage') for (let x = r.x + 1; x < r.x + r.w - 1; x++) L.floor[L.idx(x, r.y + r.h - 2)] = 'hazard';
     if (def.theme === 'club' && (r.type === 'lounge' || r.type === 'billiards')) for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) L.floor[L.idx(x, y)] = 'checker';
+    // every room gets its own flooring, picked from the area's palette (no rng: the layout stays the same)
+    if (!X && r !== start && !alt && r.type !== 'kitchen' && r.type !== 'garage' && !(def.theme === 'club' && (r.type === 'lounge' || r.type === 'billiards'))) {
+      const pal = FLOOR_PAL[def.theme] || [def.floorsA], k = pal[(hash2(r.x * 7 + r.id, r.y * 13 + L.W) >>> 3) % pal.length];
+      for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) L.floor[L.idx(x, y)] = k;
+    }
   }
 
   // elevators sit in the north wall
@@ -2344,6 +2373,11 @@ function genFloor(floorNo, seed) {
       const p = F.tryPlace('exbutton', tx, start.y + yy);
       if (p) { L.exButton = p; break; }
     }
+    if (!L.exButton) {             // a cramped first room: any free spot in it, the closest to the preferred one first
+      const spots = [];
+      for (let y = start.y; y < start.y + start.h; y++) for (let x = start.x; x < start.x + start.w; x++) spots.push([x, y, Math.abs(x - ex - 4) + Math.abs(y - start.y) * 2]);
+      for (const [x, y] of spots.sort((a, b) => a[2] - b[2])) { const p = F.tryPlace('exbutton', x, y); if (p) { L.exButton = p; break; } }
+    }
   }
   // loot first so it always fits
   // the cage room: only once the Strange Key is unlocked, a separate dead-end room with a locked cage in the wall
@@ -2380,6 +2414,7 @@ function genFloor(floorNo, seed) {
     const r2 = makeRng(seed ^ 0xC107C), rooms2 = L.rooms.filter(q => q !== L.cageRoom);
     const tryW = side => { for (const r of r2.shuffle(rooms2.slice())) for (let t = 0; t < 30; t++) { const p = F.tryPlace('wardrobe', r2.int(r.x + 1, r.x + r.w - 3), side === 'n' ? r.y : r2.int(r.y + 2, r.y + r.h - 3), { ward: true }); if (p) return p; } return null; };
     L.wardrobe = tryW('n') || tryW('any');
+    if (L.wardrobe) { const w = L.wardrobe; L.lights.push(w.wlight = { x: w.x + 16, y: w.y + 12, r: 58, color: '#d46bd0', on: true, soft: true }); }
   }
 
   if (L.cageRoom) {
@@ -2418,6 +2453,7 @@ function genFloor(floorNo, seed) {
   spawnEnemies(L, floorNo, rng);
   pairUp(L, seed);
   placeHang(L, seed, start);
+  if (!X) placeVases(L, F, seed, start);
   return L;
 }
 
@@ -2465,6 +2501,19 @@ function placeHang(L, seed, start) {
     }
   }
 }
+// porcelain vases: about one room in three has one, standing where it blocks nothing. Own random stream
+function placeVases(L, F, seed, start) {
+  const r2 = makeRng(seed ^ 0x7A5E);
+  for (const r of L.rooms) {
+    if (r === start || r === L.cageRoom || !r2.chance(.36)) continue;
+    for (let t = 0; t < 30; t++) {
+      const edge = r2.chance(.7), tx = edge ? (r2.chance(.5) ? r.x : r.x + r.w - 1) : r2.int(r.x, r.x + r.w - 1), ty = edge ? r2.int(r.y, r.y + r.h - 1) : (r2.chance(.5) ? r.y : r.y + r.h - 1);
+      if (L.spawns.some(sp => Math.abs(sp.x - (tx * TILE + 8)) < 24 && Math.abs(sp.y - (ty * TILE + 8)) < 24)) continue;
+      if (L.doors.some(d => Math.abs(d.x - (tx * TILE + 8)) < 28 && Math.abs(d.y - (ty * TILE + 8)) < 28)) continue;   // never in a doorway
+      if (F.tryPlace('vase', tx, ty)) break;
+    }
+  }
+}
 const SHELVES = new Set(['shelf', 'bookshelf']);
 function crush(x, y, rx, ry) {
   const P = G.player, inside = o => Math.abs(o.x - x) < rx && Math.abs(o.y - y) < ry;
@@ -2472,7 +2521,7 @@ function crush(x, y, rx, ry) {
     damageEnemy(e, e.boss ? 60 : 140, Math.atan2(e.y - y, e.x - x), 'blast');
     if (!e.dead) e.stunT = Math.max(e.stunT, e.boss ? .3 : 1.6);
   }
-  if (!P.dead && inside(P) && P.dashInv <= 0) hurtPlayer(Math.atan2(P.y - y, P.x - x), 'env');
+  if (!P.dead && inside(P) && P.dashInv <= 0) hurtPlayer(Math.atan2(P.y - y, P.x - x), 'crush');
   sfx('door_kick', { x, y, vol: 1, rate: .55 }); sfx('glass', { x, y, vol: .8, rate: .8 });
   FX.debris(x, y - 4, 'splinter', 12, 0); FX.debris(x, y - 4, 'splinter', 12, Math.PI); FX.smoke(x, y, 6, 18, .6);
   makeNoise(x, y, 220, 'impact');
@@ -2500,7 +2549,22 @@ function shootHang(x0, y0, x1, y1) {
 function updateHang(dt) {
   for (const h of G.level.hang || []) if (h.fall && !h.done) { h.fall += dt; if (h.fall >= .38) { h.done = true; crush(h.x, h.y, 21, 17); } }
 }
+// the clothing cabinet shouts a little: a bobbing hanger over it until you have picked something
+function drawWardMark(cx, cy) {
+  const w = G.level.wardrobe;
+  if (!w || w.dead) return;
+  if (w.wlight) w.wlight.on = !w.used;
+  if (w.used) return;
+  const x = w.x + 16, t = G.time, y = w.y - 14 + Math.round(Math.sin(t * 3) * 2);
+  if (x < cx - 20 || x > cx + VW + 20 || y < cy - 30 || y > cy + VH + 20) return;
+  const R = (a, b, ww, hh, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x) + a, y + b, ww, hh); };
+  R(-6, -1, 12, 7, '#140c1c'); R(-1, -5, 3, 5, '#140c1c'); R(-1, -4, 1, 3, '#ffd94a');                       // hook
+  R(-5, 0, 10, 1, '#ff9be8'); R(-4, 1, 8, 1, '#d46bd0'); R(-3, 2, 6, 1, '#d46bd0'); R(-2, 3, 4, 1, '#d46bd0'); // the hanger
+  R(-5, 4, 10, 1, '#ffd94a');
+  if (Math.floor(t * 4) % 2) { R(9, -3, 1, 3, '#ffd94a'); R(8, -2, 3, 1, '#ffd94a'); } else { R(-11, 0, 1, 3, '#ff9be8'); R(-12, 1, 3, 1, '#ff9be8'); }
+}
 function drawHang(cx, cy) {
+  drawWardMark(cx, cy);
   const box = (x, y, w, hh, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, hh); };
   for (const h of G.level.hang || []) {
     const k = h.done ? 1 : Math.min(1, h.fall / .38), y = h.y - 20 + 24 * k * k, x = h.x;
@@ -2579,7 +2643,8 @@ function pairUp(L, seed) {
 function pairStep(e, dt) {
   const m = G.enemies.find(o => o !== e && o.pid === e.pid);
   if (!m || m.dead) return false;
-  if (e.lead || m.state !== 'idle') return false;
+  if (e.lead) return false;
+  if (m.state !== 'idle') { alertEnemy(e, m.lastSeen.x, m.lastSeen.y); return true; }          // whatever pulls the first one away, the second goes too
   const back = m.face + Math.PI, tx = m.x + Math.cos(back) * 13, ty = m.y + Math.sin(back) * 13, d = dist(e.x, e.y, tx, ty);
   if (d > 7) walkTo(e, G.level.solidAt(tx, ty) ? m.x : tx, G.level.solidAt(tx, ty) ? m.y : ty, e.def.speed * (d > 30 ? .7 : .45), dt, false);
   e.face = turnTo(e.face, back, 3 * dt);
@@ -2869,9 +2934,10 @@ function woodThru(b, i, p) {
   if (!seen.has(o)) {
     seen.add(o); b.dmg *= .6;
     const a = Math.atan2(b.vy, b.vx);
-    if (o === d) damageDoor(d, b.dmg, a);
+    const ix = o === d ? d.x : o.x + o.w / 2, iy = o === d ? d.y : o.y + o.h / 2;
+    impactFx(ix, iy, b, 1);
+    if (o === d) { damageDoor(d, b.dmg, a); if (!d.broken) FX.stamp('hole', ix - Math.cos(a) * 6 + (Math.random() - .5) * 4, iy + (Math.random() - .5) * 4); }
     else {
-      FX.debris(o.x + o.w / 2, o.y + o.h / 2, 'splinter', 4, a);
       if (o.kind === 'crate') damageCrate(o, b.dmg);
       if (SHELVES.has(o.kind)) hitShelf(o, b);
     }
@@ -2954,6 +3020,7 @@ function updateBullets(dt) {
       const awmThru = (i, p) => {
         const key = p || i;
         if (!b.pp) b.pp = new Set();
+        if (p && p.kind === 'vase' && !p.dead) breakVase(p, b);
         if (!b.pp.has(key)) { b.pp.add(key); b.dmg *= .925; if (p) FX.debris(p.x + p.w / 2, p.y + p.h / 2, 'splinter', 3, Math.atan2(b.vy, b.vx)); if (p && p.def.explosive && !p.dead) boom.push(p); if (p && p.kind === 'crate') damageCrate(p, b.dmg); }
         return false;
       };
@@ -2962,9 +3029,15 @@ function updateBullets(dt) {
         const st = L.stop[i], p = L.propAt[i];
         if (p && p.def.light && !p.dead) { breakLamp(p); }
         if (b.awm && p && !p.dead && !L.doorAt[i] && (st === 1 || st === 2 || st === 4)) return awmThru(i, p);
-        if (b.heavy && (st === 1 || st === 2 || (L.doorAt[i] && !L.doorAt[i].open)) && woodThru(b, i, p)) return false;
+        if (b.heavy && (st === 1 || st === 2 || (st === 4 && p && p.kind === 'crate') || (L.doorAt[i] && !L.doorAt[i].open)) && woodThru(b, i, p)) return false;
         if (st === 1) { if (p && SHELVES.has(p.kind) && b.owner === 'p') hitShelf(p, b); return true; }
         if (st === 3) { windows.push([tx, ty]); return false; }
+        if (st === 4 && p && !p.dead && (p.kind === 'vase' || (p.kind === 'crate' && dist(b.ox, b.oy, tx * TILE + 8, ty * TILE + 8) > 24))) {   // something that breaks takes the bullet with it
+          b.bounces = 0;
+          if (p.kind === 'vase') breakVase(p, b);
+          else { damageCrate(p, b.dmg); impactFx(tx * TILE + 8, ty * TILE + 8, b, 0); }
+          return true;
+        }
         if (st === 4) {   // small furniture: bullets pass through; a monitor on a desk may be hit
           if (p && p.kind === 'desk_pc' && !p.broken && !(b.mon || (b.mon = new Set())).has(p)) { b.mon.add(p); if (Math.random() < .025) breakMonitor(p, b); }
           if (p && p.kind === 'crate') { const hitSet = b.crh || (b.crh = new Set()); if (!hitSet.has(p)) { hitSet.add(p); damageCrate(p, b.dmg); } }   // the bullet goes on through, but chips the crate
@@ -3240,6 +3313,29 @@ function damageDoor(d, dmg, ang, silent) {
   makeNoise(d.x, d.y, 130, 'door');
 }
 
+// the vase: one shot, and 0 to 3 coins in the shards
+function breakVase(p, b) {
+  if (p.dead || G.mode !== 'play' || G.tut) return;
+  const cx = p.x + 8, cy = p.y + 8, a = b ? Math.atan2(b.vy, b.vx) : 0;
+  G.level.removeProp(p);
+  FX.debris(cx, cy - 4, 'shard', 10, a); FX.debris(cx, cy - 4, 'shard', 5, null);
+  FX.stamp('shardfloor' + (Math.random() * 3 | 0), cx, cy + 2, Math.random() < .5);
+  FX.smoke(cx, cy, 2, 8, .35);
+  sfx('glass', { x: cx, y: cy, vol: .7, rate: 1.5 }); sfx('hit_wall1', { x: cx, y: cy, vol: .3, rate: 1.6 });
+  makeNoise(cx, cy, 70, 'impact');
+  dropCoins(cx, cy, (Math.random() * 4) | 0);
+}
+// a bullet biting into wood or a door: chips and dust both ways, a spark, a thud, and a little kick of the screen when the player did it
+// kind 0: it stopped here, 1: it went through
+function impactFx(x, y, b, kind) {
+  const a = Math.atan2(b.vy, b.vx);
+  FX.debris(x, y, 'splinter', kind ? 7 : 4, a + Math.PI);               // chips thrown back at the shooter
+  if (kind) { FX.debris(x + Math.cos(a) * 9, y + Math.sin(a) * 9, 'splinter', 5, a); FX.smoke(x + Math.cos(a) * 8, y + Math.sin(a) * 8, 2, 5, .4); FX.spark(x, y); }
+  sfx(kind ? 'hit_wall2' : 'hit_wall1', { x, y, vol: kind ? .75 : .5, rate: kind ? .8 : 1.1 });
+  if (kind) sfx('door_kick', { x, y, vol: .22, rate: 1.7 });
+  if (b.owner === 'p' && SAVE.settings.shake && dist(x, y, G.player.x, G.player.y) < 150) G.shake = Math.max(G.shake, kind ? .1 : .05);
+}
+
 function breakMonitor(p, b) {
   p.broken = true;
   p.sprite = p.sprite.replace('desk_pc', 'desk');
@@ -3469,6 +3565,7 @@ function tryFire() {
     FX.smoke(m.x, m.y - 5, 2, 3, .45);
   }
   if (!(s.supp && has('whisper'))) makeNoise(P.x, P.y, s.noise, 'gunshot');
+  if (G.tut) tutNoiseShot(s.noise);
   if (G.run) G.run.stats.shots++;
   P.fireCd = s.delay; P.clickBuf = 0; P.shotT = .08; P.coldT = Math.min(P.coldT, 0);
   if (w.id === 'sniper' && P.ads > .3) { P.ads = Math.max(0, P.ads - .45); G.timers.push({ t: .5, fn: () => sfx('swap', { rate: .65, vol: .7 }) }); }
@@ -3514,7 +3611,8 @@ function hurtPlayer(ang, src) {
   if (P.plates > 0) return;                        // 0 plates = dead
   if (has('ricoheal')) { G.run.items.ricoheal = cnt('ricoheal') - 1; P.plates = 1; P.invuln = 2; sfx('item'); return; }
   P.dead = true; P.deadT = 0;
-  G.run.cause = src === 'explosion' ? 'Caught in an explosion' : src ? 'Killed by ' + (BOSSES[src] ? BOSSES[src].name : ENEMIES[src].name) : 'Gunned down';
+  const foe = BOSSES[src] || ENEMIES[src];
+  G.run.cause = src === 'explosion' ? 'Caught in an explosion' : src === 'crush' ? 'Crushed by falling debris' : foe ? 'Killed by ' + foe.name : 'Gunned down';
   sfx('death1');
   FX.stamp('pool_blood', P.x, P.y);
   onPlayerDeath();
@@ -4212,9 +4310,10 @@ function combat(e, dt) {
       if (walkTo(e, e.flankPt.x, e.flankPt.y, def.speed * (def.ai === 'heavy' ? .8 : 1), dt, false)) { e.flankPt = null; e.flankT2 = 0; }
     }
   } else if (clear) e.flankPt = null;
+  if (e.supUntil && !(e.supUntil > G.time)) { e.supUntil = 0; e.suppress = false; }
   // one man keeps the spot where you vanished under fire while another comes round from the side
   if (e.supUntil > G.time) {
-    if (e.seeing || P.hidden || e.reloadT > 0) e.supUntil = 0;
+    if (e.seeing || P.hidden || e.reloadT > 0) { e.supUntil = 0; e.suppress = false; }
     else {
       e.lostT = Math.min(e.lostT, 1); e.suppress = true;
       handleFire(e, dt, toT, aimed && L.shotClear(e.x, e.y, e.lastSeen.x, e.lastSeen.y));
@@ -4321,7 +4420,7 @@ const SUPPRESSORS = new Set(['gunner', 'lookout', 'tactical', 'strafer', 'heavy'
 function trySuppress(e) {
   const L = G.level, spot = e.lastSeen, from = Math.atan2(e.y - spot.y, e.x - spot.x);
   for (const o of G.enemies) {
-    if (o === e || o.dead || o.boss || o.state !== 'combat' || o.stunT > 0 || o.order || o.def.ai === 'sniper' || dist(o.x, o.y, spot.x, spot.y) > 280) continue;
+    if (o === e || o.dead || o.boss || o.state !== 'combat' || o.stunT > 0 || o.order || o.def.ai === 'sniper' || o.def.ai === 'rusher' || dist(o.x, o.y, spot.x, spot.y) > 280) continue;
     for (let i = 0; i < 30; i++) {
       const a = from + (Math.random() < .5 ? 1 : -1) * (1.4 + Math.random() * 1.5), r = 30 + Math.random() * 60, x = spot.x + Math.cos(a) * r, y = spot.y + Math.sin(a) * r;
       if (L.solidAt(x, y) || !L.canSee(x, y, spot.x, spot.y) || !(L.clearPath(o.x, o.y, x, y) || L.path(o.x, o.y, x, y))) continue;
@@ -4471,6 +4570,7 @@ function updateEnemy(e, dt) {
     case 'search': {
       if (e.seeing) { lookAt(Math.atan2(P.y - e.y, P.x - e.x)); break; }
       e.searchT -= dt;
+      if (!e.searchPts) startSearch(e);                     // a restored floor does not keep the route: plan a new one
       const p = e.searchPts[e.searchI];
       if (!p || e.searchT <= 0) { e.state = 'idle'; e.meter = 0; e.path = null; break; }
       if (e.lookT > 0) {
@@ -5186,6 +5286,7 @@ let bgC = null, bgG = null;
 const [lightC, lightG] = makeCanvas(640, 400);
 const lightCache = new Map();
 
+const FLOOR_PAL = { brick: ['concrete', 'plank', 'concrete', 'checker'], club: ['plank', 'clubfloor', 'carpet', 'redcarpet'], office: ['carpet', 'labtile', 'concrete', 'marble'], lab: ['labtile', 'carpet', 'concrete', 'checker'], pent: ['marble', 'redcarpet', 'carpet', 'blackmarble'] };
 function hash2(x, y) { return ((x * 73856093) ^ (y * 19349663)) >>> 4; }
 
 function drawBackground() {
@@ -5207,6 +5308,23 @@ function drawBackground() {
       if (!isWall(x, y - 1)) g.fillRect(px, py, TILE, 2);
       if (!isWall(x - 1, y)) g.fillRect(px, py, 2, TILE);
       if (!isWall(x + 1, y)) g.fillRect(px + TILE - 2, py, 2, TILE);
+    }
+  }
+  // flooring of two rooms melts into each other across the doorway
+  const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]], BL = [.5, .34, .2, .08];
+  for (let y = 0; y < L.H; y++) for (let x = 0; x < L.W; x++) {
+    const i = L.idx(x, y); if (L.tiles[i] === T_WALL) continue;
+    for (const [dx, dy] of DIRS) {
+      if (isWall(x + dx, y + dy)) continue;
+      const j = L.idx(x + dx, y + dy);
+      if (L.floor[j] === L.floor[i] || L.roomId[j] === L.roomId[i]) continue;
+      const nm = 'f_' + L.floor[j] + (hash2(x + dx, y + dy) % 4), px = x * TILE, py = y * TILE;
+      for (let k = 0; k < 4; k++) {
+        g.save(); g.beginPath();
+        const n = dx ? TILE / 4 : TILE / 4;
+        if (dx) g.rect(dx > 0 ? px + TILE - (k + 1) * n : px + k * n, py, n, TILE); else g.rect(px, dy > 0 ? py + TILE - (k + 1) * n : py + k * n, TILE, n);
+        g.clip(); g.globalAlpha = BL[k]; spr(g, nm, px, py); g.restore();
+      }
     }
   }
   // soft contact shadows where floor meets wall
@@ -6867,6 +6985,7 @@ function resetEntities() {
 }
 
 function startRun() {
+  clearScenes();
   G.tut = null; G.ride = null;
   G.run = {
     seed: (Math.random() * 1e9) | 0, floor: 0, items: {}, coins: 0, time: 0, medicCount: 0, cause: null, newUnlocks: [], weaponsUsed: { p9: true },
@@ -6904,11 +7023,12 @@ function plainFields(o, extraSkip) {
 function canSnapshot() {
   return G.mode === 'play' && G.run && G.level && !G.tut && !G.ride && !G.cut && !G.liftS && !G.exCut && !G.ent && !G.level.exFinalRoom && !(G.bossIntro > 0) && G.player && !G.player.dead;
 }
+const SNAP_V = 3;          // bump when floor layouts change: an older mid-floor snapshot would not fit the new walls
 function saveSnapshot() {
   if (!canSnapshot() || !SAVE.run) return;
   const L = G.level, P = G.player, r = G.run;
   const snap = {
-    seed: r.seed, floor: r.floor, branch: r.branch || null, arena: !!L.arena,
+    v: SNAP_V, seed: r.seed, floor: r.floor, branch: r.branch || null, arena: !!L.arena,
     run: JSON.parse(JSON.stringify(Object.assign({}, r, { cause: null }))),
     player: Object.assign(plainFields(P, ['weapons', 'take', 'hidden']), { weapons: P.weapons.map(w => w && plainFields(w)) }),
     enemies: G.enemies.map(e => plainFields(e)),
@@ -6949,6 +7069,7 @@ function applySnapshot(sn) {
     let e = G.enemies[i];
     if (!e || e.type !== s.type) e = makeEnemy({ type: s.type, x: s.x, y: s.y, face: s.face });
     Object.assign(e, s); e.path = null; e.searchPts = null; e.thinkT = 0;
+    e.supUntil = 0; e.suppress = false; e.order = null; e.joltCd = 0; e.printSeen = 0; e.wx = undefined;   // timers and counters from the old session mean nothing now
     return e;
   });
   G.pickups = sn.pickups.map(k => { const { ped, ...rest } = k; if (ped >= 0 && L.pedestals[ped]) rest.pedestal = L.pedestals[ped]; return rest; });
@@ -6962,6 +7083,7 @@ function applySnapshot(sn) {
 function continueRun() {
   const c = SAVE.run;
   if (!c) return;
+  clearScenes();
   G.run = JSON.parse(JSON.stringify(c)); G.run.cause = null; delete G.run.snap;
   restoreClothes(G.run);                           // the newest clothes and used cabinets, whatever the floor snapshot says
   G.player = makePlayer();
@@ -6969,7 +7091,7 @@ function continueRun() {
   G.player.weapons = c.weapons.map(w => { if (!w) return w; const x = makeWeapon(w.id, w.att); if (w.starter) x.starter = true; if (w.chamber) x.chamber = w.chamber; if (c.branch === 'EX' && w.ammo !== undefined) x.ammo = w.ammo; return x; });
   loadFloor(c.floor, c.arena);
   const sn = c.snap;
-  if (sn && sn.seed === G.run.seed && sn.floor === c.floor && !!sn.arena === !!c.arena && (sn.branch || null) === (G.run.branch || null)) {
+  if (sn && sn.v === SNAP_V && sn.seed === G.run.seed && sn.floor === c.floor && !!sn.arena === !!c.arena && (sn.branch || null) === (G.run.branch || null)) {
     try { applySnapshot(sn); } catch (e) { console.error('snapshot', e); }
   }
 }
@@ -6985,7 +7107,7 @@ function loadFloor(n, arena) {
   G.mode = 'play'; UI.set(null);
   resetEntities();
   const L = G.level, P = G.player, rng = makeRng(seed + 99);
-  Object.assign(P, { x: L.spawn.x, y: L.spawn.y, aim: -Math.PI / 2, hidden: null, dead: false, invuln: 1, dashT: 0, reloadT: 0, coldT: 0, take: null, rhythm: 0 });
+  Object.assign(P, { x: L.spawn.x, y: L.spawn.y, aim: -Math.PI / 2, hidden: null, dead: false, invuln: 1, dashT: 0, reloadT: 0, coldT: 0, take: null, rhythm: 0, bloody: 0, wx: undefined });
   G.onePlateKills = 0; G.gunHint = false;
   if (!brX()) for (const w of P.weapons) if (w) w.ammo = wstat(w, true).mag;       // in the ruins you have the one magazine you were given
   G.enemies = L.spawns.map(makeEnemy);
@@ -7502,7 +7624,13 @@ function victory() {
   UI.set('victory');
 }
 
+// leaving a run for the base, the title or a new run: no cutscene, camera or screen effect may follow you there
+function clearScenes() {
+  G.exCut = null; G.cut = null; G.ent = null; G.ride = null; G.shaft = null; G.lastKill = null; G.timers = []; G.toasts = [];
+  G.exBars = 0; G.exDaze = 0; G.exFlash = 0; G.exBlack = 0; G.zoom = 1; G.shake = 0; G.slowmo = 0; G.hitstop = 0; G.damageFlash = 0; G.bossIntro = 0; G.introCam = false; G.floorCard = 0;
+}
 function goBase() {
+  clearScenes();
   G.ride = null; G.run = null; G.tut = null; G.mode = 'base';
   G.level = G.baseLevel = genBase();
   G.player = makePlayer();
@@ -7517,6 +7645,7 @@ function goBase() {
 }
 function goTitle() {
   saveSnapshot();                                  // Save and Quit keeps the exact moment
+  clearScenes();
   G.mode = 'title'; G.ride = null; G.run = null; G.tut = null;
   UI.set('title');
   Audio2.playLoop('amb_title');
@@ -7587,6 +7716,14 @@ const TUT_RU = {
   'Cover blocks bullets: fight from behind it.': 'Укрытия защищают от пуль: сражайтесь из-за них.',
   'Every floor: clear all enemies, then take the elevator up.': 'На каждом этаже: зачистите врагов, затем езжайте на лифте вверх.',
   'Walk to the elevator and press E. It takes you home.': 'Подойдите к лифту и нажмите E. Он отвезет вас домой.',
+  'HOW LOUD IS A SHOT?': 'НАСКОЛЬКО ГРОМОК ВЫСТРЕЛ?',
+  'Stand on the marked spot and fire your pistol. The ring shows how far the sound carries.': 'Встаньте на отмеченное место и выстрелите из пистолета. Кольцо показывает, как далеко разносится звук.',
+  'Loud guns carry far: every enemy inside the ring hears you.': 'Громкое оружие слышно далеко: каждый враг внутри кольца вас услышит.',
+  'NOW THE AWM': 'ТЕПЕРЬ AWM',
+  'The AWM is in your hands. Stand on the spot and fire it. Compare the rings.': 'AWM уже в ваших руках. Встаньте на то же место и выстрелите. Сравните кольца.',
+  'A quiet gun keeps more enemies asleep.': 'Тихое оружие оставляет больше врагов спящими.',
+  'STAND HERE': 'ВСТАНЬТЕ СЮДА', 'STAND ON THE SPOT': 'ВСТАНЬТЕ НА МЕТКУ', 'PISTOL': 'ПИСТОЛЕТ', 'SOUND RANGE': 'ДАЛЬНОСТЬ ЗВУКА', 'LISTENERS': 'СЛУШАТЕЛИ',
+  'Quiet guns keep you hidden. A suppressor makes a gun about 4 times quieter.': 'Тихое оружие помогает остаться незамеченным. Глушитель делает ствол примерно в 4 раза тише.',
 };
 Object.assign(RU, TUT_RU);
 for (const k of Object.keys(TUT_RU)) RU_UPPER[k.toUpperCase()] = TUT_RU[k].toUpperCase();
@@ -7600,6 +7737,8 @@ const TUT = [
   { id: 'artifact', why: 'Artifacts are perks that last the whole run.', title: 'TAKE THE ARTIFACT', hint: 'Go through the door and press E at the pedestal.', keys: [['E'], 'take'], done: () => !!G.run.items.longarm },
   { id: 'duel', why: 'Choose artifacts that fit how you fight.', title: 'USE THE ARTIFACT', hint: 'Long Arm makes bullets hit harder the farther they fly. Stay back and shoot: two hits will do it.', keys: [['CLICK'], 'shoot'], done: T => T.duelist.dead },
   { id: 'heal', why: 'Armor plates absorb hits. Medkits restore them.', title: 'PICK UP THE MEDKIT', hint: 'He hit you and cost you an armor plate. Walk over the medkit to get it back.', keys: [], done: T => T.healed },
+  { id: 'noise1', why: 'Loud guns carry far: every enemy inside the ring hears you.', title: 'HOW LOUD IS A SHOT?', hint: 'Stand on the marked spot and fire your pistol. The ring shows how far the sound carries.', keys: [['CLICK'], 'shoot'], done: T => T.noise.done[0] },
+  { id: 'noise2', why: 'A quiet gun keeps more enemies asleep.', title: 'NOW THE AWM', hint: 'The AWM is in your hands. Stand on the spot and fire it. Compare the rings.', keys: [['CLICK'], 'shoot'], done: T => T.noise.done[1] },
   { id: 'sneak', why: 'A silent takedown makes no noise. Shooting wakes the whole room.', title: 'SILENT TAKEDOWN', hint: 'Hold SHIFT to sneak so he cannot hear you. Walk up behind him and press F.', keys: [['SHIFT'], 'sneak', ['F'], 'takedown'], extra: T => T.caughtT > 0 ? 'He noticed you! Back to the door. Sneak in and come at him from behind.' : null, done: T => T.sleeper.dead },
   { id: 'race1', why: 'Dash is a short burst: use it to cross open ground or dodge.', title: 'RACE 1: ON FOOT', hint: 'Cross the START line and your character runs to the FINISH line by itself. Dash is locked for this run.', keys: [['W', 'A', 'S', 'D'], 'move'], done: T => T.race.t1 !== null },
   { id: 'race2', title: 'RACE 2: DASH', hint: 'Cross the START line again. It runs by itself: tap SPACE to dash at least 3 times.', keys: [['SPACE'], 'dash'], extra: T => T.race.retry > 0 && T.race.t2 === null ? 'Dash at least 3 times. Cross the START line and tap SPACE as you run.' : null, done: T => T.race.t2 !== null },
@@ -7692,7 +7831,7 @@ function genTutorial() {
 }
 
 function startTutorial() {
-  G.ride = null;                                   // an elevator ride that was still running must not carry on into the tutorial
+  clearScenes();                                   // an elevator ride that was still running must not carry on into the tutorial
   const g = genTutorial(), L = g.L;
   G.run = {
     seed: 1, floor: 0, items: {}, coins: 0, time: 0, medicCount: 0, cause: null, newUnlocks: [], weaponsUsed: { p9: true }, tutorial: true,
@@ -7723,6 +7862,8 @@ function startTutorial() {
     target, duelist, sleeper, guard, bombGuys, real, sleeperAlert: 0, px: P.x, py: P.y, pv: { x: 0, y: 0 }, noDash: false, noSneak: false, dashTipT: 0, cmpT: 0,
     race: { state: 'idle', t: 0, t1: null, t2: null, dashes: 0, retry: 0, shown: 0, last: 0 },
     readT: 0, quiet: false, caughtT: 0, bomb: g.bomb, quietT: 0,
+    // the noise lesson: a spot to stand on in the second range, six listeners standing west of it every 3 m
+    noise: { x: (R[5].x + 21) * TILE + 8, y: 7 * TILE + 8, ring: [null, null], done: [false, false], mates: [1, 2, 3, 4, 5, 6].map(k => ({ d: k * 48 })), warnT: 0 },
   };
   G.pickups.push({ type: 'item', id: 'longarm', x: g.pedestal.x + 8, y: g.pedestal.y + 8, t: 0, pedestal: g.pedestal });
   Audio2.playLoop('amb_floor');
@@ -7835,6 +7976,76 @@ function tutEnemy(e, dt) {
   return true;
 }
 
+// the noise lesson: the shot from the marked spot sends out a ring, and the listeners standing in a row light up as it reaches them
+function tutNoiseShot(radius) {
+  const T = G.tut, P = G.player, N = T.noise, sid = TUT[T.step].id, i = sid === 'noise1' ? 0 : sid === 'noise2' ? 1 : -1;
+  if (i < 0 || N.ring[i]) return;
+  if (dist(P.x, P.y, N.x, N.y) > 26) { if (G.time - N.warnT > 1.5) { N.warnT = G.time; FX.popup(P.x, P.y - 24, 'STAND ON THE SPOT', '#e8604c'); } return; }
+  N.ring[i] = { r: radius, t: 0, heard: N.mates.map(() => null), fin: false, finT: 0 };
+}
+function tutNoiseUpdate(dt) {
+  const T = G.tut, P = G.player, N = T.noise, id = TUT[T.step].id;
+  if (id === 'noise1' && !N.prep1) { N.prep1 = true; const w = P.weapons[0]; if (w) w.ammo = wstat(w, true).mag; if (P.cur !== 0 && P.weapons[0]) swapWeapon(0); }
+  if (id === 'noise2' && !N.prep2) { N.prep2 = true; P.weapons[1] = makeWeapon('sniper', ['supp']); P.cur = 1; P.swapT = .3; P.reloadT = 0; sfx('swap', { vol: .8, fixed: true }); }
+  if (N.prep2 && !N.back && T.step > TSTEP.noise2) { N.back = true; P.weapons[1] = null; P.cur = 0; P.swapT = .2; sfx('swap', { vol: .6, fixed: true }); }
+  for (let i = 0; i < 2; i++) {
+    const q = N.ring[i]; if (!q) continue;
+    q.t += dt;
+    const rr = Math.min(q.r, q.t * 420);
+    N.mates.forEach((m, k) => { if (q.heard[k] === null && rr >= m.d) { q.heard[k] = m.d <= q.r; if (q.heard[k]) sfx('hit_confirm', { vol: .3, rate: .6 + k * .05, fixed: true }); } });
+    if (rr >= q.r) { q.fin = true; q.finT += dt; if (q.finT > (i ? 3.4 : 1.8)) N.done[i] = true; }
+  }
+}
+function drawTutNoise(tu) {
+  const N = tu.noise, P = G.player, L = G.level;
+  if (tu.step < TSTEP.noise1 || tu.step > TSTEP.sneak || roomAt(L, P.x, P.y) !== tu.rooms[5].id) return;
+  const o = w2s(N.x, N.y), sc = w2s(N.x + 1, N.y).x - o.x, active = !N.done[1], id = TUT[tu.step].id;
+  const arc = (r, col, a, fill) => { ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(o.x, o.y, Math.max(.5, r * sc), 0, TAU); if (fill) { ctx.fillStyle = col; ctx.fill(); } else { ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke(); } ctx.globalAlpha = 1; };
+  const COL = ['#ffd94a', '#e8604c'], unit = LANG === 'ru' ? ' м' : ' m';
+  ctx.save();
+  for (let i = 0; i < 2; i++) {
+    const q = N.ring[i]; if (!q) continue;
+    const rr = Math.min(q.r, q.t * 420);
+    arc(rr, COL[i], q.fin ? .07 : .12, true); arc(rr, COL[i], q.fin ? .55 : .95, false);
+    if (!q.fin) arc(Math.max(0, rr - 5), COL[i], .4, false);
+  }
+  ctx.restore();
+  // the spot to stand on
+  if (active && (id === 'noise1' || id === 'noise2') && !N.ring[id === 'noise1' ? 0 : 1]) {
+    const pulse = 11 + Math.floor(G.time * 3) % 2;
+    pcircle(ctx, o.x, o.y + 3, pulse, '#ffd94a', 3); pcircle(ctx, o.x, o.y + 3, 5, '#ffd94a', 0);
+    text(ctx, 'STAND HERE', o.x, o.y - 18, '#ffd94a', { align: 'center' });
+  }
+  // the listeners: grey until the ring reaches them, then red (heard it) or green (did not)
+  const last = N.ring[1] || N.ring[0];
+  N.mates.forEach((m, k) => {
+    const lp = w2s(N.x - m.d, N.y + 4), x = Math.round(lp.x), y = Math.round(lp.y);
+    if (x < -20 || x > VW + 20) return;
+    const st = last ? last.heard[k] : null, body = st === null ? '#6a6880' : st ? '#c23a3a' : '#84b84c';
+    const bob = st ? Math.round(Math.abs(Math.sin(G.time * 9)) * 2) : 0;
+    ctx.fillStyle = '#0b0712'; ctx.fillRect(x - 5, y - 13 - bob, 11, 15);
+    ctx.fillStyle = body; ctx.fillRect(x - 4, y - 7 - bob, 9, 8);
+    ctx.fillStyle = '#e8b890'; ctx.fillRect(x - 3, y - 12 - bob, 7, 5);
+    ctx.fillStyle = '#2b2840'; ctx.fillRect(x - 3, y - 12 - bob, 7, 2);
+    if (st) text(ctx, '!', x, y - 24 - bob, '#ffd94a', { align: 'center' });
+    else if (st === false) { ctx.fillStyle = '#c6d86a'; ctx.fillRect(x - 3, y - 20, 1, 1); ctx.fillRect(x - 2, y - 19, 1, 1); ctx.fillRect(x - 1, y - 18, 1, 1); ctx.fillRect(x, y - 19, 1, 1); ctx.fillRect(x + 1, y - 20, 1, 1); ctx.fillRect(x + 2, y - 21, 1, 1); }
+    text(ctx, Math.round(m.d / TILE) + unit, x, y + 5, '#b8ecf0', { align: 'center' });
+    for (let i = 0; i < 2; i++) { const q = N.ring[i]; if (q && q.heard[k] !== null) { ctx.fillStyle = '#0b0712'; ctx.fillRect(x - 5 + i * 6, y + 16, 5, 4); ctx.fillStyle = q.heard[k] ? COL[i] : '#84b84c'; ctx.fillRect(x - 4 + i * 6, y + 17, 3, 2); } }
+  });
+  // legend and verdict
+  if (N.ring[0]) {
+    const rows = [['PISTOL', 0], ['AWM', 1]].filter(([, i]) => N.ring[i]), pw = 168, ph = 18 + rows.length * 11 + (N.ring[1] && N.ring[1].fin ? 22 : 0), px = 6, py = VH - ph - 6;
+    panel(ctx, px, py, pw, ph, { fill: '#140c1cee', edge: '#66637a' });
+    text(ctx, 'SOUND RANGE', px + 6, py + 5, '#8b8a9c');
+    rows.forEach(([name, i], r) => {
+      const q = N.ring[i], y = py + 16 + r * 11, bw = Math.round(q.r / 420 * 80);
+      text(ctx, name, px + 6, y, COL[i]); ctx.fillStyle = COL[i]; ctx.fillRect(px + 52, y + 1, bw, 5);
+      text(ctx, Math.round(q.r / TILE) + unit, px + 56 + bw, y, '#f6f6f2');
+    });
+    if (N.ring[1] && N.ring[1].fin) { const l = wrapText('Quiet guns keep you hidden. A suppressor makes a gun about 4 times quieter.', pw - 12); l.slice(0, 2).forEach((t, i) => text(ctx, t, px + 6, py + 16 + rows.length * 11 + 3 + i * 9, '#8fd48f')); }
+  }
+}
+
 function tutUpdate(dt) {
   const T = G.tut, P = G.player, L = G.level, D = T.D, R = T.rooms, rc = T.race;
   T.t += dt; T.stepT += dt; T.popT -= dt; T.readT -= dt; T.caughtT -= dt;
@@ -7847,7 +8058,8 @@ function tutUpdate(dt) {
   D[2].locked = !T.target.dead;
   D[3].locked = !T.dummies.every(d => d.hit);
   D[4].locked = !G.run.items.longarm;
-  D[5].locked = !T.healed;
+  tutNoiseUpdate(dt);
+  D[5].locked = !(T.healed && T.noise.done[1]);
   D[6].locked = !T.sleeper.dead;
   D[7].locked = rc.t2 === null;
   D[8].locked = !T.guard.dead;
@@ -7911,6 +8123,7 @@ function tutTarget(tu) {
     case 'artifact': { const k = G.pickups.find(k => k.type === 'item'); return k ? { x: k.x, y: k.y - 14 } : null; }
     case 'duel': return tu.duelist.dead ? null : e(tu.duelist);
     case 'heal': return tu.medk && !tu.medk.dead ? { x: tu.medk.x, y: tu.medk.y - 6 } : null;
+    case 'noise1': case 'noise2': return dist(P.x, P.y, tu.noise.x, tu.noise.y) > 26 ? { x: tu.noise.x, y: tu.noise.y - 6 } : null;
     case 'hush': return tu.guard.dead ? null : tu.D[7].open ? e(tu.guard) : { x: tu.D[7].x, y: tu.D[7].y };
     case 'sneak': return tu.sleeper.dead ? null : e(tu.sleeper);
     case 'bomb': return tu.bomb.dead ? { x: tu.D[9].x, y: tu.D[9].y } : tu.D[8].open || dist(G.player.x, G.player.y, tu.bomb.x, tu.bomb.y) < 260 ? { x: tu.bomb.x + 8, y: tu.bomb.y - 4 } : { x: tu.D[8].x, y: tu.D[8].y };
@@ -7943,6 +8156,7 @@ function tutArrow(wx, wy) {
 const fmtT = t => t.toFixed(2) + (LANG === 'ru' ? ' с' : ' s');
 function drawTutorialUI() {
   const tu = G.tut, P = G.player, L = G.level, st = TUT[tu.step], cx = G.cam.x, cy = G.cam.y, rc = tu.race;
+  drawTutNoise(tu);
   // labels on the floor and on locked doors
   const labelAt = (str, tx, ty, color) => { const lp = w2s(tx * TILE + 8, ty * TILE + 3), sx = lp.x, sy = lp.y; if (sx > -50 && sx < VW + 50) text(ctx, str, sx, sy, color, { align: 'center' }); };
   if (!tu.target.dead) labelAt('FIRING LINE', tu.lineX[0], 3, '#ffd94a');
