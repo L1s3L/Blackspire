@@ -166,6 +166,15 @@ function extendAtlas(img) {
   icon('it_deadeye', ['................', '.......ww.......', '.....wwwwww.....', '...ww..ww..ww...', '..w....ww....w..', '..w....ww....w..', '.w.....ww.....w.', 'wwww........wwww', 'wwww...rr...wwww', '.w.....rr.....w.', '..w....ww....w..', '..w....ww....w..', '...ww..ww..ww...', '.....wwwwww.....', '.......ww.......', '................']);
   icon('it_longgrip', ['................', '.....SSSS.......', '....SssssS.SS...', '..SSSssssSSssS..', '.SssSssssSssssS.', '.SssSssssSssssS.', '.SssssssssssssS.', '.SssssssssssssS.', '..SsssssssssssS.', '..SSsssssssssS..', '...SsssssssssS..', '...SSsssssssS...', '....GGGGGGGG....', '....GGGGGGGG....', '..yy........yy..', '................'].map(r => r.replace(/y/g, 'Y')));
   for (const [ach, it] of [['sidearm_viper', 'heartstop'], ['sidearm_warden', 'refund'], ['sidearm_director', 'breakin'], ['homebrew', 'twincrate'], ['nogear', 'twinpedestal'], ['hipfire', 'deadeye'], ['trigger', 'longgrip']]) ATLAS['ach_' + ach] = ATLAS['it_' + it];
+  icon('it_loosefit', ['.......gg.......', '.......gg.......', '..y....gg....y..', '..L....yy....L..', '..L....LL....L..', '.YYYYYYYYYYYYYY.', '..YyyyyyyyyyyY..', '...YYYYYYYYYY...', '.....Y.YY.Y.....', '....c..cc..c....', '................', '..g...g..g...g..', '....g..g..g.....', '................', '.....GGGGGG.....', '................']);
+  icon('it_echoring', ['................', '......wwww......', '....ww....ww....', '...w........w...', '..w...cccc...w..', '..w..c....c..w..', '.w...c.rr.c...w.', '.w...c.rr.c...w.', '..w..c....c..w..', '..w...cccc...w..', '...w........w...', '....ww....ww....', '......wwww......', '................', '................', '................']);
+  icon('it_webbing', ['................', '................', '..NNNNNNNNNNNN..', '.NnnnnnnnnnnnnN.', '.NnNnNnNnNnNnnN.', '.NnnnYYYYYYnnnN.', '.NnnnYkkkkYnnnN.', '.NnnnYkYYkYnnnN.', '.NnnnYkkkkYnnnN.', '.NnnnYYYYYYnnnN.', '.NnNnNnNnNnNnnN.', '.NnnnnnnnnnnnnN.', '..NNNNNNNNNNNN..', '................', '................', '................']);
+  icon('it_comfyboots', ['................', '....llll........', '....LLLL........', '....NnwN........', '....NnnN........', '....NnwN........', '....NnnN........', '....NnnNNN......', '....NnnnnnNN....', '...NnnnnnnnnN...', '..NnnnnnnnnnnN..', '..NNNNNNNNNNNN..', '..wwwwwwwwwwww..', '................', '................', '................']);
+  icon('it_unfussy', ['................', '.NNNNNNNNNNNNNN.', '...g..g..g..g...', '..bbbccclllyyy..', '..bbbccclllyyy..', '..bbbccclllyyy..', '..bbbccclllyyy..', '..bbbccclllyyy..', '..bbbccclllyyy..', '..bbbccclllyyy..', '..bbbccclll.....', '..bbb...lll.....', '..bbb...........', '................', '................', '................']);
+  icon('it_tactical', ['................', '...y..y..y......', '...y..y..y..cc..', '..gggggggggc..c.', '..gLLLLLLLg...c.', '..gLggggggg..cc.', '..gLLLLLLLg.c.c.', '..gggggggggc.cc.', '...gg....gg.c...', '...gg....gg.....', '...gg....gg.....', '...GG....GG.....', '...GGGGGGGG.....', '................', '................', '................']);
+  icon('it_rhythm', ['................', '................', '..rr..rr..rr....', '..rr..rr..rr....', '.rrrr.rrrr.rrrr.', '.rrrr.rrrr.rrrr.', '..rr..rr..rr....', '................', '.yyyyyyyyyyyyyy.', '................', '..y.yy.yyy.yyyy.', '................', '................', '................', '................', '................']);
+  icon('it_coldblood', ['................', '.......cc.......', '....c..cc..c....', '.....c.cc.c.....', '..c...cccc...c..', '...cc.cccc.cc...', '.cccccwwwwccccc.', '.cccccwwwwccccc.', '...cc.cccc.cc...', '..c...cccc...c..', '.....c.cc.c.....', '....c..cc..c....', '.......cc.......', '................', '................', '................']);
+  for (const [ach, it] of [['dropkills', 'loosefit'], ['awmstreak', 'echoring'], ['aimmove', 'webbing'], ['nearmiss', 'comfyboots'], ['unfussy', 'unfussy']]) ATLAS['ach_' + ach] = ATLAS['it_' + it];
   // ---- the A floors: hue-shifted enemy and boss sets, tinted weapons, red crate, cage, new artifact icons ----
   const hsl = (r, g2, b) => { r /= 255; g2 /= 255; b /= 255; const mx = Math.max(r, g2, b), mn = Math.min(r, g2, b), l = (mx + mn) / 2; let h = 0, sa = 0; if (mx !== mn) { const d2 = mx - mn; sa = l > .5 ? d2 / (2 - mx - mn) : d2 / (mx + mn); h = mx === r ? (g2 - b) / d2 + (g2 < b ? 6 : 0) : mx === g2 ? (b - r) / d2 + 2 : (r - g2) / d2 + 4; h *= 60; } return [h, sa, l]; };
   const rgb = (h, sa, l) => { h = ((h % 360) + 360) % 360; const q = l < .5 ? l * (1 + sa) : l + sa - l * sa, p = 2 * l - q, f2 = t => { t = (t + 1) % 1; t = t < 0 ? t + 1 : t; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; }; return [f2(h / 360 + 1 / 3) * 255, f2(h / 360) * 255, f2(h / 360 - 1 / 3) * 255]; };
@@ -221,9 +230,18 @@ function extendAtlas(img) {
   tintW('w_pump', 'w_spas', [14, 14, 20], [56, 58, 70], [150, 152, 170]);
   tintW('w_ar15', 'w_harbinger', [14, 20, 36], [56, 96, 134], [150, 240, 250]);
   tintW('w_ak', 'w_fal', [22, 28, 16], [72, 88, 52], [170, 188, 130]);
-  sp = put('w_crossbow', 22, 9, 6, 5, { muzzle: [15, -1], mag: [0, 0], fore: [8, 0] });
-  px(sp, 0, 3, 10, 3, '#6e4429'); px(sp, 0, 3, 10, 1, '#8a5a32'); px(sp, 9, 3, 12, 2, '#45425a'); px(sp, 9, 3, 12, 1, '#8b8a9c'); px(sp, 14, 0, 1, 9, '#140c1c'); px(sp, 13, 1, 1, 7, '#c8c8d0');
-  px(sp, 15, 4, 6, 1, '#f6f6f2'); px(sp, 20, 4, 1, 1, '#c23a3a'); px(sp, 14, 1, 1, 1, '#8b8a9c'); px(sp, 14, 7, 1, 1, '#8b8a9c');
+  sp = put('w_crossbow', 22, 13, 6, 6, { muzzle: [15, 0], mag: [0, 0], fore: [8, 0] });
+  // a wooden stock, a steel tiller, a broad swept-back prod with the string drawn to the nut, and a bolt resting on the rail
+  px(sp, 0, 4, 4, 5, '#140c1c'); px(sp, 0, 5, 3, 3, '#6e4429'); px(sp, 0, 5, 3, 1, '#8a5a32');
+  px(sp, 3, 5, 7, 3, '#6e4429'); px(sp, 3, 5, 7, 1, '#8a5a32'); px(sp, 6, 8, 1, 2, '#140c1c');
+  px(sp, 9, 4, 12, 5, '#140c1c'); px(sp, 9, 5, 12, 3, '#45425a'); px(sp, 9, 5, 12, 1, '#8b8a9c');
+  for (const [x, y] of [[17, 1], [16, 2], [15, 3], [14, 4], [13, 5], [12, 6], [13, 7], [14, 8], [15, 9], [16, 10], [17, 11]]) px(sp, x, y, 1, 1, '#f6f6f2');
+  for (const dy of [1, -1]) for (const [x, k] of [[15, 5], [15, 4], [16, 3], [16, 2], [17, 1], [18, 0]]) {
+    const y = 6 + dy * (6 - k);
+    px(sp, x - 1, y, 4, 1, '#140c1c'); px(sp, x, y, 2, 1, '#6e4429'); px(sp, x, y, 1, 1, '#8a5a32');
+  }
+  px(sp, 14, 5, 3, 3, '#140c1c'); px(sp, 15, 5, 2, 3, '#45425a');
+  px(sp, 12, 6, 9, 1, '#c8c8d0'); px(sp, 20, 6, 2, 1, '#c23a3a'); px(sp, 12, 5, 1, 1, '#f6f6f2'); px(sp, 12, 7, 1, 1, '#f6f6f2');
   // red weapon crates and the cage
   hueOne('p_wcrate', 'p_wcrate_red', -40, 4, .02); hueOne('p_wcrate_open', 'p_wcrate_red_open', -40, 4, .02);
   sp = put('p_cage', 34, 30, 1, 14);
@@ -322,6 +340,18 @@ function extendAtlas(img) {
       px(q, 14, 3, 4, 3, '#c8c8d0'); px(q, 15, 2, 2, 1, '#c8c8d0');
     }
   }
+  {  // the training dummy: a stuffed canvas torso on a pole, drawn in the same outlined style as everything else
+    const q = put('p_dummy', 18, 28, 1, 13);
+    px(q, 0, 0, 18, 28, 'rgba(0,0,0,0)');
+    px(q, 2, 25, 14, 3, '#140c1c'); px(q, 3, 25, 12, 2, '#66637a'); px(q, 3, 25, 12, 1, '#8b8a9c');
+    px(q, 8, 19, 2, 7, '#140c1c'); px(q, 8, 19, 1, 6, '#8a5a32'); px(q, 9, 19, 1, 6, '#6e4429');
+    px(q, 1, 10, 4, 7, '#140c1c'); px(q, 2, 11, 2, 5, '#a8966c'); px(q, 13, 10, 4, 7, '#140c1c'); px(q, 14, 11, 2, 5, '#8a7650');
+    px(q, 3, 8, 12, 13, '#140c1c'); px(q, 4, 9, 10, 11, '#c8b890'); px(q, 11, 9, 3, 11, '#a8966c'); px(q, 4, 9, 10, 1, '#e6d8b0');
+    px(q, 4, 18, 10, 1, '#6e4429');
+    px(q, 6, 11, 6, 6, '#c23a3a'); px(q, 7, 12, 4, 4, '#f6f6f2'); px(q, 8, 13, 2, 2, '#c23a3a');
+    px(q, 8, 7, 2, 2, '#140c1c');
+    px(q, 5, 0, 8, 8, '#140c1c'); px(q, 6, 1, 6, 6, '#c8b890'); px(q, 6, 1, 6, 1, '#e6d8b0'); px(q, 10, 2, 2, 5, '#a8966c'); px(q, 8, 3, 2, 1, '#66637a'); px(q, 8, 5, 2, 1, '#66637a');
+  }
   // ---- a porcelain vase on a stand-in tile, and the shards it leaves
   {
     const q = put('p_vase', 16, 22, 0, 6);
@@ -331,8 +361,9 @@ function extendAtlas(img) {
     for (const [y, x, w] of rows) px(q, x - 1, y, w + 2, 1, '#140c1c');
     px(q, 4, 4, 8, 1, '#140c1c'); px(q, 5, 19, 6, 1, '#140c1c');
     for (const [y, x, w] of rows) px(q, x, y, w, 1, '#e8e4f2');
-    px(q, 5, 4 + 1, 6, 1, '#f6f6fb'); px(q, 3, 10, 10, 1, '#3a6ee0'); px(q, 3, 12, 10, 1, '#3a6ee0'); px(q, 4, 11, 8, 1, '#ffd94a');
-    px(q, 4, 8, 1, 3, '#ffffff'); px(q, 11, 13, 2, 4, '#b8b4cc'); px(q, 6, 15, 1, 1, '#3a6ee0'); px(q, 9, 15, 1, 1, '#3a6ee0'); px(q, 7, 16, 2, 1, '#3a6ee0');
+    px(q, 6, 5, 4, 1, '#f6f6fb'); px(q, 3, 10, 10, 1, '#3a6ee0'); px(q, 3, 12, 10, 1, '#3a6ee0'); px(q, 4, 11, 8, 1, '#ffd94a');
+    px(q, 4, 8, 1, 3, '#ffffff'); for (const [yy, xx, ww] of rows) if (yy >= 13 && yy <= 16) px(q, xx + ww - 2, yy, 2, 1, '#b8b4cc');
+    px(q, 6, 2, 4, 2, '#ffd94a'); px(q, 6, 2, 4, 1, '#fff3a8'); px(q, 5, 3, 1, 1, '#140c1c'); px(q, 10, 3, 1, 1, '#140c1c'); px(q, 6, 1, 4, 1, '#140c1c'); // a coin sticks out of the neck: there is something inside px(q, 6, 15, 1, 1, '#3a6ee0'); px(q, 9, 15, 1, 1, '#3a6ee0'); px(q, 7, 16, 2, 1, '#3a6ee0');
     const sh = [['#e8e4f2', '#3a6ee0'], ['#f6f6fb', '#b8b4cc'], ['#3a6ee0', '#e8e4f2']];
     sh.forEach(([a, b], i) => { const t = put('shard' + i, 3, 3, 1, 1); px(t, 0, 0, 3, 3, a); px(t, 2, 0, 1, 1, 'rgba(0,0,0,0)'); px(t, 0, 2, 3, 1, b); });
     for (let i = 0; i < 3; i++) { const t = put('shardfloor' + i, 12, 8, 6, 4); px(t, 0, 0, 12, 8, 'rgba(0,0,0,0)'); [[1, 3, 3, 2], [5, 1, 2, 2], [8, 4, 3, 2], [3, 5, 2, 2], [6, 6, 3, 1]].forEach(([x, y, w, h], k) => px(t, x, y, w, h, ['#e8e4f2', '#3a6ee0', '#f6f6fb', '#b8b4cc', '#e8e4f2'][(k + i) % 5])); }
@@ -637,7 +668,7 @@ const RU = {
   'Fast Hands': 'Ловкие руки', 'Reload 30% faster.': 'Перезарядка на 30% быстрее.',
   'Bandolier': 'Патронташ', '+35% magazine size.': '+35% к размеру магазина.',
   'Runner Boots': 'Кроссовки бегуна', '+15% move speed.': '+15% к скорости бега.',
-  'Soft Soles': 'Мягкие подошвы', 'Walking makes no noise, and you sneak 30% faster.': 'Ходьба не создает шума, а крадётесь вы на 30% быстрее.',
+  'Soft Soles': 'Мягкие подошвы', 'Walking makes no noise, and you sneak 30% faster.': 'Ходьба не создаёт шума. Крадётесь на 30% быстрее.',
   'Muffler Wrap': 'Обмотка-глушитель', 'Enemies hear your gunshots from only half as far away.': 'Враги слышат ваши выстрелы лишь с половины расстояния.',
   'Double Plating': 'Двойная броня', 'Every blue plate you pick up gives two.': 'Каждая подобранная синяя пластина даёт две.', 'Empty a magazine completely and reload: if that magazine killed anyone, that weapon\'s magazine size grows by 1.': 'Опустоши магазин и перезарядись: если им кого-то убили, магазин этого оружия растёт на 1.',
   'Adrenaline Shot': 'Укол адреналина', 'Dash recharges 40% faster.': 'Рывок восстанавливается на 40% быстрее.',
@@ -652,7 +683,7 @@ const RU = {
   'Field Kit': 'Полевой набор', 'Restore 1 plate after every 18 kills.': 'Чинит 1 пластину за каждые 18 убийств.',
   'Lucky Clover': 'Клевер удачи', '+50% coins.': '+50% монет.',
   'Blast Padding': 'Взрывозащита', 'Explosions cannot hurt you, and yours deal 50% more damage.': 'Взрывы не причиняют вам вреда, а ваши наносят на 50% больше урона.',
-  'Door Breacher': 'Вышибала дверей', 'Doors you slam stun longer and the noise is muted.': 'Удар дверью глушит дольше, а шум тише.',
+  'Door Breacher': 'Вышибала дверей', 'Slamming a door stuns, and opening doors makes no sound.': 'Удар дверью оглушает и открытие двери не издаёт звука.',
   'Cold Blood': 'Хладнокровие', 'After a takedown: 4s of speed and silence.': 'После захвата: 4 с скорости и тишины.',
   'Sonar': 'Сонар', 'See all enemies on the floor map and their outlines in darkness.': 'Все враги видны на карте, а их силуэты - в темноте.',
   'Quickdraw': 'Быстрая рука', 'Instant swaps. First shot after a swap deals double.': 'Мгновенная смена. Первый выстрел после нее - двойной урон.',
@@ -667,7 +698,7 @@ const RU = {
   'Shadow Hem': 'Кайма тени', 'Standing still makes enemies take 60% longer to spot you.': 'Стоя на месте, вы заметны на 60% медленнее.',
   'Blind Spot': 'Слепая зона', 'Enemy vision cones are 20% narrower.': 'Конусы зрения врагов на 20% уже.',
   'Whisper Rounds': 'Пули-шепот', 'A suppressed gun makes no noise at all.': 'Оружие с глушителем вообще не шумит.',
-  'Painkillers': 'Обезболивающее', 'After you are hit, you are untouchable for 1.5 extra seconds.': 'После попадания вы неуязвимы на 1,5 с дольше.',
+  'Painkillers': 'Обезболивающее', 'After you take damage, you are untouchable for 1.5 extra seconds.': 'После получения урона вы неуязвимы на 1,5 с дольше.',
   'Panic Burst': 'Залп паники', 'Dropping to 1 plate fires a ring of bullets around you.': 'Когда остается 1 пластина, вокруг вылетает кольцо пуль.',
   'Feather Step': 'Легкий шаг', '+20% move speed while your magazine is under half full.': '+20% скорости, пока магазин полон меньше чем наполовину.',
   'Barrel Whisperer': 'Заклинатель бочек', 'Red barrels you shoot explode twice as wide and set enemies on fire.': 'Подстреленные красные бочки взрываются вдвое шире и жгут.',
@@ -909,7 +940,9 @@ Object.assign(RU, {
 });
 Object.assign(RU,{'Artifacts.exe':'Артефакты.exe','ARTIFACTS':'АРТЕФАКТЫ','Not found yet.':'Ещё не найден.','Locked:':'Закрыто:','Hover an artifact to see details':'Наведи на артефакт, чтобы увидеть описание','Locked':'Закрыто'});
 Object.assign(RU,{'WEARING':'НА ВАС','TAKE ONE':'ВЫБЕРИТЕ ОДНО','You can take only one.':'Можно взять только одно.','Hover over a square to see what it does.':'Наведите на квадрат, чтобы увидеть описание.','Click to wear.':'Нажмите, чтобы надеть.',': empty':': пусто'});
-Object.assign(RU,{"No footstep noise. +30% sneak speed.": "Шаги бесшумны. Скрытность на 30% быстрее.", "Gunshots are heard from half as far.": "Выстрелы слышны вдвое ближе.", "Enemies spot you 40% slower.": "Враги замечают вас на 40% медленнее.", "The last round in a magazine deals triple damage.": "Последний патрон в магазине бьёт втрое сильнее.", "Kills return 2 rounds.": "Убийство возвращает 2 патрона.", "Immune to explosions. Yours deal 50% more.": "Иммунитет к взрывам. Ваши взрывы на 50% мощнее.", "Slammed doors stun longer and are quieter.": "Удар дверью оглушает дольше и шумит тише.", "After a takedown: 4s of speed and silence.": "После захвата 4 с скорости и тишины.", "Enemies are visible on the map and in the dark.": "Враги видны на карте и в темноте.", "Instant swap. First shot after it deals double.": "Мгновенная смена оружия. Первый выстрел после неё бьёт вдвое сильнее.", "Bullets curve toward the enemy nearest your aim.": "Пули доворачивают к ближайшему к прицелу врагу.", "Every 8th shot pierces everything.": "Каждый 8-й выстрел пробивает всё.", "Reloading a non-empty magazine is 45% faster.": "Перезарядка непустого магазина на 45% быстрее.", "Semi-autos fire 25% faster.": "Полуавтоматы стреляют на 25% быстрее.", "Each kill speeds up your next reload by 10% (max 50%).": "Каждое убийство ускоряет перезарядку на 10% (макс. 50%).", "A magazine that got a kill grows by 1 after you empty it.": "Магазин, которым убили врага, вырастает на 1 после опустошения.", "Standing still: enemies spot you 60% slower.": "Стоя на месте, вас замечают на 60% медленнее.", "Suppressed guns make no noise.": "Оружие с глушителем не шумит.", "+1.5s of invulnerability after a hit.": "+1,5 с неуязвимости после попадания.", "+20% speed while the magazine is under half.": "+20% скорости, пока в магазине меньше половины.", "Red barrels explode twice as wide and ignite enemies.": "Красные бочки взрываются вдвое шире и поджигают.", "Aiming at an unarmed enemy kills him with a 75% chance.": "При наведении оружия на безоружного врага тот умрёт с шансом 75%.", "Starting weapon: 27.5% chance to restore 5 rounds per shot.": "Стартовое оружие: 27,5% шанс вернуть 5 патронов за выстрел.", "Starting weapon breaks doors with one silent bullet.": "Стартовое оружие бесшумно выбивает дверь одной пулей.", "Crates drop two weapons.": "Из ящиков выпадают два оружия.", "Two artifacts per room, take one.": "В комнате два артефакта, можно взять один.", "Aimed shots dead on an enemy kill him in one hit.": "При прицеливании точно во врага убивает его с одного попадания.", "Grab enemies from any side and 1.5x farther.": "Захват с любой стороны и в 1,5 раза дальше.", "+5% damage per 50 coins (max +100%).": "+5% урона за каждые 50 монет (макс. +100%).", "Survive one fatal hit.": "Переживаете один смертельный удар.", "Owned artifacts can drop again. Copies stack.": "Уже имеющиеся артефакты могут выпасть снова. Копии складываются.", "Silent kills drop 2 extra coins.": "Тихие убийства роняют ещё 2 монеты.", "Enemies give up searching 40% sooner.": "Враги на 40% быстрее бросают поиск.", "Enemy view cones are always visible. Enemies spot you 20% slower.": "Конусы зрения врагов всегда видны. Враги замечают вас на 20% медленнее.", "After 1s standing still: +25% damage until you move.": "Простояв 1 с, +25% урона, пока не сдвинетесь.", "Burning enemies take 50% more bullet damage.": "Горящие враги получают на 50% больше урона от пуль.", "Takedowns also stun nearby enemies for 2s.": "Захват оглушает ближайших врагов на 2 с.", "Opening a weapon crate spills 12 coins.": "Открытый ящик с оружием высыпает 12 монет.", "+1 max plate and restores one.": "+1 к максимуму пластин и восстанавливает одну.", "Weapon crates have a 15% chance to hold a plate.": "В ящике с оружием с шансом 15% лежит пластина.", "Shotguns reload 60% faster, pellets deal 20% more.": "Дробовики перезаряжаются на 60% быстрее, дробь бьёт на 20% сильнее.", "Silent weapons have a 20% chance to not use a round.": "Бесшумное оружие с шансом 20% не тратит патрон.", "Ricochets seek enemies and hit 50% harder.": "Рикошеты ищут врагов и бьют на 50% сильнее.", "Blue plates give two.": "Синяя пластина даёт две.", "Enemies killed by explosions have a 50% chance to explode too.": "Убитые взрывом враги с шансом 50% тоже взрываются.", "Find every semi-automatic weapon.": "Найдите всё полуавтоматическое оружие.", "Shoots through cover, not walls. Loud.": "Пробивает укрытия, но не стены. Громкий.", "Rust Dogs grunt. Slow, narrow vision.": "Рядовой Ржавых Псов. Медленный, узкий обзор.", "Private security. Calls for help, takes cover, searches.": "Частная охрана. Зовёт подмогу, прячется, обыскивает.", "The shield blocks everything from the front. Turns slowly.": "Щит держит всё спереди. Медленно разворачивается.", "Wide sight, loud voice. Alerts everyone.": "Широкий обзор, громкий голос. Поднимает всех.", "Silent steps, suppressed gun.": "Бесшумные шаги, оружие с глушителем.", "Escaped test subject with a sharpened bar. Fast. Always in pairs.": "Беглый подопытный с заточкой. Быстрый. Всегда парой.", "Fast. Runs for the radio to call everyone.": "Быстрый. Бежит к рации звать всех.", "Throws molotovs at your last known position.": "Бросает молотовы туда, где видел вас.", "Bought cop with a heavy pistol. Calls it in, holds an angle.": "Продажный коп с тяжёлым пистолетом. Вызывает подмогу, держит угол.", "Accurate lever carbine. His laser gives him away.": "Точный карабин. Выдаёт себя лазером.", "Silent crossbow killer.": "Бесшумный убийца с арбалетом.", "A professional. Takes cover, throws grenades.": "Профессионал. Прячется, бросает гранаты.", "Lobs grenades to flush you out, then uses a shotgun.": "Выкуривает гранатами, добивает дробовиком.", "Plated armor, twin machine pistols. Rakes your cover with fire.": "Броня и два пистолета-пулемёта. Простреливает ваше укрытие.", "Hides behind bodyguards; while they live, he is nearly invulnerable. Vector and molotovs.": "Прячется за телохранителями: пока они живы, он почти неуязвим. Vector и молотовы.", "Riot shield up while loaded. Bashes through anything, calls cops.": "Щит поднят, пока оружие заряжено. Сносит всё на пути, зовёт копов.", "Blinks around in smoke. His suit stops almost everything until it recharges.": "Телепортируется в дыму. Костюм держит почти всё, пока не перезарядится.", "Katana, twin pistols and his killers. Armored until his guns run dry.": "Катана, два пистолета и его убийцы. Бронирован, пока не опустеют пистолеты.", "Duellist, then sniper, then desperate. His suit deflects almost everything.": "Дуэлянт, потом снайпер, потом отчаянный. Костюм отражает почти всё.", "-10% gunshot noise, -5% step noise": "-10% шума выстрелов, -5% шума шагов", "+7.5% walking speed": "+7,5% к скорости ходьбы", "Enemies spot you 15% slower, vision cones 5% narrower": "Враги замечают на 15% медленнее, конусы уже на 5%", "+15% takedown reach": "+15% к дальности захвата", "+10% bullet damage": "+10% к урону пуль", "+0.5 shots per second": "+0,5 выстрела в секунду"});
+Object.assign(RU,{'Loose Fittings':'Шаткие крепления','Falling objects appear twice as often. A fallen chandelier hits 2.5x wider.':'Падающие объекты встречаются вдвое чаще. Упавшая люстра бьёт в 2,5 раза шире.','Echo Ring':'Кольцо эха','Shots show how far they can be heard.':'Выстрел показывает, как далеко его слышно.','Support Strap':'Опорный ремень','Aiming slows your movement 50% less.':'Прицеливание замедляет вас на 50% меньше.','Comfy Boots':'Удобные ботинки','While you move, enemy bullets spread 15% wider.':'Пока вы идёте, пули врагов разлетаются на 15% шире.','Unfussy':'Неприхотливый','Clothing cabinets offer 4 items instead of 2.':'В шкафу с одеждой 4 вещи вместо 2.','Heads Up!':'Осторожно, сверху!','Kill 5 enemies with falling objects in total.':'Убейте 5 врагов падающими предметами.','Clean Sweep':'Чистая зачистка','Kill 5 enemies in a row with the AWM without taking damage.':'Убейте 5 врагов подряд из AWM, не получив урона.','Steady Stride':'Твёрдая походка','Kill 30 enemies while moving and aiming.':'Убейте 30 врагов, двигаясь и целясь.','Close Calls':'На волоске','Let 30 enemy bullets whistle past you while you move, without a hit.':'Пропустите мимо 30 вражеских пуль на ходу, не получив попадания.','Dressed to Kill':'Одет для убийства','Defeat Viper while wearing something in every clothing slot.':'Победите Гадюку, имея одежду в каждом слоте.'});
+Object.assign(RU,{"No footstep noise. +30% sneak speed.": "Шаги бесшумны. Крадётесь на 30% быстрее.", "Gunshots are heard from half as far.": "Выстрелы слышны вдвое ближе.", "Enemies spot you 40% slower.": "Враги замечают вас на 40% медленнее.", "The last round in a magazine deals triple damage.": "Последний патрон в магазине бьёт втрое сильнее.", "Kills return 2 rounds.": "Убийство возвращает 2 патрона.", "Immune to explosions. Yours deal 50% more.": "Иммунитет к взрывам. Ваши взрывы на 50% мощнее.", "Slammed doors stun longer and make no sound.": "Удар дверью оглушает дольше и не издаёт звука.", "After a takedown: 4s of speed and silence.": "После захвата 4 с скорости и тишины.", "Enemies are visible on the map and in the dark.": "Враги видны на карте и в темноте.", "Instant swap. First shot after it deals double.": "Мгновенная смена оружия. Первый выстрел после неё бьёт вдвое сильнее.", "Bullets curve toward the enemy nearest your aim.": "Пули доворачивают к ближайшему к прицелу врагу.", "Every 8th shot pierces everything.": "Каждый 8-й выстрел пробивает всё.", "Reloading a non-empty magazine is 45% faster.": "Перезарядка непустого магазина на 45% быстрее.", "Semi-autos fire 25% faster.": "Полуавтоматы стреляют на 25% быстрее.", "Each kill speeds up your next reload by 10% (max 50%).": "Каждое убийство ускоряет перезарядку на 10% (макс. 50%).", "A magazine that got a kill grows by 1 after you empty it.": "Магазин, которым убили врага, вырастает на 1 после опустошения.", "Standing still: enemies spot you 60% slower.": "Стоя на месте, вас замечают на 60% медленнее.", "Suppressed guns make no noise.": "Оружие с глушителем не шумит.", "+1.5s of invulnerability after taking damage.": "+1,5 с неуязвимости после получения урона.", "+20% speed while the magazine is under half.": "+20% скорости, пока в магазине меньше половины.", "Red barrels explode twice as wide and ignite enemies.": "Красные бочки взрываются вдвое шире и поджигают.", "Aiming at an unarmed enemy kills him with a 75% chance.": "При наведении оружия на безоружного врага тот умрёт с шансом 75%.", "Starting weapon: 27.5% chance to restore 5 rounds per shot.": "Стартовое оружие: 27,5% шанс вернуть 5 патронов за выстрел.", "Starting weapon breaks doors with one silent bullet.": "Стартовое оружие бесшумно выбивает дверь одной пулей.", "Crates drop two weapons.": "Из ящиков выпадают два оружия.", "Two artifacts per room, take one.": "В комнате два артефакта, можно взять один.", "Aimed shots dead on an enemy kill him in one hit.": "При прицеливании точно во врага убивает его с одного попадания.", "Grab enemies from any side and 1.5x farther.": "Захват с любой стороны и в 1,5 раза дальше.", "+5% damage per 50 coins (max +100%).": "+5% урона за каждые 50 монет (макс. +100%).", "Survive one fatal hit.": "Переживаете один смертельный удар.", "Owned artifacts can drop again. Copies stack.": "Уже имеющиеся артефакты могут выпасть снова. Копии складываются.", "Silent kills drop 2 extra coins.": "Тихие убийства роняют ещё 2 монеты.", "Enemies give up searching 40% sooner.": "Враги на 40% быстрее бросают поиск.", "Enemy view cones are always visible. Enemies spot you 20% slower.": "Конусы зрения врагов всегда видны. Враги замечают вас на 20% медленнее.", "After 1s standing still: +25% damage until you move.": "Простояв 1 с, +25% урона, пока не сдвинетесь.", "Burning enemies take 50% more bullet damage.": "Горящие враги получают на 50% больше урона от пуль.", "Takedowns also stun nearby enemies for 2s.": "Захват оглушает ближайших врагов на 2 с.", "Opening a weapon crate spills 12 coins.": "Открытый ящик с оружием высыпает 12 монет.", "+1 max plate and restores one.": "+1 к максимуму пластин и восстанавливает одну.", "Weapon crates have a 15% chance to hold a plate.": "В ящике с оружием с шансом 15% лежит пластина.", "Shotguns reload 60% faster, pellets deal 20% more.": "Дробовики перезаряжаются на 60% быстрее, дробь бьёт на 20% сильнее.", "Silent weapons have a 20% chance to not use a round.": "Бесшумное оружие с шансом 20% не тратит патрон.", "Ricochets seek enemies and hit 50% harder.": "Рикошеты ищут врагов и бьют на 50% сильнее.", "Blue plates give two.": "Синяя пластина даёт две.", "Enemies killed by explosions have a 50% chance to explode too.": "Убитые взрывом враги с шансом 50% тоже взрываются.", "Find every semi-automatic weapon.": "Найдите всё полуавтоматическое оружие.", "Shoots through cover, not walls. Loud.": "Пробивает укрытия, но не стены. Громкий.", "Rust Dogs grunt. Slow, narrow vision.": "Рядовой Ржавых Псов. Медленный, узкий обзор.", "Private security. Calls for help, takes cover, searches.": "Частная охрана. Зовёт подмогу, прячется, обыскивает.", "The shield blocks everything from the front. Turns slowly.": "Щит держит всё спереди. Медленно разворачивается.", "Wide sight, loud voice. Alerts everyone.": "Широкий обзор, громкий голос. Поднимает всех.", "Silent steps, suppressed gun.": "Бесшумные шаги, оружие с глушителем.", "Escaped test subject with a sharpened bar. Fast. Always in pairs.": "Беглый подопытный с заточкой. Быстрый. Всегда парой.", "Fast. Runs for the radio to call everyone.": "Быстрый. Бежит к рации звать всех.", "Throws molotovs at your last known position.": "Бросает молотовы туда, где видел вас.", "Bought cop with a heavy pistol. Calls it in, holds an angle.": "Продажный коп с тяжёлым пистолетом. Вызывает подмогу, держит угол.", "Accurate lever carbine. His laser gives him away.": "Точный карабин. Выдаёт себя лазером.", "Silent crossbow killer.": "Бесшумный убийца с арбалетом.", "A professional. Takes cover, throws grenades.": "Профессионал. Прячется, бросает гранаты.", "Lobs grenades to flush you out, then uses a shotgun.": "Выкуривает гранатами, добивает дробовиком.", "Plated armor, twin machine pistols. Rakes your cover with fire.": "Броня и два пистолета-пулемёта. Простреливает ваше укрытие.", "Hides behind bodyguards; while they live, he is nearly invulnerable. Vector and molotovs.": "Прячется за телохранителями: пока они живы, он почти неуязвим. Vector и молотовы.", "Riot shield up while loaded. Bashes through anything, calls cops.": "Щит поднят, пока оружие заряжено. Сносит всё на пути, зовёт копов.", "Blinks around in smoke. His suit stops almost everything until it recharges.": "Телепортируется в дыму. Костюм держит почти всё, пока не перезарядится.", "Katana, twin pistols and his killers. Armored until his guns run dry.": "Катана, два пистолета и его убийцы. Бронирован, пока не опустеют пистолеты.", "Duellist, then sniper, then desperate. His suit deflects almost everything.": "Дуэлянт, потом снайпер, потом отчаянный. Костюм отражает почти всё.", "-10% gunshot noise, -5% step noise": "-10% шума выстрелов, -5% шума шагов", "+7.5% walking speed": "+7,5% к скорости ходьбы", "Enemies spot you 15% slower, vision cones 5% narrower": "Враги замечают на 15% медленнее, конусы уже на 5%", "+15% takedown reach": "+15% к дальности захвата", "+10% bullet damage": "+10% к урону пуль", "+0.5 shots per second": "+0,5 выстрела в секунду"});
+Object.assign(RU,{"The shield blocks everything from the front. Turns slowly. Dislikes sniper rifles.":"Щит блокирует всё спереди. Медленно поворачивается. Не любит снайперские винтовки.","A shield in front and a shotgun behind it. Dislikes sniper rifles.":"Щит спереди и дробовик за ним. Не любит снайперские винтовки."});
 Object.assign(RU,{"Loads one shell at a time.": "Заряжается по одному патрону.", "Prototype from the Spire vaults. Full auto, pierces a body.": "Прототип из хранилищ Шпиля. Автомат, пробивает одного.", "Gold-plated hand cannon. Pierces a body.": "Позолоченная пушка. Пробивает одного.", "Absurd fire rate, almost no kick.": "Бешеная скорострельность, почти нет отдачи.", "Two barrels, ten pellets each.": "Два ствола, по десять дробин.", "Slow to cycle, hits hard.": "Медленный, бьёт сильно.", "Rushes you with a bat. No gun.": "Бросается с битой. Без оружия.", "Sprays an Uzi while circling. Deadly up close.": "Поливает из Uzi, кружа. Смертелен вблизи.", "Red laser before the shot. Long, narrow view.": "Красный лазер перед выстрелом. Дальний узкий обзор.", "The Director's black-ops. Flanks you.": "Спецназ Директора. Заходит с фланга.", "Lobs grenades at your last known position.": "Бросает гранаты туда, где видел вас.", "Walking gun emplacement. Suppresses corridors, turns slowly.": "Ходячая огневая точка. Простреливает коридоры, медленно разворачивается.", "Charges like a truck. Stuns himself on walls.": "Таранит как грузовик. Оглушает себя о стены.", "Shield up while his rifle is raised. Calls reinforcements.": "Щит поднят, пока винтовка наготове. Зовёт подкрепление.", "Cartel gunman with a Vector. Sidesteps your aim.": "Боевик картеля с Vector. Уклоняется от прицела.", "Walks at you with a sawed-off. Two shells.": "Идёт на вас с обрезом. Два выстрела.", "Leads the others, throws grenades, dodges your aim.": "Командует, бросает гранаты, уворачивается от прицела.", "Closes in fast. One cut is enough.": "Быстро сближается. Хватает одного удара.", "Upgrade your pistol at the workbench, then go through the door.": "Улучшите пистолет на верстаке и идите в дверь.", "Open the crate (E), take the pistol (E).": "Откройте ящик (E), возьмите пистолет (E).", "Aim and shoot the window. R to reload.": "Прицельтесь и разбейте окно. R - перезарядка.", "Too far to approach. Shoot him.": "Подойти нельзя. Стреляйте.", "Hold right mouse to aim and hit all 3 dummies.": "Зажмите ПКМ и поразите все 3 манекена.", "Long Arm: bullets hit harder at range. Shoot from afar.": "Long Arm: чем дальше пуля, тем сильнее удар. Стреляйте издалека.", "You lost a plate. Pick up the medkit.": "Вы потеряли пластину. Подберите аптечку.", "Sneak (SHIFT) up behind him and press F.": "Подкрадитесь (SHIFT) сзади и нажмите F.", "Cross START. You run by yourself, dash is locked.": "Пересеките СТАРТ. Персонаж бежит сам, рывок закрыт.", "Cross START again and dash 3 times with SPACE.": "Пересеките СТАРТ и сделайте 3 рывка (ПРОБЕЛ).", "A real fight. In training he cannot kill you.": "Настоящий бой. В тренировке он вас не убьёт.", "A guard stands behind the door. Sneak in (SHIFT) and press F behind him.": "За дверью охранник. Войдите тихо (SHIFT) и нажмите F сзади.", "Shoot the red barrel to kill all three guards.": "Взорвите красную бочку: она убьёт всех троих.", "Takedowns are silent. Shots wake the room.": "Захват тих. Выстрелы будят комнату.", "Dash to cross open ground or dodge.": "Рывок: пересекайте открытое место или уклоняйтесь.", "Clear the floor, take the elevator.": "Зачистите этаж и поднимайтесь на лифте.", "Each plate absorbs one hit. Blue plates stack on top.": "Каждая пластина держит один удар. Синие накладываются сверху.", "No data.": "Нет данных.", "Test your pistol on the dummy, then go upstairs.": "Проверьте пистолет на манекене и идите наверх.", "Start with 5 plates instead of 4.": "Старт с 5 пластинами вместо 4."});
 RU['Enemies see ahead and hear gunfire, running and doors.\nUnaware enemies take far more damage. Hide behind cover or in a locker.\n4 plates. Lose the last and you die. Armor refills in the elevator.\nClear two floors, beat the boss, go up.']='Враги видят вперёд, слышат выстрелы, бег и двери.\nНичего не подозревающие враги получают куда больше урона. Прячьтесь за укрытием или в шкафу.\n4 пластины. Потеряете последнюю - смерть. В лифте броня восстанавливается.\nЗачистите два этажа, победите босса, поднимитесь.';
 RU['Find a gun. Or choke someone and take theirs.']='Найдите оружие или задушите врага и заберите его.';
@@ -924,13 +957,18 @@ Object.assign(RU, {
   'Load a code from the title screen.': 'Загружать код можно из главного меню.', 'This code is damaged or incomplete.': 'Код повреждён или неполный.',
   'Current progress will be replaced. Press Load again.': 'Текущий прогресс будет заменён. Нажми «Загрузить» ещё раз.', 'Save loaded': 'Сохранение загружено',
 });
-Object.assign(RU, { 'Crushed by falling debris': 'Раздавлен обломками', 'COVERING!': 'ПРИКРЫВАЮ!', 'GOING ROUND': 'ОБХОЖУ' });
+Object.assign(RU, { 'SPACE: skip cutscene': 'ПРОБЕЛ: пропустить сцену', 'Crushed by falling debris': 'Раздавлен обломками', 'COVERING!': 'ПРИКРЫВАЮ!', 'GOING ROUND': 'ОБХОЖУ' });
 Object.assign(RU, { 'Loading bay': 'Погрузочная', 'Workshop': 'Мастерская', 'Cold store': 'Холодильная', 'Changing room': 'Раздевалка', 'VIP booth': 'VIP-ложа', 'Card room': 'Игорный зал', 'Stage': 'Сцена', 'Cigar lounge': 'Сигарная', 'Conference room': 'Переговорная', 'Cubicles': 'Кабинки', 'Archive': 'Архив', 'Infirmary': 'Лазарет', 'Test chamber': 'Испытательный отсек', 'Trophy hall': 'Зал трофеев', 'Music room': 'Музыкальная', 'Interrogation': 'Допросная' });
+Object.assign(RU, { 'DOWN': 'УБИТ', 'Zoom in': 'Приближение', 'Pause when the window loses focus: ON': 'Пауза при потере фокуса окна: ВКЛ', 'Pause when the window loses focus: OFF': 'Пауза при потере фокуса окна: ВЫКЛ' });
 const RU_UPPER = {};
 for (const k in RU) RU_UPPER[k.toUpperCase()] = RU[k].toUpperCase();
 
 // strings assembled at runtime
 const RU_PATTERNS = [
+  [/^Kills in (\d+) shots?$/, m => m[1] === '1' ? 'Убивает за 1 выстрел' : 'Убивает за ' + m[1] + ' выстр.'],
+  [/^(\d+) dmg(?: \((\d+) pellets\))?\s+\/\s+enemy HP (\d+)$/, m => m[1] + ' урона' + (m[2] ? ' (' + m[2] + ' дроб.)' : '') + '  /  ЗДОР. врага ' + m[3]],
+  [/^([+-]) (.+)$/, m => m[1] + ' ' + T(m[2])],
+  [/^Replaces (.+)$/, m => 'Заменяет: ' + T(m[1])],
   [/^CONTINUE RUN  F(\d+)$/, m => 'ПРОДОЛЖИТЬ  ЭТАЖ ' + m[1]],
   [/^SHIELD (\d+) LEFT$/, m => 'ЩИТ: ОСТАЛОСЬ ' + m[1]],
   [/^Killed by (.+)$/, m => 'Убийца: ' + T(m[1])],
@@ -1165,6 +1203,8 @@ window.addEventListener('keydown', e => {
 window.addEventListener('keyup', e => { input.raw.delete(e.code); if (heldKeys[e.code]) { input.keys.delete(heldKeys[e.code]); delete heldKeys[e.code]; } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveSnapshot(); });
 window.addEventListener('pagehide', () => saveSnapshot());
+window.addEventListener('beforeunload', () => saveSnapshot());
+document.addEventListener('freeze', () => saveSnapshot());
 window.addEventListener('blur', () => { input.raw.clear(); input.keys.clear(); input.down = false; input.rdown = false; if (window.onFocusLost) window.onFocusLost(); });
 function mousePos(e) {
   const r = screen.getBoundingClientRect();
@@ -1450,7 +1490,7 @@ const ITEMS = {
   medic:       { name: 'Field Kit', desc: 'Restore 1 plate after every 18 kills.' },
   lucky:       { name: 'Lucky Clover', desc: '+50% coins.' },
   blast:       { name: 'Blast Padding', desc: 'Immune to explosions. Yours deal 50% more.' },
-  breacher:    { name: 'Door Breacher', desc: 'Slammed doors stun longer and are quieter.' },
+  breacher:    { name: 'Door Breacher', desc: 'Slamming a door stuns, and opening doors makes no sound.' },
   coldblood:   { name: 'Cold Blood', desc: 'After a takedown: 4s of speed and silence.' },
   sonar:       { name: 'Sonar', desc: 'Enemies are visible on the map and in the dark.' },
   quickdraw:   { name: 'Quickdraw', desc: 'Instant swap. First shot after it deals double.' },
@@ -1465,7 +1505,7 @@ const ITEMS = {
   shadowhem:   { name: 'Shadow Hem', desc: 'Standing still: enemies spot you 60% slower.' },
   blindspot:   { name: 'Blind Spot', desc: 'Enemy vision cones are 20% narrower.' },
   whisper:     { name: 'Whisper Rounds', desc: 'Suppressed guns make no noise.' },
-  painkiller:  { name: 'Painkillers', desc: '+1.5s of invulnerability after a hit.' },
+  painkiller:  { name: 'Painkillers', desc: '+1.5s of invulnerability after taking damage.' },
   panic:       { name: 'Panic Burst', desc: 'Dropping to 1 plate fires a ring of bullets around you.' },
   feather:     { name: 'Feather Step', desc: '+20% speed while the magazine is under half.' },
   barrelwhisper:{ name: 'Barrel Whisperer', desc: 'Red barrels explode twice as wide and ignite enemies.' },
@@ -1505,7 +1545,7 @@ const ENEMIES = {
   scrapper:  { name: 'Scrapper', faction: 'rust', hp: 32, speed: 50, weapon: 'pump', fov: 100, range: 140, react: .55, turn: 5, ai: 'closer', burst: [1, 1], pause: 1.0, coins: [2, 3], desc: 'Carries a pump shotgun and wants to be in your face.', tip: 'Pellets spread. Hit him from across the room.' },
   lookout:   { name: 'Lookout', faction: 'rust', hp: 18, speed: 70, weapon: 'p9', fov: 140, range: 215, react: .65, turn: 5, ai: 'lookout', burst: [1, 1], pause: 1.1, coins: [2, 3], desc: 'Wide sight, loud voice. Alerts everyone.', tip: 'Deal with him first, quietly if you can.' },
   guard:     { name: 'Aegis Guard', faction: 'aegis', hp: 30, speed: 52, weapon: 'mp5', fov: 100, range: 180, react: .45, turn: 7, ai: 'tactical', burst: [2, 3], pause: .8, coins: [2, 3], desc: 'Private security. Calls for help, takes cover, searches.', tip: 'Break line of sight, then ambush the search party.' },
-  shield:    { name: 'Riot Shield', faction: 'aegis', hp: 40, speed: 36, weapon: 'p9', fov: 110, range: 160, react: .55, turn: 2.6, ai: 'shield', burst: [1, 2], pause: .9, coins: [3, 4], desc: 'The shield blocks everything from the front. Turns slowly.', tip: 'Flank him, use ricochets or explosions.' },
+  shield:    { name: 'Riot Shield', faction: 'aegis', hp: 40, speed: 36, weapon: 'p9', fov: 110, range: 160, react: .55, turn: 2.6, ai: 'shield', burst: [1, 2], pause: .9, coins: [3, 4], desc: 'The shield blocks everything from the front. Turns slowly. Dislikes sniper rifles.', tip: 'Flank him, use ricochets or explosions.' },
   marksman:  { name: 'Marksman', faction: 'aegis', hp: 25, speed: 40, weapon: 'dmr', fov: 55, range: 300, react: .85, turn: 3.5, ai: 'sniper', burst: [1, 1], pause: 1.5, coins: [3, 4], desc: 'Red laser before the shot. Long, narrow view.', tip: 'When the line turns solid, dash or find a wall.' },
   medic:     { name: 'Field Medic', faction: 'aegis', hp: 30, speed: 58, weapon: 'p9', fov: 120, range: 170, react: .6, turn: 6, ai: 'medic', burst: [1, 2], pause: .9, coins: [3, 4], desc: 'Stays back and patches up wounded allies.', tip: 'Priority target. He undoes your work.' },
   operative: { name: 'Choir Operative', faction: 'choir', hp: 35, speed: 62, weapon: 'ar15', fov: 105, range: 200, react: .38, turn: 8, ai: 'flanker', burst: [2, 4], pause: .8, coins: [3, 4], desc: 'The Director\'s black-ops. Flanks you.', tip: 'Watch your sides. Move after every burst.' },
@@ -1522,7 +1562,7 @@ Object.assign(ENEMIES, {
   courier:   { name: 'Courier', faction: 'cartel', hp: 18, speed: 92, weapon: 'scorpion', fov: 150, range: 200, react: .5, turn: 7, ai: 'lookout', burst: [2, 3], pause: .9, coins: [2, 3], desc: 'Fast. Runs for the radio to call everyone.', tip: 'First priority. If he runs, let him go and fight at a door.' },
   chemist:   { name: 'Chemist', faction: 'cartel', hp: 30, speed: 50, weapon: 'scorpion', fov: 100, range: 190, react: .55, turn: 6, ai: 'grenadier', nadeKind: 'molotov', burst: [2, 3], pause: 1.1, coins: [3, 5], desc: 'Throws molotovs at your last known position.', tip: 'Leave the circle. Fire does not stop at doors.' },
   patrolman: { name: 'Patrolman', faction: 'law', hp: 28, speed: 54, weapon: 'deagle', fov: 105, range: 185, react: .45, turn: 7, ai: 'tactical', burst: [1, 2], pause: .8, coins: [2, 3], desc: 'Bought cop with a heavy pistol. Calls it in, holds an angle.', tip: 'Each shot goes through cover. Do not stand behind a thin wall.' },
-  riot:      { name: 'Riot Officer', faction: 'law', hp: 75, speed: 44, weapon: 'spas', shield: true, fov: 110, range: 150, react: .5, turn: 2.8, ai: 'shield', burst: [1, 2], pause: .9, coins: [4, 5], desc: 'A shield in front and a shotgun behind it.', tip: 'Flank him. Bullets from the side and back go through.' },
+  riot:      { name: 'Riot Officer', faction: 'law', hp: 75, speed: 44, weapon: 'spas', shield: true, fov: 110, range: 150, react: .5, turn: 2.8, ai: 'shield', burst: [1, 2], pause: .9, coins: [4, 5], desc: 'A shield in front and a shotgun behind it. Dislikes sniper rifles.', tip: 'Flank him. Bullets from the side and back go through.' },
   detective: { name: 'Detective', faction: 'law', hp: 24, speed: 40, weapon: 'lever', fov: 60, range: 290, react: .8, turn: 3.5, ai: 'sniper', burst: [1, 1], pause: 1.4, coins: [3, 4], desc: 'Accurate lever carbine. His laser gives him away.', tip: 'When the line locks on, move.' },
   sergeant:  { name: 'Sergeant', faction: 'law', hp: 48, speed: 56, weapon: 'fal', fov: 100, range: 200, react: .4, turn: 7, ai: 'tactical', nade: 6.5, burst: [2, 4], pause: .8, coins: [4, 5], dodge: true, desc: 'Leads the others, throws grenades, dodges your aim.', tip: 'Break line of sight and ambush him at the corner.' },
   agent:     { name: 'Halcyon Agent', faction: 'front', hp: 34, speed: 62, weapon: 'ar15', fov: 105, range: 200, react: .35, turn: 8, ai: 'flanker', burst: [2, 4], pause: .8, coins: [3, 4], dodge: true, desc: 'Corporate wetwork in a good suit. Flanks, and sidesteps your aim.', tip: 'Watch your sides. Move after every burst.' },
@@ -1605,9 +1645,9 @@ const strangeKeyOpen = () => SAVE.unlocks.includes('fastdiesel');
 
 // permanent upgrades for your starting weapon, bought at the workbench (each starter has its own)
 const UPGRADES = {
-  mag:    { name: 'Extended Magazine', costs: [60, 140, 260], desc: 'More rounds per magazine.' },
-  reload: { name: 'Polished Feed Ramp', costs: [80, 200], desc: '-0.2s reload per level.' },
-  power:  { name: 'Hand-Loaded Rounds', costs: [100, 240], desc: '+15% damage per level.' },
+  mag:    { name: 'Extended Magazine', costs: [60, 140, 182], desc: 'More rounds per magazine.' },
+  reload: { name: 'Polished Feed Ramp', costs: [80, 140], desc: '-0.2s reload per level.' },
+  power:  { name: 'Hand-Loaded Rounds', costs: [100, 168], desc: '+15% damage per level.' },
   laser:  { name: 'Laser Sight', costs: [90], desc: 'Tighter spread and a visible aim line.' },
   supp:   { name: 'Threaded Suppressor', costs: [220], desc: 'The weapon becomes very quiet.' },
 };
@@ -1656,6 +1696,20 @@ const UNLOCKS = {
   padrino:  { name: 'Off the Hook', desc: 'Defeat El Padrino.', gives: 'nothing, only pride' },
   powderkeg: { name: 'Demolition Crew', desc: 'Kill 10 enemies with explosions.', gives: 'Powder Keg', items: ['powderkeg'], goal: 10, stat: 'explkills' },
 };
+Object.assign(ITEMS, {
+  loosefit:    { name: 'Loose Fittings', desc: 'Falling objects appear twice as often. A fallen chandelier hits 2.5x wider.' },
+  echoring:    { name: 'Echo Ring', desc: 'Shots show how far they can be heard.' },
+  webbing:     { name: 'Support Strap', desc: 'Aiming slows your movement 50% less.' },
+  comfyboots:  { name: 'Comfy Boots', desc: 'While you move, enemy bullets spread 15% wider.' },
+  unfussy:     { name: 'Unfussy', desc: 'Clothing cabinets offer 4 items instead of 2.' },
+});
+Object.assign(UNLOCKS, {
+  dropkills: { name: 'Heads Up!', desc: 'Kill 5 enemies with falling objects in total.', gives: 'Loose Fittings', items: ['loosefit'], goal: 5, stat: 'dropkills' },
+  awmstreak: { name: 'Clean Sweep', desc: 'Kill 5 enemies in a row with the AWM without taking damage.', gives: 'Echo Ring', items: ['echoring'], goal: 5, stat: 'awmstreak' },
+  aimmove:   { name: 'Steady Stride', desc: 'Kill 30 enemies while moving and aiming.', gives: 'Support Strap', items: ['webbing'], goal: 30, stat: 'aimmovekills' },
+  nearmiss:  { name: 'Close Calls', desc: 'Let 30 enemy bullets whistle past you while you move, without a hit.', gives: 'Comfy Boots', items: ['comfyboots'], goal: 30, stat: 'nearmiss' },
+  unfussy:   { name: 'Dressed to Kill', desc: 'Defeat Viper while wearing something in every clothing slot.', gives: 'Unfussy', items: ['unfussy'] },
+});
 const TOTAL_FLOORS = FLOORS.length * 2;   // two floors per area, a boss after each pair
 const BASE_WEAPONS = ['magnum', 'm18', 'mp5', 'uzi', 'pump', 'auto12', 'ar15'];
 const BASE_ITEMS = ['overdrive', 'tactical', 'rhythm', 'chambered', 'blindspot', 'feather', 'pickpocket', 'hoarder', 'rubber', 'volatile', 'piercing', 'hollow', 'hands', 'bandolier', 'boots', 'soles', 'muffler', 'vest', 'adrenaline', 'cloak', 'ambush', 'scavenger', 'medic', 'lucky', 'blast', 'breacher', 'quickdraw'];
@@ -1702,7 +1756,7 @@ function freshSave() {
     coins: 0, upgrades: { p9: { mag: 0, reload: 0, power: 0, laser: 0, supp: 0 } }, starter: 'p9', armor: 0, prog: {}, unlocks: [], pendingUnlocks: [],
     enemies: {}, weapons: { p9: true }, lastRun: null, run: null, clothes: null, seenItems: {},
     stats: { kills: 0, takedowns: 0, runs: 0, wins: 0, bestFloor: 1 },
-    settings: { vol: 0.8, amb: 0.6, shake: true, cones: true },
+    settings: { vol: 0.8, amb: 0.6, shake: true, cones: true, autopause: true, fov: 0 },
   };
 }
 let SAVE = freshSave();
@@ -1734,11 +1788,11 @@ function progressOf(u) {
   switch (u.stat) {
     case 'kills': return SAVE.stats.kills;
     case 'takedowns': return SAVE.stats.takedowns;
-    case 'semis': return Object.keys(WEAPONS).filter(id => !WEAPONS[id].auto && SAVE.weapons[id]).length;
+    case 'semis': return Object.keys(WEAPONS).filter(id => id !== 'fists' && !WEAPONS[id].auto && SAVE.weapons[id]).length;
     default: return SAVE.prog[u.stat] || 0;
   }
 }
-const goalOf = u => u.goal || (u.stat === 'semis' ? Object.keys(WEAPONS).filter(id => !WEAPONS[id].auto).length : 1);
+const goalOf = u => u.goal || (u.stat === 'semis' ? Object.keys(WEAPONS).filter(id => id !== 'fists' && !WEAPONS[id].auto).length : 1);
 function bumpProg(stat, v, mode) {
   SAVE.prog[stat] = mode === 'max' ? Math.max(SAVE.prog[stat] || 0, v) : (SAVE.prog[stat] || 0) + v;
   checkAch();
@@ -1996,7 +2050,7 @@ class Level {
 }
 
 // ---------------------------------------------------------------- furnishing
-function furnisher(L, rng, reserved) {
+function furnisher(L, rng, reserved, noCheck) {
   let expected = null;
   const sx = Math.floor(L.spawn.x / TILE), sy = Math.floor(L.spawn.y / TILE);
   const fits = (kind, tx, ty) => {
@@ -2013,9 +2067,9 @@ function furnisher(L, rng, reserved) {
     if (!fits(kind, tx, ty)) return null;
     const d = PROPS[kind];
     if (d.w * d.h >= 4 && !d.flat) for (let y = ty - 1; y <= ty + d.h; y++) for (let x = tx - 1; x <= tx + d.w; x++) if (L.inside(x, y) && L.propAt[L.idx(x, y)]) return null;
-    if (expected === null) expected = L.reachable(sx, sy).count;
+    if (expected === null && !noCheck) expected = L.reachable(sx, sy).count;
     const p = L.addProp(kind, tx, ty, extra);
-    if (d.block === 'none') return p;
+    if (d.block === 'none' || noCheck) return p;
     const now = L.reachable(sx, sy).count;
     if (now !== expected - d.w * d.h) {          // would cut something off
       L.removeProp(p); L.props.pop();
@@ -2223,6 +2277,35 @@ function furnishRoom(L, F, rng, room) {
   if (rng.chance(.6)) F.wall(room, ['lamp'], 1);
 }
 
+// rooms that came out sparse get dressed with the sort of things that belong in that kind of room, along the walls
+const DRESS = {
+  industrial: ['shelf', 'cabinet', 'crate', 'barrel', 'tires', 'locker', 'crate_big'],
+  office: ['cabinet', 'bookshelf', 'plant', 'cabinet', 'server'],
+  lounge: ['plant', 'cabinet', 'speaker', 'sofa', 'plant'],
+  clinical: ['cabinet', 'locker', 'plant', 'fridge', 'cabinet'],
+};
+const DRESS_OF = {
+  warehouse: 'industrial', storage: 'industrial', garage: 'industrial', loadingbay: 'industrial', workshop: 'industrial', coldroom: 'industrial',
+  office: 'office', cubicles: 'office', meeting: 'office', security: 'office', archive: 'office', interrogation: 'office', library: 'office',
+  lab: 'clinical', infirmary: 'clinical', testchamber: 'clinical', server: 'clinical', restroom: 'clinical', changing: 'clinical', kitchen: 'clinical',
+};
+function dressRoom(L, F, rng, room) {
+  const area = room.w * room.h;
+  if (area < 48) return;
+  const cover = () => { let n = 0; for (const p of L.props) { if (p.def.flat || p.dead) continue; if (p.tx >= room.x && p.tx < room.x + room.w && p.ty >= room.y && p.ty < room.y + room.h) n += p.def.w * p.def.h; } return n / area; };
+  const kinds = DRESS[DRESS_OF[room.type] || 'lounge'];
+  for (let i = 0; i < 9 && cover() < .14; i++) F.run(room, rng.pick(['n', 's', 'w', 'e']), [...new Set(rng.shuffle(kinds.slice()))].slice(0, 3 + rng.int(0, 2)), rng.int(0, 2));
+  if (cover() < .1) F.corners(room, 'plant', 2);
+  const kind = DRESS_OF[room.type] || 'lounge';        // and something in the open floor, grouped the way people actually leave it
+  for (let i = 0; i < 3 && cover() < .12 && area >= 70; i++) {
+    const cx = room.x + 2 + rng.int(0, room.w - 5), cy = room.y + 2 + rng.int(0, room.h - 5);
+    if (kind === 'industrial') { F.put('pallet', cx, cy); F.put('crate', cx, cy); F.put(rng.pick(['crate', 'barrel', 'barrel_blue']), cx + 1, cy); }
+    else if (kind === 'office') F.tableSet(cx, cy);
+    else if (kind === 'clinical') { F.put('labbench', cx, cy); F.put('cabinet', cx + 3, cy); }
+    else F.sofaGroup(cx, cy);
+  }
+}
+
 // ---------------------------------------------------------------- floor generation
 // how many doors apart two rooms are (0 = same room)
 function roomHops(L, a, b) {
@@ -2236,6 +2319,15 @@ function roomHops(L, a, b) {
   return 99;
 }
 
+const ROOM_FLOOR = {
+  warehouse: ['concrete'], storage: ['concrete'], garage: ['concrete'], loadingbay: ['concrete'], workshop: ['concrete'], interrogation: ['concrete'], security: ['concrete', 'labtile'],
+  coldroom: ['labtile'], lab: ['labtile'], testchamber: ['labtile'], infirmary: ['labtile'], server: ['grate'],
+  restroom: ['bathtile'], changing: ['bathtile'], kitchen: ['bathtile'], breakroom: ['checker'],
+  office: ['carpet'], cubicles: ['carpet'], meeting: ['carpet'], archive: ['carpet', 'concrete'],
+  library: ['plank'], musicroom: ['plank'], dining: ['plank', 'marble'], suite: ['redcarpet', 'carpet'], cigar: ['plank'], vip: ['redcarpet'],
+  gallery: ['marble'], trophy: ['marble', 'blackmarble'], stage: ['plank'], lounge: ['redcarpet', 'carpet'],
+  bar: ['plank'], dance: ['clubfloor'], billiards: ['carpet'], casino: ['redcarpet'], arcade: ['clubfloor'],
+};
 function genFloor(floorNo, seed) {
   const A = brA(), X = brX(), def = areaDef(floorNo), rng = makeRng(seed);      // two floors per area, then its boss (EX: three floors, no boss)
   const main1 = floorNo === 0 && !A && !X;                  // the very first floor of the plain route
@@ -2279,7 +2371,19 @@ function genFloor(floorNo, seed) {
     if (!c) break;
     linked.add(c.a); linked.add(c.b); links.push(c);
   }
-  for (const e of adj) if (!links.includes(e) && rng.chance(.42)) links.push(e);
+  {
+    // anti dead-end: an extra door is worth it only when the rooms it joins are far apart through the doors that already exist
+    const graphDist = (from, to) => {
+      const dd = new Map([[from, 0]]), qq = [from];
+      for (let h = 0; h < qq.length; h++) { const cur = qq[h]; if (cur === to) return dd.get(cur); for (const l of links) { const nx = l.a === cur ? l.b : l.b === cur ? l.a : -1; if (nx >= 0 && !dd.has(nx)) { dd.set(nx, dd.get(cur) + 1); qq.push(nx); } } }
+      return 99;
+    };
+    for (const e of adj) {
+      if (links.includes(e)) continue;
+      const d = graphDist(e.a, e.b);
+      if (d >= 4 ? rng.chance(.9) : d === 3 ? rng.chance(.3) : false) links.push(e);
+    }
+  }
 
   L.startLinks = links.filter(e => e.a === start.id || e.b === start.id);          // how the first room opens onto the rest (the button cutscene uses it)
   L.roomAdj = L.rooms.map(() => []);
@@ -2341,6 +2445,22 @@ function genFloor(floorNo, seed) {
     }
   }
 
+  // the flooring suits what the room is for: bare concrete in workshops, carpet in offices, tile where it gets wet
+  if (!X) for (const r of L.rooms) {
+    const opts = r !== start && ROOM_FLOOR[r.type];
+    if (!opts) continue;
+    const k = opts[(hash2(r.x * 7 + r.id, r.y * 13 + L.W) >>> 3) % opts.length];
+    for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) L.floor[L.idx(x, y)] = k;
+    if (r.type === 'garage') for (let x = r.x + 1; x < r.x + r.w - 1; x++) L.floor[L.idx(x, r.y + r.h - 2)] = 'hazard';
+  }
+  // a doorway has no flooring of its own: it takes the floor of the room on one side, and the far half the floor of the other, so rooms melt into each other
+  for (const e of links) {
+    const ts = e.open || [];
+    for (const [tx, ty] of ts) {
+      const a = L.idx(e.vert ? tx - 1 : tx, e.vert ? ty : ty - 1), b = L.idx(e.vert ? tx + 1 : tx, e.vert ? ty : ty + 1);
+      if (L.tiles[a] === T_FLOOR && L.tiles[b] === T_FLOOR) L.floor[L.idx(tx, ty)] = L.floor[a];
+    }
+  }
   // elevators sit in the north wall
   const northSlot = room => {
     // the lift goes where the wall is thick: solid rock for 3 tiles behind it, so no other room or its furniture shows through
@@ -2356,7 +2476,8 @@ function genFloor(floorNo, seed) {
     // a lift in a thin wall would stick out into the room behind it: fill in the two floor tiles there, so it sits in solid wall
     for (let i = 0; i <= 1; i++) {
       const bx = x + i, n1 = L.idx(bx, room.y - 2), n2 = L.idx(bx, room.y - 3);
-      if (room.y >= 4 && L.tiles[n1] === T_FLOOR && L.tiles[n2] === T_FLOOR && !L.doorAt[n1]) L.tiles[n1] = T_WALL;
+      if (room.y >= 4 && L.tiles[n1] === T_FLOOR && !L.doorAt[n1]) L.set(bx, room.y - 2, T_WALL);          // set() also refreshes the collision, so it is a real wall
+      if (room.y >= 4 && L.tiles[n1] === T_WALL && L.tiles[n2] === T_FLOOR && !L.doorAt[n2]) L.set(bx, room.y - 3, T_WALL);
     }
     for (let i = -1; i <= 2; i++) { reserve(x + i, room.y); reserve(x + i, room.y + 1); reserve(x + i, room.y - 2); reserve(x + i, room.y - 3); }   // and nothing is placed against the back of the lift, in the room behind the wall
     return { x: x * TILE, y: (room.y - 1) * TILE, cx: x * TILE + 16, cy: room.y * TILE + 6 };
@@ -2417,7 +2538,7 @@ function genFloor(floorNo, seed) {
     const r2 = makeRng(seed ^ 0xC107C), rooms2 = L.rooms.filter(q => q !== L.cageRoom);
     const tryW = side => { for (const r of r2.shuffle(rooms2.slice())) for (let t = 0; t < 30; t++) { const p = F.tryPlace('wardrobe', r2.int(r.x + 1, r.x + r.w - 3), side === 'n' ? r.y : r2.int(r.y + 2, r.y + r.h - 3), { ward: true }); if (p) return p; } return null; };
     L.wardrobe = tryW('n') || tryW('any');
-    if (L.wardrobe) { const w = L.wardrobe; L.lights.push(w.wlight = { x: w.x + 16, y: w.y + 12, r: 58, color: '#d46bd0', on: true, soft: true }); }
+    if (L.wardrobe) { const w = L.wardrobe; L.lights.push(w.wlight = { x: w.x + 16, y: w.y + 30, r: 30, color: '#ff9be8', on: true, soft: true }); }
   }
 
   if (L.cageRoom) {
@@ -2429,7 +2550,7 @@ function genFloor(floorNo, seed) {
     L.lights.push({ x: (cr.x + cr.w / 2) * TILE, y: (cr.y + cr.h / 2) * TILE, r: Math.max(cr.w, cr.h) * TILE * .8, color: '#ff3a2a', on: true, soft: true, room: cr.id });
     L.rooms.forEach(r => { if (r === cr) r.noEnemies = true; });
   }
-  for (const r of L.rooms) if (r !== start && r !== L.cageRoom) furnishRoom(L, F, rng, r);
+  for (const r of L.rooms) if (r !== start && r !== L.cageRoom) { furnishRoom(L, F, rng, r); dressRoom(L, F, rng, r); }
   F.wall(start, ['crate', 'barrel', 'lamp'], 2);
 
   // wall decor and room lights
@@ -2495,7 +2616,7 @@ function placeHang(L, seed, start) {
   L.hang = [];
   const rooms = r2.shuffle(L.rooms.filter(r => r !== start && r !== L.cageRoom && r.w >= 6 && r.h >= 5));
   for (const r of rooms) {
-    if (L.hang.length >= 3) break;
+    if (L.hang.length >= (has('loosefit') ? 6 : 3)) break;
     for (let t = 0; t < 20; t++) {
       const tx = r2.int(r.x + 2, r.x + r.w - 3), ty = r2.int(r.y + 2, r.y + r.h - 2), x = tx * TILE + 8, y = ty * TILE + 8;
       if (L.solidAt(x, y) || L.propAt[L.idx(tx, ty)]) continue;
@@ -2519,11 +2640,13 @@ function placeVases(L, F, seed, start) {
 }
 const SHELVES = new Set(['shelf', 'bookshelf']);
 function crush(x, y, rx, ry) {
+  const deadBefore = G.enemies.reduce((n, o) => n + (o.dead ? 1 : 0), 0);
   const P = G.player, inside = o => Math.abs(o.x - x) < rx && Math.abs(o.y - y) < ry;
   for (const e of G.enemies) if (!e.dead && inside(e)) {
     damageEnemy(e, e.boss ? 60 : 140, Math.atan2(e.y - y, e.x - x), 'blast');
     if (!e.dead) e.stunT = Math.max(e.stunT, e.boss ? .3 : 1.6);
   }
+  { const k = G.enemies.reduce((n, o) => n + (o.dead ? 1 : 0), 0) - deadBefore; if (k > 0 && !G.tut && G.run) bumpProg('dropkills', k); }
   if (!P.dead && inside(P) && P.dashInv <= 0) hurtPlayer(Math.atan2(P.y - y, P.x - x), 'crush');
   sfx('door_kick', { x, y, vol: 1, rate: .55 }); sfx('glass', { x, y, vol: .8, rate: .8 });
   FX.debris(x, y - 4, 'splinter', 12, 0); FX.debris(x, y - 4, 'splinter', 12, Math.PI); FX.smoke(x, y, 6, 18, .6);
@@ -2550,7 +2673,7 @@ function shootHang(x0, y0, x1, y1) {
   }
 }
 function updateHang(dt) {
-  for (const h of G.level.hang || []) if (h.fall && !h.done) { h.fall += dt; if (h.fall >= .38) { h.done = true; crush(h.x, h.y, 21, 17); } }
+  for (const h of G.level.hang || []) if (h.fall && !h.done) { h.fall += dt; if (h.fall >= .38) { h.done = true; const m = has('loosefit') ? 2.5 : 1; crush(h.x, h.y, 21 * m, 17 * m); } }
 }
 // the clothing cabinet shouts a little: a bobbing hanger over it until you have picked something
 function drawWardMark(cx, cy) {
@@ -2558,13 +2681,11 @@ function drawWardMark(cx, cy) {
   if (!w || w.dead) return;
   if (w.wlight) w.wlight.on = !w.used;
   if (w.used) return;
-  const x = w.x + 16, t = G.time, y = w.y - 14 + Math.round(Math.sin(t * 3) * 2);
+  const x = w.x + 16, t = G.time, y = w.y - 10 + Math.round(Math.sin(t * 2.4) * 1.5);
   if (x < cx - 20 || x > cx + VW + 20 || y < cy - 30 || y > cy + VH + 20) return;
   const R = (a, b, ww, hh, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x) + a, y + b, ww, hh); };
-  R(-6, -1, 12, 7, '#140c1c'); R(-1, -5, 3, 5, '#140c1c'); R(-1, -4, 1, 3, '#ffd94a');                       // hook
-  R(-5, 0, 10, 1, '#ff9be8'); R(-4, 1, 8, 1, '#d46bd0'); R(-3, 2, 6, 1, '#d46bd0'); R(-2, 3, 4, 1, '#d46bd0'); // the hanger
-  R(-5, 4, 10, 1, '#ffd94a');
-  if (Math.floor(t * 4) % 2) { R(9, -3, 1, 3, '#ffd94a'); R(8, -2, 3, 1, '#ffd94a'); } else { R(-11, 0, 1, 3, '#ff9be8'); R(-12, 1, 3, 1, '#ff9be8'); }
+  for (let r = 0; r < 4; r++) { const ww = 9 - r * 2; R(-((ww - 1) >> 1) - 1, r - 1, ww + 2, 3, '#140c1c'); }     // a small chevron pointing down at the cabinet: dark edge first, then the fill
+  for (let r = 0; r < 4; r++) { const ww = 7 - r * 2; R(-((ww - 1) >> 1), r, ww, 1, r < 2 ? '#ff9be8' : '#ffd94a'); }
 }
 function drawHang(cx, cy) {
   drawWardMark(cx, cy);
@@ -2766,9 +2887,9 @@ function genBase() {
 
 // ---------------------------------------------------------------- particles, decals, animations
 const FX = {
-  parts: [], anims: [], texts: [], flashes: [], tracers: [], decal: null, dg: null, rings: [], cuts: [], chunks: [],
+  parts: [], anims: [], texts: [], flashes: [], tracers: [], streaks: [], decal: null, dg: null, rings: [], cuts: [], chunks: [],
   reset(L) {
-    this.parts = []; this.anims = []; this.texts = []; this.flashes = []; this.tracers = []; this.rings = []; this.cuts = []; this.chunks = [];
+    this.parts = []; this.anims = []; this.texts = []; this.flashes = []; this.tracers = []; this.streaks = []; this.rings = []; this.cuts = []; this.chunks = [];
     [this.decal, this.dg] = makeCanvas(L.W * TILE, L.H * TILE);
   },
   stamp(name, x, y, flip) { if (this.dg) spr(this.dg, name, x, y, flip); },
@@ -2982,7 +3103,7 @@ function fireBullets(x, y, ang, s, owner, opt = {}) {
       x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ox: x, oy: y, dmg: s.dmg * (opt.dmgMul || 1), owner,
       pierce: isP ? s.pierce + cnt('piercing') : 0, bounces: isP ? 2 * cnt('rubber') : 0, bounced: 0,
       hit: new Set(), life: 1.2, trail: [{ x: x + ux + Math.cos(ang) * (sup ? 18 : 9), y: y + uy + Math.sin(ang) * (sup ? 18 : 9) }], src: opt.src,
-      sid: opt.sid, heavy: isP && HEAVY_CAL.has(opt.wid), awm: isP && opt.wid === 'sniper', wid: isP ? opt.wid : undefined, stw: isP && !!opt.starter, lock: opt.deadeye, ads: isP && G.player.ads > .6, supp: isP && !!s.supp, long: isP && has('longarm'), bend: isP && has('bending'),
+      sid: opt.sid, heavy: isP && HEAVY_CAL.has(opt.wid), awm: isP && opt.wid === 'sniper', wid: isP ? opt.wid : undefined, stw: isP && !!opt.starter, lock: opt.deadeye, pshield: opt.pshield, ads: isP && G.player.ads > .6, supp: isP && !!s.supp, long: isP && has('longarm'), bend: isP && has('bending'),
     });
     if (isP && opt.od) { const b = G.bullets[G.bullets.length - 1]; b.pierce = 99; b.od = true; b.dmg *= 1.15; }
   }
@@ -3029,16 +3150,22 @@ function updateBullets(dt) {
       if (best !== null) { const na = ang + clamp(best, -9 * dt, 9 * dt); b.vx = Math.cos(na) * sp; b.vy = Math.sin(na) * sp; }
     }
     if (b.owner === 'p' && !b.dead) scareFromBullet(b, dt);
+    if (b.owner === 'e' && !b.dead) { const PL = G.player; if (PL.moving && !PL.dead && Math.hypot(b.x - PL.x, b.y - PL.y) < 16) b.nm = true; }
     let remaining = dt, guard = 0;
-    while (remaining > 1e-6 && !b.dead && guard++ < 4) {
-      const x0 = b.x, y0 = b.y, x1 = x0 + b.vx * remaining, y1 = y0 + b.vy * remaining;
+    while (remaining > 1e-6 && !b.dead && guard++ < (b.awm ? 48 : 4)) {
+      // AWM: it is marched in short steps so that the time it spends inside an object can be tripled (it flies at a third of its speed in there)
+      const spd = Math.hypot(b.vx, b.vy) || 1, adv = b.awm ? Math.min(remaining, 8 / spd) : remaining;
+      const x0 = b.x, y0 = b.y, x1 = x0 + b.vx * adv, y1 = y0 + b.vy * adv;
+      let inObj = false;
+      if (b.awm) { const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, ti = L.inside(Math.floor(mx / TILE), Math.floor(my / TILE)) ? L.idx(Math.floor(mx / TILE), Math.floor(my / TILE)) : -1, op = ti >= 0 && L.propAt[ti]; inObj = !!(op && !op.dead && !L.doorAt[ti] && (L.stop[ti] === 1 || L.stop[ti] === 2 || L.stop[ti] === 4)); }
+      const tcost = inObj ? 3 : 1;
       const windows = [], boom = [];
       // AWM: goes through every object (crates, lockers, cars, furniture) and loses 7.5% damage for each one, but never through walls or doors
       const awmThru = (i, p) => {
         const key = p || i;
         if (!b.pp) b.pp = new Set();
         if (p && p.kind === 'vase' && !p.dead) breakVase(p, b);
-        if (!b.pp.has(key)) { b.pp.add(key); b.dmg *= .925; if (p) FX.debris(p.x + p.w / 2, p.y + p.h / 2, 'splinter', 3, Math.atan2(b.vy, b.vx)); if (p && p.def.explosive && !p.dead) boom.push(p); if (p && p.kind === 'crate') damageCrate(p, b.dmg); }
+        if (!b.pp.has(key)) { b.pp.add(key); b.dmg *= .925; if (p) { FX.debris(p.x + p.w / 2, p.y + p.h / 2, 'splinter', 3, Math.atan2(b.vy, b.vx)); impactFx(p.x + p.w / 2, p.y + p.h / 2, b, 1); } if (p && p.def.explosive && !p.dead) boom.push(p); if (p && p.kind === 'crate') damageCrate(p, b.dmg); }
         return false;
       };
       // first blocking tile along the segment
@@ -3107,15 +3234,23 @@ function updateBullets(dt) {
       b.x = x0 + dx * tEnd; b.y = y0 + dy * tEnd;
       b.trail.push({ x: b.x, y: b.y });
       if (stopped) { b.dead = true; break; }
-      if (!wall || b.dead) break;
-      remaining *= 1 - wall.t;
+      if (b.dead) break;
+      if (!wall) { if (b.awm && remaining > adv * tcost + 1e-6) { remaining -= adv * tcost; continue; } break; }
+      if (b.awm) remaining -= adv * wall.t * tcost; else remaining *= 1 - wall.t;
       wallImpact(b, wall);
     }
     b.life -= dt;
     if (b.life <= 0) b.dead = true;
     while (b.trail.length > 6) b.trail.shift();
+    if (b.long) {                                  // Long Arm: a lasting streak whose color and thickness show how much damage the bullet has gained
+      const k = Math.min(1, Math.hypot(b.x - b.ox, b.y - b.oy) / 320);
+      (b.st = b.st || []).push({ x: b.x, y: b.y - 5, k, at: G.time });
+      if (k >= 1 && !b.peak) { b.peak = true; FX.rings.push({ x: b.x, y: b.y - 5, r: 6, t: 0 }); FX.spark(b.x, b.y - 5); sfx('ui_move', { x: b.x, y: b.y, vol: .5, rate: 2 }); }
+      if (b.dead) FX.streaks.push({ pts: b.st });
+    }
     if (b.dead) FX.tracers.push({ pts: b.trail.slice(-4), t: .06, owner: b.owner });
   }
+  for (const b of G.bullets) if (b.dead && b.nm && !b.hp && !b.nmDone && !G.tut) { b.nmDone = true; bumpProg('nearmiss', 1); }   // Comfy Boots: a bullet that flew past you while you moved
   G.bullets = G.bullets.filter(b => !b.dead);
 }
 
@@ -3156,7 +3291,7 @@ function bulletHits(b, e, x, y) {
   const ang = Math.atan2(b.vy, b.vx);
   if (e === G.player) {
     if (G.player.dashInv > 0 || G.player.hidden) return false;
-    hurtPlayer(ang, b.src);
+    b.hp = true; hurtPlayer(ang, b.src);
     return true;
   }
   if (e.tutDummy) return tutDummyHit(b, e);
@@ -3166,7 +3301,7 @@ function bulletHits(b, e, x, y) {
     dummyHit(d, x, y - 5);
     return true;
   }
-  if (e.shieldUp && !b.od && Math.abs(angDiff(e.face, ang + Math.PI)) < 1.15) {
+  if (e.shieldUp && !b.od && b.pshield !== e && Math.abs(angDiff(e.face, ang + Math.PI)) < 1.15) {
     FX.spark(x, y - 5); sfx('hit_metal', { x, y, vol: .7 });
     if (e.state !== 'combat' && !e.boss) alertEnemy(e, b.ox, b.oy);
     if (b.bounces > 0) { b.bounces--; b.bounced++; b.vx = -b.vx; b.vy = -b.vy; b.x = x; b.y = y; b.ox = x; b.oy = y; return false; }
@@ -3178,11 +3313,11 @@ function bulletHits(b, e, x, y) {
   } else if ((e.type === 'warden' || e.type === 'captain') && Math.abs(angDiff(e.face, ang)) < 1.0) dmg *= 1.8;   // from behind
   if (b.owner === 'p') {
     if (has('cooked') && e.burnT > 0) dmg *= 1.5;
-    if (has('steadyhand') && (G.player.stillT || 0) > .8) dmg *= 1.25;
+    if (has('steadyhand') && (G.player.stillT || 0) >= 1) dmg *= 1.25;
   }
   const unaware = !e.boss && e.state !== 'combat';
   if (unaware) dmg *= has('ambush') ? 3.2 : 2;
-  if (b.lock === e && !e.boss) dmg = Math.max(dmg, e.hp + 1);          // Dead Center: a bullet placed on the target kills it
+  if ((b.lock === e || b.pshield === e) && !e.boss) dmg = Math.max(dmg, e.hp + 1);          // Dead Center: a bullet placed on the target kills it
   if (b.bounced && has('hunter')) dmg *= 1 + .5 * cnt('hunter');
   if (b.long) dmg *= 1 + Math.min(.5, dist(b.ox, b.oy, x, y) / 320 * .5);
   sfx('hit_flesh' + (1 + (Math.random() * 2 | 0)), { x, y });
@@ -3260,6 +3395,8 @@ function killEnemy(e, ang, how) {
   if (how === 'ambush') run.stats.ambushes++;
   const P = G.player;
   // ---- achievement and artifact bookkeeping
+  if (kb && kb.ads && P.moving && !e.summoned) bumpProg('aimmovekills', 1);
+  if (kb && kb.wid === 'sniper' && how !== 'blast' && !G.tut && !e.summoned && !e.tut) { G.awmStreak = (G.awmStreak || 0) + 1; bumpProg('awmstreak', G.awmStreak, 'max'); } else G.awmStreak = 0;
   if (kb) {
     if (kb.sid !== undefined) {
       G.shotKills = G.shotKills || {}; G.shotKills[kb.sid] = (G.shotKills[kb.sid] || 0) + 1;
@@ -3281,7 +3418,7 @@ function killEnemy(e, ang, how) {
   if (how === 'takedown' && has('pickpocket')) dropCoins(e.x, e.y, 3);
   if (how === 'blast' && has('powderkeg') && Math.random() < .5 && (G.kegDepth || 0) < 3 && !e.boss) {
     const depth = (G.kegDepth || 0) + 1;
-    G.timers.push({ t: .18, fn: () => { G.kegDepth = depth; explode(e.x, e.y, 34, 'p', { byPlayer: true }); G.kegDepth = 0; } });
+    G.timers.push({ t: .18, k: 'keg', ser: () => ({ x: e.x, y: e.y, depth }), fn: () => { G.kegDepth = depth; explode(e.x, e.y, 34, 'p', { byPlayer: true }); G.kegDepth = 0; } });
   }
   checkAch();
   const info = e.boss ? BOSSES[e.type] : ENEMIES[e.type];
@@ -3341,7 +3478,7 @@ function breakVase(p, b) {
   FX.smoke(cx, cy, 2, 8, .35);
   sfx('glass', { x: cx, y: cy, vol: .7, rate: 1.5 }); sfx('hit_wall1', { x: cx, y: cy, vol: .3, rate: 1.6 });
   makeNoise(cx, cy, 70, 'impact');
-  dropCoins(cx, cy, (Math.random() * 4) | 0);
+  dropCoins(cx, cy, Math.random() < .025 ? 0 : 1 + ((Math.random() * 3) | 0));     // 97.5% to get at least one coin (was 75%)
 }
 // a bullet biting into wood or a door: chips and dust both ways, a spark, a thud, and a little kick of the screen when the player did it
 // kind 0: it stopped here, 1: it went through
@@ -3364,11 +3501,20 @@ function breakMonitor(p, b) {
   FX.flash(x, y - 6, 34, '#7fd3ff', .12);
   sfx('glass', { x, y, vol: .6, rate: 1.4 });
 }
+function winVert(L, tx, ty) {
+  if (!L.wv) L.wv = new Map();
+  const k = L.idx(tx, ty);
+  if (L.wv.has(k)) return L.wv.get(k);
+  const up = L.tiles[L.idx(tx, ty - 1)], dn = L.tiles[L.idx(tx, ty + 1)], lf = L.tiles[L.idx(tx - 1, ty)], rt = L.tiles[L.idx(tx + 1, ty)];
+  // a pane in a wall that runs up and down has window or wall above/below it, and floor to its left and right
+  const v = (up === T_WINDOW || dn === T_WINDOW) ? true : (lf === T_WINDOW || rt === T_WINDOW) ? false : (up === T_WALL && dn === T_WALL);
+  L.wv.set(k, v); return v;
+}
 function breakWindow(tx, ty, ang) {
   const L = G.level;
   if (L.tiles[L.idx(tx, ty)] !== T_WINDOW || (tx === 0 || ty === 0)) return;
   if (L === G.baseLevel) return;
-  const vert = L.tiles[L.idx(tx, ty - 1)] === T_WINDOW || L.tiles[L.idx(tx, ty - 1)] === T_WALL && L.tiles[L.idx(tx - 1, ty)] !== T_WINDOW && L.tiles[L.idx(tx - 1, ty)] !== T_WALL;   // same rule as the intact pane
+  const vert = winVert(L, tx, ty);
   L.tiles[L.idx(tx, ty)] = T_FLOOR;
   (L.broken || (L.broken = [])).push([tx, ty, vert]);
   L.refresh(tx, ty);
@@ -3434,7 +3580,7 @@ function explode(x, y, radius, owner, opt = {}) {
     if (p.dead) continue;
     if (dist(x, y, p.x + p.w / 2, p.y + p.h / 2) > radius + 4) continue;
     if (p.kind === 'crate') damageCrate(p, 60);
-    if (p.def.explosive) G.timers.push({ t: .12 + Math.random() * .1, fn: () => detonate(p, opt.byPlayer) });
+    if (p.def.explosive) G.timers.push({ t: .12 + Math.random() * .1, k: 'barrel', ser: () => ({ pi: L.props.indexOf(p), bp: !!opt.byPlayer }), fn: () => detonate(p, opt.byPlayer) });
     if (p.def.light) breakLamp(p);
   }
   for (const d of L.doors) if (!d.open && dist(x, y, d.x, d.y) < radius + 8) damageDoor(d, 999, Math.atan2(d.y - y, d.x - x));
@@ -3544,7 +3690,7 @@ function swapWeapon(to) {
   const P = G.player;
   if (to === P.cur || !P.weapons[to]) return;
   cancelReload();
-  P.cur = to; P.swapT = has('quickdraw') ? 0 : .18; P.quickShot = has('quickdraw'); P.fireCd = 0;
+  P.cur = to; P.swapT = has('quickdraw') ? 0 : .3; P.quickShot = has('quickdraw'); P.fireCd = 0;
   sfx('swap', { vol: .7 });
 }
 
@@ -3563,6 +3709,7 @@ function tryFire() {
   const opt = { wid: w.id, dmgMul: 1, sid: G.shotSeq, starter: !!w.starter };
   G.firedFloor = true;
   if (G.level.arena && !(w.starter && w.id === 'p9')) G.sidearmBroken = true;       // the pistol-only achievements need every shot from the starting pistol
+  if (w.id === 'sniper' && P.ads > .6) { const aw = aimWorld(); opt.pshield = G.enemies.find(e => !e.dead && !e.boss && e.shieldUp && dist(aw.x, aw.y, e.x, e.y - 6) < (e.hitR || 5.5) + 1.5) || null; }   // an AWM held dead on a shield bearer goes through the shield and kills
   if (has('deadeye') && P.ads > .6) { const aw = aimWorld(); opt.deadeye = G.enemies.find(e => !e.dead && !e.boss && dist(aw.x, aw.y, e.x, e.y - 6) < (e.hitR || 5.5) + 1.5) || null; }
   if (has('overdrive') && P.shotCount % 8 === 0) { opt.od = true; FX.flash(P.x + Math.cos(P.aim) * 10, P.y - 6, 70, '#ffe070', .12); }
   if (has('lastround') && w.ammo === 0) opt.dmgMul *= 1 + 2 * cnt('lastround');
@@ -3585,8 +3732,17 @@ function tryFire() {
   if (!(s.supp && has('whisper'))) makeNoise(P.x, P.y, s.noise, 'gunshot');
   if (G.tut) tutNoiseShot(s.noise);
   if (G.run) G.run.stats.shots++;
+  if (has('echoring') && !(s.supp && has('whisper'))) { P.ring = P.ring || { r: 0 }; P.ring.R = s.noise; P.ring.t = .2; }     // one ring that follows you while you keep firing
+  if (!G.tut && G.level.hang) {                    // a shot made while the cursor is over a hanging load brings it down, unless a wall is in the way
+    const aw = aimWorld();
+    for (const h of G.level.hang) {
+      if (h.fall || h.done || Math.abs(aw.x - h.x) > 13 || aw.y < h.y - 46 || aw.y > h.y - 12) continue;
+      if (G.level.raycast(P.x, P.y, h.x, h.y - 20, i => G.level.stop[i] === 1)) continue;
+      h.fall = .001; FX.spark(h.x, h.y - 20); sfx('hit_metal', { x: h.x, y: h.y, vol: .9 });
+    }
+  }
   P.fireCd = s.delay; P.clickBuf = 0; P.shotT = .08; P.coldT = Math.min(P.coldT, 0);
-  if (w.id === 'sniper' && P.ads > .3) { P.ads = Math.max(0, P.ads - .45); G.timers.push({ t: .5, fn: () => sfx('swap', { rate: .65, vol: .7 }) }); }
+  if (w.id === 'sniper' && P.ads > .3) { P.ads = Math.max(0, P.ads - .45); G.timers.push({ t: .5, k: 'sfx', ser: () => ({ n: 'swap', o: { rate: .65, vol: .7 } }), fn: () => sfx('swap', { rate: .65, vol: .7 }) }); }
   if (has('quietarrow') && s.supp && Math.random() < .2) { w.ammo = Math.min(s.mag, w.ammo + 1); }
   if (has('refund') && w.starter && Math.random() < .275) { w.ammo = Math.min(s.mag, w.ammo + 5); sfx('casing1', { vol: .6, rate: 1.3 }); }
   if (brX() && w.ammo === 0) {
@@ -3611,7 +3767,7 @@ function healPlayer(n) {
 function hurtPlayer(ang, src) {
   const P = G.player;
   if (P.dead || P.invuln > 0 || G.godmode) return;
-  P.invuln = .75 + 1.5 * cnt('painkiller'); P.hurtT = .35;
+  P.invuln = .75 + 1.5 * cnt('painkiller'); P.hurtT = .35; G.awmStreak = 0;
   if (P.shield > 0) {                              // blue plates (stackable) soak hits before the real ones
     P.shield--; sfx('shield_break'); G.damageFlash = .2; G.hitstop = .06;
     FX.rings.push({ x: P.x, y: P.y, r: 26, t: 0 }); FX.flash(P.x, P.y - 6, 60, '#63b6d6', .2);
@@ -3642,7 +3798,8 @@ function hurtPlayer(ang, src) {
 // the camera sits 1.6x closer than the raw canvas: the world is drawn at full size and magnified about the screen centre
 // (about the cursor while aiming). These convert between screen and world.
 const BASE_ZOOM = 1.1;
-function viewZ() { return (G.mode === 'play' || G.mode === 'base') ? BASE_ZOOM * (UI.screen ? 1 : (G.zoom || 1)) : 1; }
+const fovK = () => 1 + ((SAVE && SAVE.settings && SAVE.settings.fov) || 0) * .3;          // the FOV setting: always part of the view (lift rides, cutscenes, menus), so it never pops in
+function viewZ() { return (G.mode === 'play' || G.mode === 'base') ? BASE_ZOOM * fovK() * (UI.screen ? 1 : (G.zoom || 1)) : 1; }
 function viewAnchor() { const k = (!UI.screen && G.player && G.player.ads) || 0; return { x: VW / 2 + (input.mx - VW / 2) * k, y: VH / 2 + (input.my - VH / 2) * k }; }
 function w2s(wx, wy) { const z = viewZ(), a = viewAnchor(); return { x: a.x + (wx - G.cam.x - a.x) * z, y: a.y + (wy - G.cam.y - a.y) * z }; }
 function aimWorld() {
@@ -3834,7 +3991,7 @@ function interact() {
 
 function updatePlayer(dt) {
   const P = G.player, L = G.level;
-  P.invuln -= dt; P.hurtT -= dt; P.dashCd -= dt; P.dashInv -= dt; P.fireCd -= dt; P.swapT -= dt; P.shotT -= dt; P.coldT -= dt; P.takeT -= dt;
+  P.invuln -= dt; P.hurtT -= dt; P.dashCd -= dt; P.dashInv -= dt; P.fireCd -= dt; P.swapT -= dt; if (P.swapT > (P.swapMax || 0)) P.swapMax = P.swapT; if (P.swapT <= 0) P.swapMax = 0; P.shotT -= dt; P.coldT -= dt; P.takeT -= dt;
   P.kickT = Math.max(0, P.kickT - dt * 9);
   trackLastStand(P);
   if (G.mark) { G.mark.t -= dt; if (G.mark.t <= 0) G.mark = null; }
@@ -3854,7 +4011,7 @@ function updatePlayer(dt) {
   P.ads = (P.ads || 0) + (wantAds - (P.ads || 0)) * Math.min(1, dt * (sniping ? 5 : 9));
   if (Math.abs(P.ads - wantAds) < .01) P.ads = wantAds;
   const wcls = WEAPONS[curWeapon().id].cls;
-  G.zoom = 1 + P.ads * (wcls === 'Sniper rifle' ? .5 : wcls === 'Marksman rifle' ? .22 : .13);
+  G.zoom = (1 + P.ads * (wcls === 'Sniper rifle' ? .5 : wcls === 'Marksman rifle' ? .22 : .13));
   if (G.lastKill) G.zoom += .3 * Math.sin(Math.PI * clamp(1 - G.lastKill.t / .35, 0, 1));
   const aw = aimWorld(), wx = aw.x, wy = aw.y;
   if (has('heartstop') && !P.hidden && G.mode === 'play') {          // pointing a gun at a gunless enemy who has noticed you can stop his heart, once
@@ -3877,6 +4034,11 @@ function updatePlayer(dt) {
   P.sneaking = !(G.tut && G.tut.noSneak) && (k.has('ShiftLeft') || k.has('ShiftRight') || k.has('KeyC'));
   P.moving = !!(mx || my);
   P.stillT = P.moving ? 0 : (P.stillT || 0) + dt;
+  if (has('steadyhand')) {                            // a soft tick and a short glow the moment the bonus kicks in
+    if (P.stillT >= 1 && !P.steadyOn) { P.steadyOn = true; P.glowT = .2; sfx('ui_move', { vol: .35, rate: 2.4, fixed: true }); }
+    else if (P.stillT < 1) P.steadyOn = false;
+  } else P.steadyOn = false;
+  P.glowT = Math.max(0, (P.glowT || 0) - dt);
   // calm: nobody is searching and nobody has been in sight for 5 seconds -> move faster
   P.calmCheck = (P.calmCheck || 0) - dt;
   if (P.calmCheck <= 0) {
@@ -3902,7 +4064,7 @@ function updatePlayer(dt) {
   }
   let speed = P.sneaking ? 42 : 82;
   speed *= 1 + .075 * clothN(2);                                     // clothing, category 2: walking and sneaking only, the dash has its own speed
-  speed *= 1 - (curWeapon().id === 'sniper' ? .4 : .22) * (P.ads || 0);
+  speed *= 1 - (curWeapon().id === 'sniper' ? .4 : .22) * (P.ads || 0) * (has('webbing') ? .5 : 1);
   if (has('boots')) speed *= 1 + .15 * cnt('boots');
   if (has('soles') && P.sneaking) speed *= 1 + .3 * cnt('soles');
   if (WEAPONS[curWeapon().id].heavy) speed *= .86;
@@ -3962,7 +4124,7 @@ function updatePlayer(dt) {
       if (s.shells) {
         w.ammo++; sfx('shell_in', { vol: .8 });
         if (w.ammo < s.mag) P.reloadDur = P.reloadT = s.reload * Math.pow(.8, cnt('tactical')) * (P.shellRh || 1); else { P.reloadT = 0; sfx('pump'); }
-      } else { w.ammo = s.mag; P.reloadT = 0; sfx('reload_in'); G.timers.push({ t: .12, fn: () => sfx('slide', { vol: .7 }) }); }
+      } else { w.ammo = s.mag; P.reloadT = 0; sfx('reload_in'); G.timers.push({ t: .12, k: 'sfx', ser: () => ({ n: 'slide', o: { vol: .7 } }), fn: () => sfx('slide', { vol: .7 }) }); }
     }
   }
 }
@@ -3978,8 +4140,7 @@ function openDoor(d, who, slam, opener) {
   if (who === 'player' && G.run) G.run.doorsOpened = (G.run.doorsOpened || 0) + 1;
   const breach = who === 'player' && has('breacher');
   if (who === 'player' && slam) {
-    sfx('door_kick', { x: d.x, y: d.y });
-    makeNoise(d.x, d.y, breach ? 55 : 125, 'door');
+    if (!breach) { sfx('door_kick', { x: d.x, y: d.y }); makeNoise(d.x, d.y, 125, 'door'); }      // Door Breacher: the door makes no sound at all
     FX.smoke(d.x, d.y, 3, 14, .4);
     for (const e of G.enemies) {
       if (e.dead || e.boss || dist(e.x, e.y, d.x, d.y) > 40) continue;       // the door swings wide: anyone standing close to it on either side
@@ -3988,8 +4149,7 @@ function openDoor(d, who, slam, opener) {
       damageEnemy(e, 6, Math.atan2(e.y - G.player.y, e.x - G.player.x), 'door', G.player.x, G.player.y);
     }
   } else {
-    sfx('door', { x: d.x, y: d.y, vol: who === 'player' ? .35 : .6 });
-    if (who === 'player') makeNoise(d.x, d.y, 22, 'door');
+    if (!breach) { sfx('door', { x: d.x, y: d.y, vol: who === 'player' ? .35 : .6 }); if (who === 'player') makeNoise(d.x, d.y, 22, 'door'); }
     // door ambush: wait beside a door and the next enemy to push through it gets it slammed into his face
     const P = G.player;
     if (who === 'enemy' && opener && !opener.boss && P && !P.dead && dist(P.x, P.y, d.x, d.y) < 30) {
@@ -4224,6 +4384,7 @@ function enemyShoot(e, ang, opt = {}) {
   const wid = opt.wid || e.def.weapon, base = WEAPONS[wid];
   const s = { spread: base.spread + .055, speed: base.speed * .72, pellets: wid === 'pump' || wid === 'auto12' ? 5 : 1, dmg: 1, supp: e.def.silent || (e.def.weapon === 'p9' && e.type === 'phantom') };
   if (s.pellets > 1) s.spread = .17;
+  if (has('comfyboots') && G.player.moving && !G.player.dead) opt = Object.assign({}, opt, { extraSpread: (opt.extraSpread || 0) + s.spread * .15 });
   fireBullets(e.x, e.y, ang, s, 'e', Object.assign({ wid, src: e.type }, opt));
   const P = G.player;
   const muffle = !G.level.canSee(e.x, e.y, P.x, P.y);
@@ -4627,7 +4788,7 @@ function separateEnemies() {
 // First boss arena only, no text at all: only voices. The lift (south) arrives, a gang member is on the phone to Diesel, the
 // player steps out and shoots him, he crawls to the middle of the room and Diesel comes through the ceiling onto him.
 const CUT_SLOW = 1.4;                                   // story seconds -> real seconds
-const CUT_IMPACT = 16.6;
+const CUT_IMPACT = 16.2;
 const CUT_AX = 17 * TILE, CUT_CY = 12 * TILE;
 const CUT_VOICES = [                                    // [name, story time, story length, base pitch, options]
   ['cv_s1', 3.7, 2.2, 112, { vol: .9 }],
@@ -4729,7 +4890,7 @@ function endBossCut(skipped) {
 }
 
 function updateCut(realDt) {
-  const c0 = G.cut, slowK = c0 && c0.t > 16.15 ? .4 : 1;      // the last instant before the landing drags
+  const c0 = G.cut, slowK = 1;      // no drag before the landing: he drops fast and unannounced
   const dt = realDt / CUT_SLOW * slowK;                  // everything runs in slower "story time"
   const c = G.cut, P = G.player, L = G.level, n = c.npc, CX = CUT_AX, CY = CUT_CY;
   c.t += dt;
@@ -4827,9 +4988,9 @@ function updateCut(realDt) {
     for (const l of L.lights) if (!l.cut) l.on = Math.random() > .05 + (t - 13.4) * .02;
   } else if (t > 7.3 && t < 9.4) { for (const l of L.lights) if (!l.cut) l.on = Math.random() > .12; }     // the lights stutter as the lift arrives
   else for (const l of L.lights) if (!l.cut) l.on = true;
-  c.shadow = clamp((t - 14.6) / 2.0, 0, 1);
+  c.shadow = clamp((t - 14.6) / 1.6, 0, 1);
   G.shaft = t > 14.2 ? { x: CX, y: CY, a: clamp((t - 14.2) / 2.4, 0, 1) } : null;
-  c.boss_z = t > 15.75 ? 330 * (1 - Math.pow(clamp((t - 15.75) / .85, 0, 1), 2)) : 999;
+  c.boss_z = t > 15.75 ? 330 * (1 - Math.pow(clamp((t - 15.75) / .45, 0, 1), 1.6)) : 999;
 
   if (t >= CUT_IMPACT) endBossCut(false);
 }
@@ -4898,17 +5059,42 @@ function drawCutNpc(c) {
   if (c.alertT !== undefined && c.t - c.alertT < .6) spr(ctx, 'ic_alert', x, y - 24 - Math.max(0, .15 - (c.t - c.alertT)) * 30);
 }
 
-// the arrival lift in the south wall and its floor lights
+// the shaft behind a lift: a steel tower in the wall in the lift's own colours, instead of a bare dark wall top
+function drawLiftHousing(e) {
+  const x = e.x, top = Math.max(0, e.y - 32), h = e.y - 7 - top;
+  if (h <= 0) return;
+  ctx.fillStyle = '#34314a'; ctx.fillRect(x, top, 32, h);
+  ctx.fillStyle = '#3f3b58'; ctx.fillRect(x + 1, top + 1, 30, h - 1);
+  ctx.fillStyle = '#2a2638'; for (const i of [8, 16, 24]) ctx.fillRect(x + i, top + 1, 1, h - 1);
+  ctx.fillStyle = '#6b6784'; ctx.fillRect(x, top, 32, 1);
+  ctx.fillStyle = '#1b1829'; ctx.fillRect(x, top, 1, h); ctx.fillRect(x + 31, top, 1, h);
+  ctx.fillStyle = '#5a5470'; for (const i of [4, 28]) for (let yy = top + 4; yy < top + h - 2; yy += 8) ctx.fillRect(x + i, yy, 1, 1);
+  ctx.fillStyle = '#1b1829'; ctx.fillRect(x, top + h - 2, 32, 2);
+}
+
+// the arrival lift in the south wall, seen from above: the cabin has a floor, walls on three sides and doors that slide apart on the room side
 function drawCutLift() {
-  const lf = G.liftS, c = G.cut;
-  spr(ctx, lf.open ? 'p_elev_open' : 'p_elev', lf.x, lf.y);
+  const lf = G.liftS, c = G.cut, x = lf.x, y0 = 336, open = lf.open;
+  ctx.fillStyle = '#1b1829'; ctx.fillRect(x - 3, y0 - 1, 38, 22);
+  ctx.fillStyle = '#4a4560'; ctx.fillRect(x, y0, 32, 16);
+  ctx.fillStyle = '#58536f'; for (let i = 0; i < 32; i += 8) ctx.fillRect(x + i, y0, 1, 16);
+  ctx.fillStyle = '#58536f'; ctx.fillRect(x, y0 + 8, 32, 1);
+  if (open) { ctx.fillStyle = 'rgba(255,196,110,.28)'; ctx.fillRect(x, y0, 32, 16); }
+  ctx.fillStyle = '#34304a'; ctx.fillRect(x - 3, y0, 3, 20); ctx.fillRect(x + 32, y0, 3, 20);
+  ctx.fillStyle = '#6b6784'; ctx.fillRect(x - 1, y0, 1, 17); ctx.fillRect(x + 32, y0, 1, 17);
+  ctx.fillStyle = '#34304a'; ctx.fillRect(x - 3, y0 + 16, 38, 5);
+  ctx.fillStyle = '#8b8a9c'; ctx.fillRect(x + 3, y0 + 13, 26, 1);              // handrail along the back wall
+  const lw = open ? 5 : 16;                                                       // the doors: two leaves, closed in the middle, tucked into the jambs once open
+  ctx.fillStyle = '#8b8a9c'; ctx.fillRect(x, y0 - 3, lw, 4); ctx.fillRect(x + 32 - lw, y0 - 3, lw, 4);
+  ctx.fillStyle = '#5a5470'; ctx.fillRect(x, y0 - 3, lw, 1); ctx.fillRect(x + 32 - lw, y0 - 3, lw, 1);
+  if (!open) { ctx.fillStyle = '#1b1829'; ctx.fillRect(x + 15, y0 - 3, 2, 4); }
   if (!c) return;
   const t = c.t, arrived = t >= 8.45;
   for (let i = 0; i < 3; i++) {
     let col = '#3a2f4a';
     if (arrived) col = Math.floor(t * 8 * CUT_SLOW) % 2 ? '#84e04c' : '#4a9a2c';
     else col = Math.floor(t * 1.6 * CUT_SLOW) % 3 === 2 - i ? '#ffb040' : '#4a3a2a';
-    ctx.fillStyle = col; ctx.fillRect(lf.x + 11 + i * 5, lf.y - 4, 3, 2);
+    ctx.fillStyle = col; ctx.fillRect(x + 11 + i * 5, y0 - 7, 3, 2);
   }
 }
 
@@ -4934,7 +5120,9 @@ function drawCutHUD() {
   const c = G.cut, bh = Math.round(34 * c.bars);
   ctx.fillStyle = '#0b0712'; ctx.fillRect(0, 0, VW, bh); ctx.fillRect(0, VH - bh, VW, bh);
   if (c.fade > 0) { ctx.fillStyle = 'rgba(11,7,18,' + c.fade.toFixed(3) + ')'; ctx.fillRect(0, 0, VW, VH); }
+  drawSkipHint();
 }
+function drawSkipHint() { text(ctx, 'SPACE: skip cutscene', 8, VH - 22, '#8b8a9c'); }
 
 // ---------------------------------------------------------------- boss behaviour
 function summon(types) {
@@ -5287,6 +5475,7 @@ function bossDied(e) {
   if (!G.sidearmBroken) { const m = { viper: 'sidearm_viper', warden: 'sidearm_warden', director: 'sidearm_director' }[id]; if (m) grantUnlock(m); }
   if (id === 'director' && !G.run.pickedWeapon) grantUnlock('homebrew');
   if (id === 'viper' && !G.run.gotItems) grantUnlock('nogear');
+  if (id === 'viper' && G.run.clothes && CLOTH_SLOTS.every(sl => G.run.clothes[sl])) grantUnlock('unfussy');
   Audio2.playLoop('amb_floor');
   G.marks = [];
   G.bossDown = true; G.cleared = true;
@@ -5295,7 +5484,7 @@ function bossDied(e) {
   const pool = rnd.shuffle(unlockedItems().filter(i => massOk(i))).slice(0, 3);
   const L = G.level;
   pool.forEach((item, i) => G.pickups.push({ type: 'item', id: item, x: (17 + (i - 1) * 3) * TILE, y: 12 * TILE, t: 0, group: 'boss', mid: i === 1 }));
-  G.pickups.push({ type: 'medkit', x: 17 * TILE, y: 15 * TILE, t: 0 });
+  G.pickups.push({ type: 'shield', x: 17 * TILE, y: 15 * TILE, t: 0 });
   toast('CHOOSE ONE REWARD, THEN TAKE THE ELEVATOR', '#ffd94a');
 }
 
@@ -5393,7 +5582,7 @@ function drawLighting(cx, cy) {
   const P = G.player;
   if (!P.dead && !P.hidden && !P.cutHide) add(P.x, P.y - 4, 56, '#8878a8', .7);
   for (const f of FX.flashes) add(f.x, f.y, f.r, f.color, f.t / f.dur);
-  for (const b of G.bullets) add(b.x, b.y - 5, 24, '#c09050', .8);
+  for (const b of G.bullets) add(b.x, b.y - 5, b.long ? 24 + 26 * Math.min(1, Math.hypot(b.x - b.ox, b.y - b.oy) / 320) : 24, b.long ? '#ffb050' : '#c09050', .8);
   ctx.globalCompositeOperation = 'multiply';
   ctx.drawImage(lightC, 0, 0, VW, VH, 0, 0, VW, VH);
   ctx.globalCompositeOperation = 'source-over';
@@ -5605,9 +5794,10 @@ const HAND_OF = { thug: 0, slugger: 1, hustler: 2, scrapper: 0, lookout: 0, guar
 function drawGun(id, wid, att, x, y, aim, flash, anim = {}) {
   const flip = Math.cos(aim) < 0;
   const rl = anim.reload;                                   // 0..1 while reloading
-  const tilt = rl === undefined ? 0 : Math.sin(Math.min(1, rl) * Math.PI) * .55 * (flip ? -1 : 1);
+  const sw = anim.swap === undefined ? 1 : 1 - (1 - anim.swap) * (1 - anim.swap);       // weapon swap: the gun swings up from low
+  const tilt = (rl === undefined ? 0 : Math.sin(Math.min(1, rl) * Math.PI) * .55 * (flip ? -1 : 1)) + (1 - sw) * 1.1 * (flip ? -1 : 1);
   const face = aim + tilt, c = Math.cos(face), s = Math.sin(face);
-  const k0 = anim.kick || 0, ad = anim.ads || 0, gx = x + c * (5 - k0 * 4.5 + ad * 3.5), gy = y - 5 - ad * 1.5 + s * (4 - k0 * 3.5 + ad * 2.5);      // the gun jumps back into the hands
+  const k0 = anim.kick || 0, ad = anim.ads || 0, gx = x + c * (5 - k0 * 4.5 + ad * 3.5), gy = y - 5 - ad * 1.5 + s * (4 - k0 * 3.5 + ad * 2.5) + (1 - sw) * 4;      // the gun jumps back into the hands
   const meta = ATLAS['w_' + wid][6] || {};
   const at = ([ox, oy]) => { const yy = flip ? -oy : oy; return [gx + c * ox - s * yy, gy + s * ox + c * yy]; };
   sprRot(ctx, 'w_' + wid, gx, gy, face, flip, flash);
@@ -5819,16 +6009,16 @@ function renderWorld() {
   for (let ty = Math.max(0, Math.floor(cy / TILE) - 1); ty <= Math.min(L.H - 1, Math.floor((cy + VH) / TILE) + 1); ty++)
     for (let tx = Math.max(0, Math.floor(cx / TILE) - 1); tx <= Math.min(L.W - 1, Math.floor((cx + VW) / TILE) + 1); tx++) {
       if (L.tiles[L.idx(tx, ty)] !== T_WINDOW) continue;
-      const vert = L.tiles[L.idx(tx, ty - 1)] === T_WINDOW || L.tiles[L.idx(tx, ty - 1)] === T_WALL && L.tiles[L.idx(tx - 1, ty)] !== T_WINDOW && L.tiles[L.idx(tx - 1, ty)] !== T_WALL;
+      const vert = winVert(L, tx, ty);
       list.push([ty * TILE + 10, () => spr(ctx, (vert ? 'win_v' : 'win_h'), tx * TILE, ty * TILE)]);
     }
   if (L.broken) for (const [tx, ty, vert] of L.broken) if (on(tx * TILE, ty * TILE)) {
     list.push([ty * TILE, () => spr(ctx, vert ? 'win_v_b' : 'win_h_b', tx * TILE, ty * TILE)]);
   }
   if (L.elevator) {
-    spr(ctx, G.cleared ? 'p_elev_open' : 'p_elev', L.elevator.x, L.elevator.y);
+    drawLiftHousing(L.elevator); spr(ctx, G.cleared || (G.ent && G.ent.liftOpen) ? 'p_elev_open' : 'p_elev', L.elevator.x, L.elevator.y);
     if (G.liftS) drawCutLift();
-    if (L.entry) spr(ctx, 'p_elev', L.entry.x, L.entry.y);
+    if (L.entry) { drawLiftHousing(L.entry); spr(ctx, 'p_elev', L.entry.x, L.entry.y); }
   }
   for (const k of G.pickups) if (on(k.x, k.y)) {
     const bob = Math.round(Math.sin(G.time * 4 + k.x) * 1.5);
@@ -5865,8 +6055,10 @@ function renderWorld() {
       const w = curWeapon();
       let face = P.aim;
       const ws = wstat(w, true), gunAnim = { kick: P.kickT, ads: P.ads || 0 };
+      if (P.swapT > 0 && P.swapMax > 0) gunAnim.swap = clamp(1 - P.swapT / P.swapMax, 0, 1);
       if (P.reloadT > 0) gunAnim.reload = 1 - P.reloadT / P.reloadDur;
       else if ((w.id === 'pump' || w.id === 'sniper') && P.fireCd > 0 && P.fireCd < ws.delay - .12) gunAnim.cycle = clamp(P.fireCd / (ws.delay - .12), 0, 1);
+      if (P.glowT > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .55 * P.glowT / .2; ctx.fillStyle = '#ffe680'; ctx.beginPath(); ctx.ellipse(P.x, P.y - 5, 9, 13, 0, 0, TAU); ctx.fill(); ctx.restore(); }
       drawActor({ gunAnim, id: 'player', x: P.x, y: P.y, face, moving: P.moving, anim: P.anim, wid: (G.tut && !G.tut.armed) || w.id === 'fists' ? null : w.id, att: playerAtt(w), flash: P.hurtT > .27, alpha: P.invuln > 0 && P.hurtT <= .27 && Math.floor(G.time * 14) % 2 ? .45 : undefined });
     }]);
   } else if (P.dead) list.push([P.y - 2, () => {
@@ -5962,9 +6154,31 @@ function drawOverlays(cx, cy) {
     }
   };
   for (const t of FX.tracers) tracer(t.pts, t.owner === 'e', t.t / .06);
+  if (P.ring && !P.dead) {                         // Echo Ring: how far the last shot carries
+    ctx.save(); ctx.strokeStyle = 'rgba(184,236,240,' + (.55 * Math.min(1, P.ring.t / .12)).toFixed(2) + ')'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(Math.round(P.x) + .5, Math.round(P.y) + .5, Math.max(1, P.ring.r), 0, TAU); ctx.stroke(); ctx.restore();
+  }
+  {
+    const lines = FX.streaks.map(q => q.pts).concat(G.bullets.filter(b => b.long && b.st).map(b => b.st));
+    const ramp = k => k < .5 ? [255, Math.round(243 - 90 * k * 2), Math.round(168 - 128 * k * 2)] : [255, Math.round(153 - 100 * (k - .5) * 2), Math.round(40 - 10 * (k - .5) * 2)];
+    ctx.save(); ctx.lineCap = 'round';
+    for (const pts of lines) for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], c = pts[i], age = G.time - c.at, fade = Math.max(0, 1 - age / .5);
+      if (fade <= 0) continue;
+      const col = ramp(c.k).join(',');
+      ctx.strokeStyle = 'rgba(' + col + ',' + (.22 * fade).toFixed(2) + ')'; ctx.lineWidth = 3 + 5 * c.k; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(c.x, c.y); ctx.stroke();
+      ctx.strokeStyle = 'rgba(' + col + ',' + (.95 * fade).toFixed(2) + ')'; ctx.lineWidth = 1 + 2 * c.k; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(c.x, c.y); ctx.stroke();
+    }
+    ctx.restore();
+    FX.streaks = FX.streaks.filter(q => q.pts.length && G.time - q.pts[q.pts.length - 1].at < .5);
+  }
   for (const b of G.bullets) {
     tracer(b.trail, b.owner === 'e', 1);
-    ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(b.x) - 1, Math.round(b.y - 5) - 1, 2, 2);
+    if (b.long) {                                  // Long Arm: the bullet glows more the farther it flew, and stops brightening at the +50% damage peak
+      const k = Math.min(1, Math.hypot(b.x - b.ox, b.y - b.oy) / 320), bx = Math.round(b.x), by = Math.round(b.y - 5);
+      ctx.fillStyle = 'rgba(255,160,60,' + (.12 + .38 * k).toFixed(2) + ')'; ctx.fillRect(bx - 2 - Math.round(k * 2), by - 2 - Math.round(k * 2), 4 + Math.round(k * 4), 4 + Math.round(k * 4));
+      ctx.fillStyle = k >= 1 ? '#ff5a2a' : k > .5 ? '#ff9a2a' : '#fff3a8'; const hs = 2 + Math.round(k * 3); ctx.fillRect(bx - (hs >> 1), by - (hs >> 1), hs, hs); ctx.fillStyle = '#fff'; ctx.fillRect(bx - 1, by - 1, 2, 2);
+    } else { ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(b.x) - 1, Math.round(b.y - 5) - 1, 2, 2); }
   }
   for (const a of FX.anims) {
     const f = a.f[Math.min(a.f.length - 1, Math.floor(a.t / a.dur * a.f.length))];
@@ -5974,7 +6188,7 @@ function drawOverlays(cx, cy) {
   // status icons
   for (const e of G.enemies) {
     // for 2.5 s after you last saw an enemy in the open, its dark silhouette stays visible through the wall and slowly fades
-    const marked = e.state === 'search' || e.state === 'combat' || (e.iconT > 0 && (e.icon === 'ic_quest' || e.icon === 'ic_alert'));   // has a ? or ! over the head
+    const marked = e.state === 'search' || e.state === 'combat' || e.state === 'investigate' || (e.iconT > 0 && (e.icon === 'ic_quest' || e.icon === 'ic_alert'));   // has a ? or ! over the head
     if (!e.dead && !e.inView && (marked || (e.seenT !== undefined && G.time - e.seenT < 2.5)) && G.mode === 'play' && ATLAS['c_' + e.type + '_f_i0']) {
       const k = marked ? 0 : (G.time - e.seenT) / 2.5;
       ctx.globalAlpha = .62 * (1 - k * k);
@@ -6000,8 +6214,9 @@ function drawOverlays(cx, cy) {
     }
   }
   if (P.reloadT > 0 && !P.dead) {
-    ctx.fillStyle = '#140c1c'; ctx.fillRect(P.x - 9, P.y + 9, 18, 4);
-    ctx.fillStyle = '#f6f6f2'; ctx.fillRect(P.x - 8, P.y + 10, Math.round(16 * (1 - P.reloadT / P.reloadDur)), 2);
+    const rx = Math.round(P.x), ry = Math.round(P.y);
+    ctx.fillStyle = '#140c1c'; ctx.fillRect(rx - 9, ry + 9, 18, 4);
+    ctx.fillStyle = '#f6f6f2'; ctx.fillRect(rx - 8, ry + 10, Math.round(16 * (1 - P.reloadT / P.reloadDur)), 2);
   }
   for (const t of FX.texts) text(ctx, t.str, t.x, t.y, t.color, { align: 'center' });
   if (G.dummy && G.dummy.dps > 0) text(ctx, 'DPS ' + Math.round(G.dummy.dps), G.dummy.x, G.dummy.y + 9, '#ffd94a', { align: 'center' });
@@ -6118,13 +6333,17 @@ function drawBigMap() {
 }
 
 function itemTip(id, x, y, w, h) { if (ITEMS[id] && hoverAt(x, y, w, h)) UI.tipItem = id; }
+function weaponTip(id, x, y, w, h) { if (WEAPONS[id] && hoverAt(x, y, w, h)) UI.tipItem = 'w:' + id; }
 function drawItemTip() {
-  const id = UI.tipItem; UI.tipItem = null;
-  if (!id || !ITEMS[id]) return;
-  const lines = wrapText(ITEMS[id].desc, 150), w = 164, h = 18 + lines.length * 9;
+  let id = UI.tipItem; UI.tipItem = null;
+  if (!id) return;
+  const isW = id.startsWith('w:'); if (isW) id = id.slice(2);
+  const info = isW ? { name: WEAPONS[id].name, desc: WEAPONS[id].cls + '. ' + (WEAPONS[id].desc || '') } : ITEMS[id];
+  if (!info) return;
+  const lines = wrapText(info.desc, 150), w = 164, h = 18 + lines.length * 9;
   const x = Math.round(Math.max(2, Math.min(input.mx + 10, VW - w - 3))), y = Math.round(Math.max(2, Math.min(input.my + 12, VH - h - 3)));
   panel(ctx, x, y, w, h, { fill: '#1e1b2e' });
-  text(ctx, ITEMS[id].name, x + 6, y + 5, '#ffd94a');
+  text(ctx, info.name, x + 6, y + 5, '#ffd94a');
   lines.forEach((l, i) => text(ctx, l, x + 6, y + 15 + i * 9, '#dcdce0'));
 }
 function hoverAt(x, y, w, h) { return input.mx >= x && input.my >= y && input.mx < x + w && input.my < y + h; }
@@ -6148,8 +6367,8 @@ function drawHUD() {
   text(ctx, WEAPONS[w.id].name, bx + 46, by + 5, '#b4b4bf');
   if (w.id !== 'fists') text(ctx, w.ammo + '/' + s.mag, bx + 112, by + 14, w.ammo === 0 ? '#e8604c' : '#f6f6f2', { align: 'right' });
   if (w.id === 'fists') { /* nothing to count */ } else if (P.reloadT > 0) {
-    ctx.fillStyle = '#45425a'; ctx.fillRect(bx + 6, by + 27, 106, 4);
-    ctx.fillStyle = '#ffd94a'; ctx.fillRect(bx + 6, by + 27, Math.round(106 * (1 - P.reloadT / P.reloadDur)), 4);
+    ctx.fillStyle = '#45425a'; ctx.fillRect(Math.round(bx) + 6, Math.round(by) + 27, 106, 4);
+    ctx.fillStyle = '#ffd94a'; ctx.fillRect(Math.round(bx) + 6, Math.round(by) + 27, Math.round(106 * (1 - P.reloadT / P.reloadDur)), 4);
   } else {
     const shell = !!s.shells || w.id === 'auto12', n = s.mag;
     if (n <= (shell ? 17 : 26)) {
@@ -6227,7 +6446,7 @@ function drawHUD() {
       ctx.fillStyle = '#140c1c';
       for (const m of ['director', 'warden', 'captain', 'oyabun'].includes(boss.type) ? [1 / 3, 2 / 3] : boss.type === 'padrino' ? [.3, .6] : boss.type === 'chairman' ? [.25, .6] : []) ctx.fillRect(x + Math.round(bw * m), 20, 1, 5);
     }
-    if (G.ent) { ctx.fillStyle = '#0b0712'; ctx.fillRect(0, 0, VW, 34); ctx.fillRect(0, VH - 34, VW, 34); }
+    if (G.ent) { ctx.fillStyle = '#0b0712'; ctx.fillRect(0, 0, VW, 34); ctx.fillRect(0, VH - 34, VW, 34); drawSkipHint(); }
     if (G.bossIntro > 0) {
       const b = G.enemies.find(e => e.boss);
       if (b) {
@@ -6368,13 +6587,13 @@ function screenTitle() {
 function screenOptions() {
   if (G.mode === 'title') drawTitle();
   dim(.7);
-  const w = 260, h = 210, x = (VW - w) / 2, y = (VH - h) / 2;
+  const w = 260, h = 246, x = (VW - w) / 2, y = Math.max(2, (VH - h) / 2);
   panel(ctx, x, y, w, h);
   text(ctx, 'OPTIONS', VW / 2, y + 8, '#ffd94a', { align: 'center' });
   if (button(x + w - 56, y + 4, 50, 14, LANG === 'ru' ? 'English' : 'Русский')) toggleLang();
   const s = SAVE.settings;
   const row = (i, label, value, minus, plus) => {
-    const ry = y + 26 + i * 22;
+    const ry = y + 24 + i * 20;
     text(ctx, label, x + 12, ry + 4);
     if (button(x + 150, ry, 18, 15, '-')) minus();
     text(ctx, value, x + 198, ry + 4, '#b8ecf0', { align: 'center' });
@@ -6383,14 +6602,35 @@ function screenOptions() {
   const bump = (k, d) => { s[k] = clamp(Math.round((s[k] + d) * 10) / 10, 0, 1); Audio2.setVolume(s.vol, s.amb); persist(); };
   row(0, 'Sound effects', Math.round(s.vol * 100) + '%', () => bump('vol', -.1), () => bump('vol', .1));
   row(1, 'Ambience', Math.round(s.amb * 100) + '%', () => bump('amb', -.1), () => bump('amb', .1));
-  if (button(x + 12, y + 72, w - 24, 16, 'Explosion screen shake: ' + (s.shake ? 'ON' : 'OFF'))) { s.shake = !s.shake; persist(); }
-  if (button(x + 12, y + 92, w - 24, 16, 'Vision cones: ' + (s.cones ? 'ALWAYS' : 'ONLY WHILE SNEAKING'))) { s.cones = !s.cones; persist(); }
-  if (button(x + 12, y + 112, w - 24, 16, 'Toggle fullscreen')) {
+  let by = y + 68; const nb = () => { const v = by; by += 18; return v; };
+  if (button(x + 12, nb(), w - 24, 16, 'Explosion screen shake: ' + (s.shake ? 'ON' : 'OFF'))) { s.shake = !s.shake; persist(); }
+  if (button(x + 12, nb(), w - 24, 16, 'Vision cones: ' + (s.cones ? 'ALWAYS' : 'ONLY WHILE SNEAKING'))) { s.cones = !s.cones; persist(); }
+  if (button(x + 12, nb(), w - 24, 16, 'Pause when the window loses focus: ' + (s.autopause !== false ? 'ON' : 'OFF'))) { s.autopause = s.autopause === false; persist(); }
+  if (button(x + 12, nb(), w - 24, 16, 'Toggle fullscreen')) {
     try { if (document.fullscreenElement) document.exitFullscreen(); else { const p = document.documentElement.requestFullscreen(); if (p) p.catch(() => toast('Fullscreen is blocked here')); } } catch (e) { toast('Fullscreen is blocked here'); }
   }
-  if (button(x + 12, y + 132, w - 24, 16, 'Controls (rebind keys)')) UI.open('controls');
-  if (button(x + 12, y + 152, w - 24, 16, 'Save code (export / import)')) openSaveIO();
-  if (button(x + w / 2 - 40, y + h - 24, 80, 16, 'BACK')) UI.close();
+  if (button(x + 12, nb(), w - 24, 16, 'Controls (rebind keys)')) UI.open('controls');
+  if (button(x + 12, nb(), w - 24, 16, 'Save code (export / import)')) openSaveIO();
+  // view: you can only come closer, never see farther. A small schematic shows what stays on screen
+  const fy = y + 180, fx = x + 12, fw = 124, zoom = 1 + (s.fov || 0) * .3;
+  text(ctx, 'Zoom in', fx, fy);
+  text(ctx, Math.round((zoom - 1) * 100) + '%', fx + fw, fy, '#b8ecf0', { align: 'right' });
+  ctx.fillStyle = '#55526c'; ctx.fillRect(fx, fy + 16, fw, 4);
+  ctx.fillStyle = '#ffd94a'; ctx.fillRect(fx, fy + 16, Math.round(fw * (s.fov || 0)), 4);
+  const kx = fx + Math.round(fw * (s.fov || 0)); ctx.fillStyle = '#f6f6f2'; ctx.fillRect(kx - 2, fy + 12, 5, 12);
+  if (input.clicked && hoverAt(fx - 4, fy + 8, fw + 8, 20)) UI.fovDrag = true;
+  if (!input.down) UI.fovDrag = false;
+  if (UI.fovDrag) { const v = clamp(Math.round((input.mx - fx) / fw * 20) / 20, 0, 1); if (v !== s.fov) { s.fov = v; persist(); } }
+  const pw = 76, ph = 40, px = x + w - 12 - pw, py = y + 172;
+  ctx.fillStyle = '#0f0a18'; ctx.fillRect(px - 1, py - 1, pw + 2, ph + 2);
+  ctx.fillStyle = '#2a2638'; ctx.fillRect(px, py, pw, ph);
+  ctx.fillStyle = '#34304a'; for (let gx = 0; gx < pw; gx += 8) ctx.fillRect(px + gx, py, 1, ph); for (let gy = 0; gy < ph; gy += 8) ctx.fillRect(px, py + gy, pw, 1);
+  for (const [dx, dy, c] of [[.5, .5, '#f6f6f2'], [.12, .2, '#e8604c'], [.88, .75, '#e8604c'], [.8, .18, '#63b6d6'], [.2, .82, '#63b6d6']]) { ctx.fillStyle = c; ctx.fillRect(px + Math.round(dx * pw) - 1, py + Math.round(dy * ph) - 1, 3, 3); }
+  const iw = Math.round(pw / zoom), ih = Math.round(ph / zoom);
+  ctx.fillStyle = 'rgba(11,7,18,.62)'; ctx.fillRect(px, py, pw, Math.floor((ph - ih) / 2)); ctx.fillRect(px, py + Math.floor((ph - ih) / 2) + ih, pw, ph - Math.floor((ph - ih) / 2) - ih);
+  ctx.fillRect(px, py + Math.floor((ph - ih) / 2), Math.floor((pw - iw) / 2), ih); ctx.fillRect(px + Math.floor((pw - iw) / 2) + iw, py + Math.floor((ph - ih) / 2), pw - Math.floor((pw - iw) / 2) - iw, ih);
+  ctx.strokeStyle = '#ffd94a'; ctx.strokeRect(px + Math.floor((pw - iw) / 2) + .5, py + Math.floor((ph - ih) / 2) + .5, iw - 1, ih - 1);
+  if (button(x + w / 2 - 40, y + h - 20, 80, 16, 'BACK')) UI.close();
 }
 
 function screenControls() {
@@ -6475,7 +6715,7 @@ function screenPause() {
   if (button(x + 10, nextY(), 140, 17, 'OPTIONS')) UI.open('options');
   if (button(x + 10, nextY(), 140, 17, 'HOW TO PLAY')) UI.open('howto');
   if (G.tut) {
-    if (button(x + 10, nextY(), 140, 17, UI.confirm === 'skip' ? 'REALLY? CLICK AGAIN' : 'SKIP TUTORIAL', { color: '#e8604c' })) {
+    if (SAVE.tutDone && button(x + 10, nextY(), 140, 17, UI.confirm === 'skip' ? 'REALLY? CLICK AGAIN' : 'SKIP TUTORIAL', { color: '#e8604c' })) {
       if (UI.confirm === 'skip') finishTutorial(true); else UI.confirm = 'skip';
     }
   } else if (G.mode === 'play') {
@@ -6521,7 +6761,7 @@ function openWard(p) {
   if (p.used || !G.run.clothes) return;
   if (!p.offers) {
     const worn = new Set(CLOTH_SLOTS.map(sl => G.run.clothes[sl]).filter(Boolean));
-    p.offers = rnd.shuffle(CLOTH_IDS.filter(id => !worn.has(id))).slice(0, 2);
+    p.offers = rnd.shuffle(CLOTH_IDS.filter(id => !worn.has(id))).slice(0, has('unfussy') ? 4 : 2);
   }
   G.wardRef = p; UI.open('ward');
 }
@@ -6548,7 +6788,7 @@ function screenWard() {
   if (button(x + w - 62, y + 5, 54, 14, 'CLOSE')) { UI.close(); return; }
   let tip = null;
   const sq = (cx, cy, s, hov, edge) => panel(ctx, cx, cy, s, s, { fill: hov ? '#3a2a55' : '#1e1b2e', edge: hov ? '#ffd94a' : edge });
-  const hoOffer = p.offers.find((id, i) => hoverAt(x + 150 + i * 70, y + 36, 62, 62)), hoSlot = hoOffer && CLOTH[hoOffer].slot;   // the slot the hovered item would go to
+  const nO = p.offers.length, oSz = nO > 2 ? 32 : 62, oGap = nO > 2 ? 4 : 8, hoOffer = p.offers.find((id, i) => hoverAt(x + 150 + i * (oSz + oGap), y + 36, oSz, oSz)), hoSlot = hoOffer && CLOTH[hoOffer].slot;   // the slot the hovered item would go to
   text(ctx, 'WEARING', x + 10, y + 24, '#8b8a9c');
   CLOTH_SLOTS.forEach((sl, i) => {                                       // worn items: plain squares
     const cx = x + 10, cy = y + 36 + i * 38, id = run.clothes[sl], hov = hoverAt(cx, cy, 34, 34);
@@ -6558,10 +6798,10 @@ function screenWard() {
   });
   text(ctx, 'TAKE ONE', x + 150, y + 24, '#8b8a9c');
   p.offers.forEach((id, i) => {                                          // the two offers: plain squares
-    const cx = x + 150 + i * 70, cy = y + 36, hov = hoverAt(cx, cy, 62, 62);
-    sq(cx, cy, 62, hov, '#c85ec0');
+    const cx = x + 150 + i * (oSz + oGap), cy = y + 36, hov = hoverAt(cx, cy, oSz, oSz);
+    sq(cx, cy, oSz, hov, '#c85ec0');
     if (hov && UI.hover !== 'w' + id) { UI.hover = 'w' + id; sfx('ui_move'); }
-    clothIcon(id, cx, cy, 62);
+    clothIcon(id, cx, cy, oSz);
     if (hov) tip = { id, slot: CLOTH[id].slot, offer: true };
     if (hov && input.clicked) { input.clicked = false; sfx('ui_click'); equipCloth(p, id); }
   });
@@ -6574,8 +6814,12 @@ function screenWard() {
     if (it) {
       text(ctx, it.name, tx0 + 6, ty + 5, '#ffd94a');
       text(ctx, CLOTH_SLOT_NAME[it.slot], tx0 + tw - 6, ty + 5, '#8b8a9c', { align: 'right' });
-      wrapText(CLOTH_CAT[it.cat], tw - 12).slice(0, 3).forEach((l, k) => text(ctx, l, tx0 + 6, ty + 16 + k * 9, '#b8ecf0'));
-      if (tip.offer) { const cur = run.clothes[it.slot]; if (cur) { text(ctx, 'Replaces:', tx0 + 6, ty + 45, '#e8604c'); text(ctx, CLOTH[cur].name, tx0 + 60, ty + 45, '#e8604c'); } }
+      if (tip.offer) {                              // taking it swaps: green for what you gain, red for what you lose
+        const cur = run.clothes[it.slot];
+        const gl = wrapText('+ ' + CLOTH_CAT[it.cat], tw - 12).slice(0, 2);
+        gl.forEach((l, k) => text(ctx, l, tx0 + 6, ty + 16 + k * 9, '#84e04c'));
+        if (cur) wrapText('- ' + CLOTH_CAT[CLOTH[cur].cat], tw - 12).slice(0, 2).forEach((l, k) => text(ctx, l, tx0 + 6, ty + 18 + (gl.length + k) * 9, '#ff7a66'));
+      } else wrapText(CLOTH_CAT[it.cat], tw - 12).slice(0, 3).forEach((l, k) => text(ctx, l, tx0 + 6, ty + 16 + k * 9, '#b8ecf0'));
     } else { text(ctx, CLOTH_SLOT_NAME[tip.slot], tx0 + 6, ty + 5, '#ffd94a'); text(ctx, 'Empty', tx0 + 6, ty + 16, '#8b8a9c'); }
   }
 }
@@ -6740,7 +6984,7 @@ function appArtifacts(x, y, w, h) {
 function rewardIcons(u, x, y) {
   const ids = [...(u.weapons || []).map(w => 'w_' + w), ...(u.items || []).map(i => 'it_' + i)];
   ids.slice(0, 3).forEach((n, i) => {
-    if (n.startsWith('it_')) itemTip(n.slice(3), x + i * 26, y, 24, 16);
+    if (n.startsWith('it_')) itemTip(n.slice(3), x + i * 26, y, 24, 16); else weaponTip(n.slice(2), x + i * 26, y, 24, 16);
     const sp = ATLAS[n], k = n[0] === 'w' ? Math.min(1, 24 / sp[2]) : 1;
     ctx.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], Math.round(x + i * 26 + (24 - sp[2] * k) / 2), Math.round(y + (16 - sp[3] * k) / 2), Math.round(sp[2] * k), Math.round(sp[3] * k));
   });
@@ -6823,34 +7067,111 @@ function silhouette(g, name, x, y, color) {
 }
 
 // ---- unlock cards, shown one per click after a run ends
+// a looping demo of a newly unlocked weapon firing at an average enemy, using the weapon's real numbers
+function weaponPreview(wid, x, y, w, h) {
+  const base = WEAPONS[wid], s = Object.assign({}, base), pel = s.pellets || 1;
+  const foes = Object.entries(ENEMIES).filter(([id, e]) => !e.boss && e.hp && ATLAS['c_' + id + '_s_i0'] && ATLAS['w_' + e.weapon]);
+  const hpAvg = Math.round(foes.reduce((a, [, e]) => a + e.hp / foes.length, 0)) || 30;
+  const foe = foes.map(([id, e]) => [id, Math.abs(e.hp - hpAvg)]).sort((p, q) => p[1] - q[1])[0][0];
+  const gap = s.auto ? s.delay : Math.max(s.delay, .45), per = s.dmg * pel;
+  const pv = UI.pv && UI.pv.wid === wid ? UI.pv : (UI.pv = { wid, t: 0, hp: hpAvg, next: .5, bl: [], fl: 0, hurt: 0, kill: 0, mag: s.mag, pops: [], ent: 0 });
+  const dt = 1 / 60, awm = wid === 'sniper';
+  const SC = 1.1, TOP = 22, VWp = w / SC, VHp = (h - TOP) / SC;                    // drawn at the game's own zoom, seen from above like the real game
+  const gy = Math.round(VHp * .82), px = 30, ex = Math.round(VWp - 30), wallX = Math.round(VWp / 2) - 16;
+  const ang = 0;
+  pv.t += dt; pv.fl -= dt; pv.hurt -= dt;
+  if (pv.kill > 0) { pv.kill -= dt; if (pv.kill <= 0) { pv.hp = hpAvg; pv.next = pv.t + .5; pv.mag = s.mag; pv.bl = []; } }
+  else if (pv.t >= pv.next) {
+    if (pv.mag <= 0) { pv.mag = s.mag; pv.next = pv.t + Math.min(1.1, s.reload); }
+    else {
+      pv.mag--; pv.next = pv.t + gap; pv.fl = .075; pv.kick = 1;
+      const m = muzzleOf(wid, px, gy, ang, false);
+      for (let i = 0; i < Math.min(pel, 9); i++) {
+        const a = pel > 1 ? ((i / (Math.min(pel, 9) - 1)) - .5) * Math.min(s.spread * 2, .12) : 0;
+        pv.bl.push({ x: px + 9, y: gy + (pel > 1 ? 0 : 0), vx: Math.cos(a) * s.speed, vy: Math.sin(a) * s.speed * .3, trail: [{ x: m.x, y: m.y }], first: i === 0 });
+      }
+    }
+  }
+  pv.kick = Math.max(0, (pv.kick || 0) - dt * 9);
+  for (const b of pv.bl) {
+    if (b.dead) continue;
+    const slow = awm && b.x > wallX && b.x < wallX + 30 ? 1 / 3 : 1;          // the AWM goes through cover, slowed to a third inside it
+    if (awm && !b.in && b.x >= wallX) { b.in = true; pv.sparks = { x: wallX, y: gy, t: 0 }; }
+    const steps = Math.ceil(Math.abs(b.vx) * dt * slow / 6);
+    for (let k = 0; k < steps; k++) { b.x += b.vx * dt * slow / steps; b.y += b.vy * dt * slow / steps; b.trail.push({ x: b.x, y: b.y }); }
+    if (b.trail.length > 14) b.trail.splice(0, b.trail.length - 14);
+    if (b.x >= ex - 4) {
+      b.dead = true;
+      if (pv.kill <= 0 && b.first) {
+        pv.hp -= per; pv.hurt = .08; pv.pops.push({ t: 0, s: '-' + Math.round(per) });
+        if (pv.hp <= 0) pv.kill = 1.0;
+      }
+    }
+  }
+  pv.bl = pv.bl.filter(b => !b.dead);
+  panel(ctx, x, y, w, h, { fill: '#120d1c', edge: '#45425a' });
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x + 2, y + TOP, w - 4, h - TOP - 2); ctx.clip();
+  ctx.translate(x, y + TOP); ctx.scale(SC, SC);
+  // the real floor tiles
+  for (let ty = 0; ty * 16 < VHp + 16; ty++) for (let tx = 0; tx * 16 < VWp + 16; tx++) spr(ctx, 'f_concrete' + (hash2(tx + 3, ty + 7) % 4), tx * 16, ty * 16);
+  ctx.fillStyle = 'rgba(8,4,16,.28)'; ctx.fillRect(0, 0, VWp, VHp);
+  if (awm) { spr(ctx, 'p_crate_big', wallX, gy - 26); }
+  const hurt = pv.hurt > 0;
+  const foeDef = ENEMIES[foe];
+  if (pv.kill > 0) ctx.globalAlpha = clamp(pv.kill / .6, 0, 1);
+  drawActor({ id: foe, x: ex, y: gy, face: Math.PI, moving: false, anim: 0, wid: foeDef.weapon, flash: hurt, gunAnim: {} });
+  ctx.globalAlpha = 1;
+  drawActor({ id: 'player', x: px, y: gy, face: ang, moving: false, anim: 0, wid, att: null, gunAnim: { kick: pv.kick || 0 } });
+  if (pv.kill <= 0 && pv.hp < hpAvg) { ctx.fillStyle = '#140c1c'; ctx.fillRect(ex - 7, gy + 7, 14, 3); ctx.fillStyle = '#c23a3a'; ctx.fillRect(ex - 6, gy + 8, Math.max(1, Math.round(12 * pv.hp / hpAvg)), 1); }
+  for (const b of pv.bl) {
+    for (let i = b.trail.length - 1; i > 0; i--) { const p = b.trail[i], q = b.trail[i - 1]; pline(ctx, q.x, q.y - 5, p.x, p.y - 5, 'rgba(242,169,43,.65)'); }
+    ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(b.x) - 1, Math.round(b.y - 5) - 1, 2, 2);
+  }
+  if (pv.fl > 0) { const m = muzzleOf(wid, px, gy, ang, false); sprRot(ctx, 'flash' + (Math.floor(pv.t * 9) % 3), m.x, m.y - 5, ang, false); }
+  if (pv.sparks) { pv.sparks.t += dt; if (pv.sparks.t < .2) spr(ctx, 'spark' + Math.min(3, Math.floor(pv.sparks.t / .05)), pv.sparks.x, pv.sparks.y - 6); }
+  for (const f of pv.pops) { f.t += dt; text(ctx, f.s, ex, gy - 36 - Math.round(f.t * 16), '#ffd94a', { align: 'center' }); }
+  pv.pops = pv.pops.filter(f => f.t < .7);
+  ctx.restore();
+  const sk = Math.ceil(hpAvg / per);
+  text(ctx, Math.round(per) + ' dmg' + (pel > 1 ? ' (' + pel + ' pellets)' : '') + '  /  enemy HP ' + hpAvg, x + w / 2, y + 4, '#b8ecf0', { align: 'center' });
+  text(ctx, sk === 1 ? 'Kills in 1 shot' : 'Kills in ' + sk + ' shots', x + w / 2, y + 14, '#c6d86a', { align: 'center' });
+}
 function screenUnlock() {
   const queue = SAVE.pendingUnlocks;
   while (queue.length && !UNLOCKS[queue[0]]) queue.shift();
   if (!queue.length) { UI.close(); return; }
-  if (!UI.total || UI.total < queue.length) UI.total = queue.length;
   const id = queue[0], u = UNLOCKS[id];
+  const ids = [...(u.weapons || []).map(n => 'w_' + n), ...(u.items || []).map(n => 'it_' + n)];
+  // every reward of one achievement gets its own screen
+  let sub = Math.min(UI.sub || 0, Math.max(0, ids.length - 1));
+  if (!UI.total || UI.total < queue.length) UI.total = queue.length;
+  const cur = ids[sub], isW = cur && cur[0] === 'w';
   dim(.88);
-  const w = 300, h = 190, x = Math.round((VW - w) / 2), y = Math.round((VH - h) / 2);
+  const w = 300, h = isW ? 236 : 190, x = Math.round((VW - w) / 2), y = Math.max(2, Math.round((VH - h) / 2));
   panel(ctx, x, y, w, h);
   text(ctx, 'NEW UNLOCK', x + 10, y + 9, '#ffd94a');
-  text(ctx, (UI.total - queue.length + 1) + ' / ' + UI.total, x + w - 10, y + 9, '#8b8a9c', { align: 'right' });
+  text(ctx, (UI.total - queue.length + 1) + ' / ' + UI.total + (ids.length > 1 ? '   (' + (sub + 1) + '/' + ids.length + ')' : ''), x + w - 10, y + 9, '#8b8a9c', { align: 'right' });
   ctx.fillStyle = '#45425a'; ctx.fillRect(x + 10, y + 22, w - 20, 1);
   if (ATLAS['ach_' + id]) spr(ctx, 'ach_' + id, x + 24, y + 43);
   text(ctx, u.name, x + 42, y + 32);
   textBlock(ctx, u.desc, x + 42, y + 44, w - 52, '#b4b4bf', 9);
   ctx.fillStyle = '#45425a'; ctx.fillRect(x + 10, y + 68, w - 20, 1);
-  const ids = [...(u.weapons || []).map(n => 'w_' + n), ...(u.items || []).map(n => 'it_' + n)];
-  ids.forEach((n, i) => {
-    const sp = ATLAS[n], k = n[0] === 'w' ? Math.max(1, Math.min(2, Math.floor(56 / sp[2]))) : 2;
-    const cx = x + w / 2 + (i - (ids.length - 1) / 2) * 68;
+  if (cur) {
+    const sp = ATLAS[cur], k = isW ? Math.max(1, Math.min(2, Math.floor(56 / sp[2]))) : 2, cx = x + w / 2;
     panel(ctx, cx - 30, y + 76, 60, 44, { fill: '#171326', edge: '#45425a' });
-    if (n.startsWith('it_')) itemTip(n.slice(3), cx - 30, y + 76, 60, 44);
+    if (isW) weaponTip(cur.slice(2), cx - 30, y + 76, 60, 44); else itemTip(cur.slice(3), cx - 30, y + 76, 60, 44);
     ctx.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], Math.round(cx - sp[2] * k / 2), Math.round(y + 98 - sp[3] * k / 2), sp[2] * k, sp[3] * k);
-  });
-  wrapText(u.gives, w - 24).forEach((l, i) => text(ctx, l, x + w / 2, y + 128 + i * 10, '#c6d86a', { align: 'center' }));
-  text(ctx, 'CLICK TO CONTINUE', x + w / 2, y + h - 16, '#8b8a9c', { align: 'center' });
+    const nm = isW ? WEAPONS[cur.slice(2)].name : ITEMS[cur.slice(3)] ? ITEMS[cur.slice(3)].name : u.gives;
+    wrapText(ids.length > 1 ? nm : u.gives, w - 24).forEach((l, i) => text(ctx, l, x + w / 2, y + 124 + i * 10, '#c6d86a', { align: 'center' }));
+    if (isW) weaponPreview(cur.slice(2), x + 10, y + 138, w - 20, 74);
+    else if (ITEMS[cur.slice(3)]) wrapText(ITEMS[cur.slice(3)].desc, w - 30).slice(0, 3).forEach((l, i) => text(ctx, l, x + w / 2, y + 138 + i * 9, '#dcdce0', { align: 'center' }));
+  }
+  text(ctx, 'CLICK TO CONTINUE', x + w / 2, y + h - 14, '#8b8a9c', { align: 'center' });
   if (UI.t > .35 && (input.clicked || input.pressed.has('Space') || input.pressed.has('Enter'))) {
     input.clicked = false; input.pressed.delete('Space'); input.pressed.delete('Enter');
+    if (sub < ids.length - 1) { UI.sub = sub + 1; UI.t = 0; UI.pv = null; sfx('unlock'); return; }
+    UI.sub = 0; UI.pv = null;
     queue.shift(); persist();
     if (queue.length) { UI.t = 0; sfx('unlock'); } else { UI.total = 0; UI.close(); }
   }
@@ -6907,7 +7228,7 @@ function appEnemies(x, y, w, h) {
 }
 
 function appWeapons(x, y, w, h) {
-  const ids = Object.keys(WEAPONS);
+  const ids = Object.keys(WEAPONS).filter(id => id !== 'fists');
   const seen = id => !!SAVE.weapons[id];
   if (PH && !UI.detail) { listColumn(x, y, w - 6, h, ids, id => [seen(id) ? WEAPONS[id].name : '??????', seen(id)]); return; }
   if (!PH) listColumn(x, y, 112, h, ids, id => [seen(id) ? WEAPONS[id].name : '??????', seen(id)]);
@@ -7051,7 +7372,73 @@ function checkpoint(arena) {
   persist();
 }
 // ---- continue exactly where you left: a snapshot of everything that can change on the floor (the floor itself is rebuilt from its seed)
-const SNAP_SKIP = new Set(['def', 'lightRef', 'path', 'searchPts', 'icon', 'tiles', 'seen', 'pedestal', 'room', 'target', 'hideProp']);
+const SNAP_SKIP = new Set(['def', 'lightRef', 'path', 'searchPts', 'icon', 'tiles', 'seen', 'pedestal', 'room', 'target', 'hideProp', 'awayFor', 'ring']);
+
+// ---- things that hold references (timers, bullets, the locker, the takedown) are saved as indices into the rebuilt floor
+// delayed events: only the ones that carry a kind + ser() can be saved; each kind has a rebuilder that turns the saved data back into a callback
+const TIMER_REST = {
+  keg:    d => () => { G.kegDepth = d.depth; explode(d.x, d.y, 34, 'p', { byPlayer: true }); G.kegDepth = 0; },
+  barrel: d => () => { const p = G.level.props[d.pi]; if (p) detonate(p, d.bp); },
+  sfx:    d => () => sfx(d.n, d.o),
+};
+function snapTimers() {
+  const out = [];
+  for (const t of G.timers) {
+    if (t.done || !t.k || !t.ser || !TIMER_REST[t.k]) continue;
+    try { const d = t.ser(); if (d && !(t.k === 'barrel' && d.pi < 0)) out.push({ t: t.t, k: t.k, d: JSON.parse(JSON.stringify(d)) }); } catch (e) { /* not state */ }
+  }
+  return out;
+}
+function restoreTimers(list) {
+  G.timers = [];                                   // never stack on top of whatever the freshly built floor scheduled
+  for (const s of list || []) { const mk = TIMER_REST[s.k]; if (mk && typeof s.t === 'number') G.timers.push({ t: s.t, k: s.k, d: s.d, ser: () => s.d, fn: mk(s.d) }); }
+}
+// a set of enemies / props / tile ids / the player  <->  a plain list of tokens
+function refsOut(set) {
+  const out = [], L = G.level;
+  if (!set) return out;
+  for (const v of set) {
+    if (typeof v === 'number') out.push('n' + v);
+    else if (v === G.player) out.push('P');
+    else { const ei = G.enemies.indexOf(v); if (ei >= 0) out.push('e' + ei); else { const pi = L.props.indexOf(v); if (pi >= 0) out.push('p' + pi); } }
+  }
+  return out;
+}
+function refsIn(list) {
+  const set = new Set(), L = G.level;
+  for (const k of list || []) {
+    const c = k[0], n = +k.slice(1);
+    if (c === 'P') set.add(G.player);
+    else if (c === 'n') set.add(n);
+    else if (c === 'e' && G.enemies[n]) set.add(G.enemies[n]);
+    else if (c === 'p' && L.props[n]) set.add(L.props[n]);
+  }
+  return set;
+}
+const BULLET_SETS = ['hit', 'pp', 'mon', 'crh', 'sc'];
+function snapBullet(b) {
+  const o = plainFields(b, BULLET_SETS.concat(['lock', 'trail', 'st']));
+  o.trail = (b.trail || []).slice(-6).map(q => ({ x: q.x, y: q.y }));
+  for (const k of BULLET_SETS) if (b[k]) o['_' + k] = refsOut(b[k]);
+  if (b.lock) o._lock = G.enemies.indexOf(b.lock);
+  return o;
+}
+function restoreBullet(s) {
+  const b = Object.assign({}, s);
+  for (const k of BULLET_SETS) { b[k] = refsIn(s['_' + k]); delete b['_' + k]; }
+  if (!s._pp) delete b.pp; if (!s._mon) delete b.mon; if (!s._crh) delete b.crh; if (!s._sc) delete b.sc;
+  b.lock = s._lock >= 0 ? G.enemies[s._lock] : undefined; delete b._lock;
+  b.dead = false;
+  return b;
+}
+// real-time autosave: a crash, a killed tab or a power loss costs a few seconds, not the whole floor
+let autoSaveAt = 0;
+function autosaveTick() {
+  const now = performance.now();
+  if (now - autoSaveAt < 5000) return;
+  autoSaveAt = now;
+  saveSnapshot();
+}
 function plainFields(o, extraSkip) {
   const r = {};
   for (const k of Object.keys(o)) {
@@ -7073,7 +7460,7 @@ function saveSnapshot() {
     v: SNAP_V, seed: r.seed, floor: r.floor, branch: r.branch || null, arena: !!L.arena,
     run: JSON.parse(JSON.stringify(Object.assign({}, r, { cause: null }))),
     player: Object.assign(plainFields(P, ['weapons', 'take', 'hidden']), { weapons: P.weapons.map(w => w && plainFields(w)) }),
-    enemies: G.enemies.map(e => plainFields(e)),
+    enemies: G.enemies.map(e => Object.assign(plainFields(e), { awayH: !!(P.hidden && e.awayFor === P.hidden) })),
     props: L.props.map(p => Object.assign(plainFields(p), { kind: p.kind })),
     lights: L.lights.map(l => !!l.on),
     doors: L.doors.map(d => plainFields(d)),
@@ -7082,6 +7469,11 @@ function saveSnapshot() {
     pickups: G.pickups.map(k => Object.assign(plainFields(k), { ped: k.pedestal ? L.pedestals.indexOf(k.pedestal) : -1 })),
     corpses: G.corpses.map(c => plainFields(c)),
     g: { cleared: G.cleared, firedFloor: G.firedFloor, aimedFloor: G.aimedFloor, sidearmBroken: G.sidearmBroken, bossDown: G.bossDown, onePlateKills: G.onePlateKills },
+    bullets: G.bullets.filter(b => !b.dead).map(snapBullet),
+    grenades: G.grenades.filter(g => !g.dead).map(g => plainFields(g)),
+    timers: snapTimers(),
+    hidden: P.hidden && L.props.indexOf(P.hidden.p) >= 0 ? { pi: L.props.indexOf(P.hidden.p), x: P.hidden.x, y: P.hidden.y, seen: !!P.hidden.seen, waitT: P.hidden.waitT || 0 } : null,
+    take: P.take && P.take.e && !P.take.e.dead && G.enemies.indexOf(P.take.e) >= 0 ? { ei: G.enemies.indexOf(P.take.e), t: P.take.t, a: P.take.a, cracked: !!P.take.cracked, killed: !!P.take.killed } : null,
   };
   try { SAVE.run.snap = JSON.parse(JSON.stringify(snap)); persist(); } catch (e) { /* too big or storage full: the floor start is still saved */ }
 }
@@ -7090,6 +7482,7 @@ function applySnapshot(sn) {
   G.run = Object.assign(G.run, sn.run); G.run.cause = null; delete G.run.snap;
   restoreClothes(G.run);
   Object.assign(P, sn.player, { hidden: null, take: null, dead: false, invuln: 1 });
+  G.bullets = []; G.grenades = []; G.timers = [];  // the floor was just built: nothing from it may survive next to the saved world
   P.weapons = sn.player.weapons.map(w => { if (!w) return w; const x = makeWeapon(w.id, w.att); Object.assign(x, w); return x; });
   // props: crates, lockers, barrels, vending stock, the wardrobe offers...
   L.props.forEach((p, i) => {
@@ -7107,19 +7500,39 @@ function applySnapshot(sn) {
   L.doors.forEach((d, i) => { const s = sn.doors[i]; if (!s) return; const { open, ...rest } = s; Object.assign(d, rest); L.setDoor(d, !!open); });
   L.rooms.forEach((q, i) => { q.visited = !!sn.rooms[i]; });
   // enemies: the ones from the floor plan, plus anyone who arrived later (reinforcements)
+  // the locker: back inside, with the same flag for whether they watched you climb in
+  const hs = sn.hidden;
+  if (hs) {
+    const hp = L.props[hs.pi];
+    if (hp && !hp.dead) {
+      P.hidden = { p: hp, x: hs.x, y: hs.y, seen: !!hs.seen, waitT: hs.waitT || 0 };
+      if (hp.idle) hp.sprite = hp.idle.replace('locker', 'locker_used');
+      P.x = hp.x + 8; P.y = hp.y + 8;
+    } else { P.x = hs.x; P.y = hs.y; }              // the locker is gone: stand where you stood before climbing in
+  }
   G.enemies = sn.enemies.map((s, i) => {
     let e = G.enemies[i];
     if (!e || e.type !== s.type) e = makeEnemy({ type: s.type, x: s.x, y: s.y, face: s.face });
-    Object.assign(e, s); e.path = null; e.searchPts = null; e.thinkT = 0;
+    const awayH = s.awayH; s = Object.assign({}, s); delete s.awayH;
+    Object.assign(e, s); e.path = null; e.awayFor = awayH && P.hidden ? P.hidden : undefined; e.searchPts = null; e.thinkT = 0;
     e.supUntil = 0; e.suppress = false; e.order = null; e.joltCd = 0; e.printSeen = 0; e.wx = undefined;   // timers and counters from the old session mean nothing now
     return e;
   });
+  // a takedown caught half-way continues; if it cannot (target gone), nobody stays frozen in the grip
+  const tk = sn.take, te = tk && G.enemies[tk.ei];
+  if (te && !te.dead && !P.hidden) { P.take = { e: te, t: tk.t, a: tk.a }; if (tk.cracked) P.take.cracked = true; if (tk.killed) P.take.killed = true; te.held = true; }
+  else for (const e of G.enemies) if (e.held) { e.held = false; if (e.state === 'held') { e.state = 'investigate'; e.path = null; } }
   G.pickups = sn.pickups.map(k => { const { ped, ...rest } = k; if (ped >= 0 && L.pedestals[ped]) rest.pedestal = L.pedestals[ped]; return rest; });
   G.corpses = sn.corpses.map(c => { const o = Object.assign({}, c, { seen: new Set() }); FX.stamp('pool_blood', o.x, o.y + 1, false); return o; });
   Object.assign(G, sn.g);
-  G.floorCard = 0; G.cut = null; G.ent = null; G.liftS = null; G.bossIntro = 0; G.introCam = false; G.redrawBG = true; G.bullets = []; G.grenades = [];
+  G.floorCard = 0; G.cut = null; G.ent = null; G.liftS = null; G.bossIntro = 0; G.introCam = false; G.redrawBG = true;
+  G.bullets = (sn.bullets || []).map(restoreBullet);
+  G.grenades = (sn.grenades || []).map(g => Object.assign({}, g, { dead: false }));
+  restoreTimers(sn.timers);
   UI.set(null);
-  checkpoint(L.arena);
+  checkpoint(L.arena);                             // the floor-start checkpoint replaces the run record and drops the snapshot...
+  saveSnapshot();                                  // ...so write the restored moment straight back
+  autoSaveAt = performance.now();
   centerCamera(true);
 }
 function continueRun() {
@@ -7427,7 +7840,7 @@ ENT.warden = {
     if (c.t < 5) entFlicker(c, L, 4);
     if (c.t > .3 && c.t < 2.0) { const y = 55 + (c.t - .3) / 1.7 * 275; FX.tracers.push({ pts: [{ x: 40, y }, { x: 504, y }], t: .03, owner: 'e' }); if (Math.floor(c.t * 8) !== Math.floor((c.t - dt) * 8)) sfx('beep', { fixed: true, vol: .4, rate: .7 }); }
     once('lock', 2.0, () => { sfx('alarm', { fixed: true, vol: .7 }); setIcon(P, 'ic_alert', 1.2); });
-    once('lift', 2.5, () => { b.entHide = false; sfx('elevator', { fixed: true, vol: .8 }); FX.flash(272, 52, 90, '#ffffff', .4); FX.smoke(272, 60, 8, 18, 1); });
+    once('lift', 2.5, () => { b.entHide = false; c.liftOpen = true; sfx('elevator', { fixed: true, vol: .8 }); FX.flash(272, 52, 90, '#ffffff', .4); FX.smoke(272, 60, 8, 18, 1); });
     if (c.t > 2.5 && c.t < 4.95) {
       b.y = Math.min(c.home.y, b.y + 30 * dt); b.moving = true; b.anim += dt * 6; b.introFace = Math.PI / 2;
       c.cam = { x: 272, y: Math.max(140, b.y + 60) };
@@ -7583,7 +7996,7 @@ function drawRide() {
   }
 }
 function useElevator() {
-  if (G.tut) { finishTutorial(false); return; }
+  if (G.tut) { if (!G.ride) beginRide(() => finishTutorial(false), '1', '-1'); return; }
   if (G.ride) return;
   const f = G.run.floor, ar = !!G.level.arena, br = G.run.branch, from = liftLabel(f, ar, br);
   if (br === 'EX') {                               // the ruins: three floors an area, no bosses, and one last room above the twelfth
@@ -7865,6 +8278,20 @@ function genTutorial() {
   const ex = R[11].x + 13;
   L.elevator = { x: ex * TILE, y: 2 * TILE, cx: (ex + 1) * TILE, cy: 3 * TILE + 6 };
 
+  // the training rooms are furnished like the real ones: the middle rows stay clear for the lessons, the furniture lines the north and south walls
+  {
+    const DEC = new Set(['crate', 'crate_big', 'barrel', 'barrel_blue', 'tires', 'plant', 'table', 'sofa', 'desk_pc']), fixed = new Set([...bar1, ...bar2]);
+    const kinds = { 1: 'storage', 2: 'warehouse', 3: 'lab', 4: 'gallery', 5: 'garage', 6: 'breakroom', 7: 'workshop', 9: 'security', 10: 'storage' };
+    const reserved = new Set();
+    for (const i of Object.keys(kinds)) for (let y = 5; y <= 9; y++) for (let x = R[i].x; x < R[i].x + R[i].w; x++) reserved.add(L.idx(x, y));
+    for (const p of L.props.slice()) {
+      if (p.dead || fixed.has(p) || !DEC.has(p.kind)) continue;
+      const room = R.findIndex(r => p.tx >= r.x && p.tx < r.x + r.w);
+      if (kinds[room]) L.removeProp(p);
+    }
+    const F = furnisher(L, rng, reserved, true);
+    for (const [i, t] of Object.entries(kinds)) { const room = Object.assign({}, R[i], { type: t }); furnishRoom(L, F, rng, room); dressRoom(L, F, rng, room); }
+  }
   const lit = (r, color, n) => { for (let i = 0; i < n; i++) L.lights.push({ x: (r.x + r.w * (i + .5) / n) * TILE, y: (r.y + r.h / 2) * TILE, r: Math.max(r.w / n, r.h) * TILE * .8, color, on: true, soft: true, room: r.id }); };
   [['#ffc890', 1], ['#d8e8ff', 1], ['#d8e8ff', 3], ['#d8e8ff', 2], ['#ffd8a0', 1], ['#d8e8ff', 3], ['#e8f0ff', 3], ['#d8e8ff', 2], ['#e8f0ff', 4], ['#d8e8ff', 2], ['#ffd8a0', 3], ['#ffc890', 2]].forEach(([c, n], i) => lit(R[i], c, n));
   L.lights.push({ x: (R[4].x + 4) * TILE + 8, y: 6 * TILE + 8, r: 54, color: '#ffd94a', on: true }, { x: (ex + 1) * TILE, y: 4 * TILE, r: 50, color: '#80ffb0', on: true }, { x: L.entry.cx, y: 4 * TILE, r: 44, color: '#ff8070', on: true });
@@ -7875,7 +8302,7 @@ function genTutorial() {
 }
 
 function startTutorial() {
-  clearScenes();                                   // an elevator ride that was still running must not carry on into the tutorial
+  clearScenes(); setWide(1);                                   // an elevator ride that was still running must not carry on into the tutorial
   const g = genTutorial(), L = g.L;
   G.run = {
     seed: 1, floor: 0, items: {}, coins: 0, time: 0, medicCount: 0, cause: null, newUnlocks: [], weaponsUsed: { p9: true }, tutorial: true,
@@ -7896,7 +8323,7 @@ function startTutorial() {
     return e;
   };
   const target = mkE('thug', 2, 20, 7, 'target', 11), duelist = mkE('lookout', 5, 20, 7, 'duelist', 28, { hold: true, guard: true, fired: false, wait: 0, hitT: 0 });
-  const sleeper = mkE('thug', 7, 9, 7, 'sleeper', 20, { baseFace: 0, alertT: 0, room: 7 }), real = mkE('thug', 11, 16, 8, 'real', 20, { hold: true });
+  const sleeper = mkE('thug', 7, 9, 7, 'sleeper', 20, { baseFace: 0, alertT: 0, room: 7 }), real = mkE('thug', 11, 16, 8, 'real', 50, { hold: true });
   const guard = mkE('thug', 9, 4, 7, 'sleeper', 20, { baseFace: 0, alertT: 0, room: 9 });
   const bombGuys = [[11, 6], [11, 8], [12, 7]].map(([dx, ty]) => mkE('thug', 10, dx, ty, 'bombguy', 18, { hold: true }));
   G.enemies = [target, duelist, sleeper, guard, ...bombGuys, real];
@@ -8037,11 +8464,11 @@ function tutNoiseUpdate(dt) {
     q.t += dt;
     const rr = Math.min(q.r, q.t * 300);
     N.mates.forEach((m, k) => { if (q.heard[k] === null && rr >= m.d) { q.heard[k] = m.d <= q.r; if (q.heard[k]) sfx('hit_confirm', { vol: .3, rate: .6 + k * .05, fixed: true }); } });
-    if (rr >= q.r) { q.fin = true; q.finT += dt; if (q.finT > (i ? 3.4 : 1.8)) N.done[i] = true; }
+    if (rr >= q.r) { q.fin = true; q.finT += dt; if (q.finT > (i ? 4.6 : 1.8)) N.done[i] = true; }
   }
   // the AWM's sound is too big for the screen: the view pulls back as the ring grows, then settles again
-  const q1 = N.ring[1], tgt = q1 && !N.done[1] ? 1 + .9 * clamp(Math.min(q1.r, q1.t * 300) / 420, 0, 1) : 1;
-  N.wk = lerp(N.wk || 1, tgt, Math.min(1, dt * 3)); setWide(N.wk);
+  const q1 = N.ring[1], tgt = q1 && q1.finT < 3.6 ? 1 + 2.2 * clamp(Math.min(q1.r, q1.t * 300) / q1.r, 0, 1) : 1;   // wide enough for the whole ring, held until just before the lesson moves on
+  N.wk = lerp(N.wk || 1, tgt, Math.min(1, dt * 6)); if (Math.abs(N.wk - tgt) < .01) N.wk = tgt; setWide(N.wk);
 }
 function drawTutNoise(tu) {
   const N = tu.noise, P = G.player, L = G.level;
@@ -8113,7 +8540,7 @@ function tutUpdate(dt) {
   D[9].locked = !T.guard.dead;
   D[10].locked = T.fightOn ? !G.cleared : !T.bombGuys.every(g => g.dead);
   if (!T.duelOn && D[4].open) {                               // the duelist spots you as soon as the vault door opens
-    T.duelOn = true; T.duelist.tut.hold = false; T.duelist.tut.wait = 2.4; setIcon(T.duelist, 'ic_alert', 1.4);
+    T.duelOn = true; T.duelist.tut.hold = false; T.duelist.tut.wait = 1.0; setIcon(T.duelist, 'ic_alert', 1.4);
   }
   if (!T.fightOn && rid === R[11].id) {                        // the last opponent wakes up and the door locks behind you
     T.fightOn = true; const e = T.real;
@@ -8143,8 +8570,8 @@ function tutUpdate(dt) {
   } else if (rc.state !== 'idle') rc.state = 'idle';
   if (rc.t2 !== null && rid !== R[8].id) T.cmpT = 0;
   while (T.readT <= 0 && T.step < TUT.length - 1 && TUT[T.step].done(T)) {
-    T.popTitle = TUT[T.step].title; T.popT = 2.4; T.step++; T.stepT = 0; sfx('item', { vol: .5, fixed: true });
-    T.readT = TUT[T.step].done(T) ? 0 : 3;                 // a short pause so the new text can be read (nothing is waiting to skip it)
+    T.popTitle = TUT[T.step].title; T.popT = 2.4; T.step++; T.stepT = 0; sfx('item', { vol: .5, fixed: true }); sfx('kill_confirm', { vol: .35, fixed: true, rate: 1.3 }); FX.flash(P.x, P.y - 6, 70, '#c6d86a', .25); FX.rings.push({ x: P.x, y: P.y, r: 22, t: 0 });
+    T.readT = TUT[T.step].done(T) ? 0 : 1.4;               // a brief hands-off moment so the new text can be read; the world keeps running
   }
 }
 
@@ -8241,7 +8668,7 @@ function drawTutorialUI() {
   const h = grow * 2 + 27 + (lines.length + whyL.length + extra.length) * 9 + (st.keys.length ? 17 : 4);
   panel(ctx, x, y, w, h, { fill: '#140c1cee', edge: tu.readT > 0 && Math.floor(G.time * 4) % 2 ? '#ffd94a' : '#66637a' });
   const ty = y + grow;
-  if (tu.readT > 0) { ctx.fillStyle = '#ffd94a'; ctx.fillRect(x + 4, y + h - 3, Math.round((w - 8) * clamp(tu.readT / 3, 0, 1)), 1); }
+  if (tu.readT > 0) { ctx.fillStyle = '#ffd94a'; ctx.fillRect(x + 4, y + h - 3, Math.round((w - 8) * clamp(tu.readT / 1.4, 0, 1)), 1); }
   text(ctx, 'TUTORIAL', x + 7, ty + 6, '#8b8a9c');
   text(ctx, (tu.step + 1) + '/' + TUT.length, x + 7 + textW('TUTORIAL') + 6, ty + 6, '#8b8a9c');
   for (let i = 0; i < TUT.length; i++) { ctx.fillStyle = i < tu.step ? '#84b84c' : i === tu.step ? '#ffd94a' : '#45425a'; ctx.fillRect(x + w - 7 - (TUT.length - i) * 6, ty + 8, 4, 3); }
@@ -8368,11 +8795,12 @@ function update(dt) {
   if (WIDE !== 1 && !(G.tut && G.mode === 'play')) setWide(1);
   if (G.ride) { updateRide(dt); return; }
   const L = G.level, P = G.player;
+  autosaveTick();
   if (P.lockerBan > 0) P.lockerBan -= dt;
+  if (P.ring) { P.ring.t -= dt; P.ring.r += (P.ring.R - P.ring.r) * Math.min(1, dt * 28); if (P.ring.t <= 0) P.ring = null; }
   for (const t of G.timers) { t.t -= dt; if (t.t <= 0) { t.done = true; t.fn(); } }
   G.timers = G.timers.filter(t => !t.done);
   if (G.exCut) { updateExCut(dt); return; }
-  if (G.tut && G.tut.readT > 0) { G.tut.readT -= dt; G.tut.popT -= dt; G.tut.t += dt; FX.update(dt); return; }   // tutorial: the world stands still while the new text is read
   if (G.bossIntro > 0) G.bossIntro -= dt; else G.introCam = false;
   G.floorCard -= dt;
   if (G.lastKill && (G.lastKill.t -= dt) <= 0) G.lastKill = null;
@@ -8380,7 +8808,14 @@ function update(dt) {
   if (G.cut) updateCut(dt);
   if (G.ent) updateEnt(dt);
   if (G.run && !P.dead) G.run.time += dt;
-  if (!(G.bossIntro > 0) && !G.cut && !G.ent) updatePlayer(dt);
+  if (!(G.bossIntro > 0) && !G.cut && !G.ent) {
+    if (G.tut && G.tut.readT > 0) {                // a new lesson: the world goes on, you just cannot move or shoot for a moment
+      P.invuln = Math.max(P.invuln, .15);
+      const sv = { keys: input.keys, pressed: input.pressed, down: input.down, rdown: input.rdown, clicked: input.clicked, rclicked: input.rclicked, wheel: input.wheel };
+      input.keys = new Set(); input.pressed = new Set(); input.down = input.rdown = input.clicked = input.rclicked = false; input.wheel = 0;
+      try { updatePlayer(dt); } finally { Object.assign(input, sv); }
+    } else updatePlayer(dt);
+  }
   if (G.level !== L || UI.screen) return;           // interaction changed scene
   G.playerLit = lightAt(P.x, P.y) > 0;
   for (const e of G.enemies) updateEnemy(e, dt);
@@ -8400,9 +8835,14 @@ function update(dt) {
   if (revealT <= 0 && G.mode === 'play') { revealT = .12; revealRooms(); }
   if (G.mode === 'base' && G.dummy) {
     const dm = G.dummy;
-    dm.hits = dm.hits.filter(h => G.time - h.t < 3);
-    const total = dm.hits.reduce((s, h) => s + h.d, 0);
-    dm.dps = dm.hits.length > 1 ? total / Math.max(1, G.time - dm.hits[0].t) : 0;
+    dm.hits = dm.hits.filter(h => G.time - h.t < 2.5);
+    // a real rate: pellets of one blast count as one shot, and n shots span n gaps (so a quick burst is not inflated, nor a pause counted as damage)
+    const shots = [];
+    for (const h of dm.hits) { const c = shots[shots.length - 1]; if (c && h.t - c.t < .06) c.d += h.d; else shots.push({ t: h.t, d: h.d }); }
+    if (shots.length > 1) {
+      const span = shots[shots.length - 1].t - shots[0].t, n = shots.length;
+      dm.dps = shots.reduce((q, c) => q + c.d, 0) / Math.max(.2, span * n / (n - 1));
+    } else dm.dps = 0;
   }
   if (P.plates === 1 && !P.dead && G.mode === 'play') { G.heartT = (G.heartT || 0) - dt; if (G.heartT <= 0) { G.heartT = 1.05; sfx('heartbeat', { fixed: true, vol: .7 }); } }
   Audio2.listener.x = P.x; Audio2.listener.y = P.y;
@@ -8475,7 +8915,7 @@ function frame(t) {
   if (input.pressed.has('Escape') || input.pressed.has('KeyP')) {
     if ((UI.screen === 'computer' || UI.screen === 'phone') && UI.app) UI.app = null;
     else if (UI.screen && !['title', 'dead', 'victory', 'unlock'].includes(UI.screen)) UI.close();
-    else if (!UI.screen && (G.mode === 'play' || G.mode === 'base') && !G.player.dead) UI.open('pause');
+    else if (!UI.screen && !G.ride && (G.mode === 'play' || G.mode === 'base') && !G.player.dead) UI.open('pause');
     input.pressed.delete('Escape'); input.pressed.delete('KeyP');
   } else if (UI.screen && input.pressed.has('KeyE') && ['bench', 'computer', 'shop', 'ward'].includes(UI.screen)) { UI.close(); input.pressed.delete('KeyE'); }
   G.toasts.forEach(x => x.t -= real); G.toasts = G.toasts.filter(x => x.t > 0);
@@ -8505,8 +8945,19 @@ function frame(t) {
 }
 
 window.onFirstGesture = () => { Audio2.init(); };
-window.addEventListener('keydown', () => Audio2.init(), { once: true });
-window.onFocusLost = () => { if (!UI.screen && (G.mode === 'play' || G.mode === 'base') && G.player && !G.player.dead && !G.bot) UI.open('pause'); };
+// browsers keep sound locked until the player does something: try at once (works if the page was already used), then unlock on the very first
+// key, press, release, touch or wheel, whichever comes first, and keep trying until the audio context is really running
+{
+  const evs = ['keydown', 'pointerdown', 'mousedown', 'mouseup', 'touchstart', 'click', 'wheel'];
+  const unlock = () => {
+    Audio2.init();
+    if (Audio2.ac && Audio2.ac.state === 'running') { for (const ev of evs) window.removeEventListener(ev, unlock, true); }
+    else if (Audio2.ac) Audio2.ac.resume().then(() => { if (Audio2.wanted) Audio2.playLoop(Audio2.wanted); }).catch(() => {});
+  };
+  for (const ev of evs) window.addEventListener(ev, unlock, true);
+  try { Audio2.init(); } catch (e) {}
+}
+window.onFocusLost = () => { if (SAVE.settings.autopause !== false && !G.ride && !UI.screen && (G.mode === 'play' || G.mode === 'base') && G.player && !G.player.dead && !G.bot) UI.open('pause'); };
 
 loadSave();
 Audio2.vol = SAVE.settings.vol; Audio2.amb = SAVE.settings.amb;
