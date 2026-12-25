@@ -3151,7 +3151,14 @@ function updateBullets(dt) {
       if (best !== null) { const na = ang + clamp(best, -9 * dt, 9 * dt); b.vx = Math.cos(na) * sp; b.vy = Math.sin(na) * sp; }
     }
     if (b.owner === 'p' && !b.dead) scareFromBullet(b, dt);
-    if (b.owner === 'e' && !b.dead) { const PL = G.player; if (PL.moving && !PL.dead && Math.hypot(b.x - PL.x, b.y - PL.y) < 16) b.nm = true; }
+    if (b.owner === 'e' && !b.dead) {
+      const PL = G.player, dd = Math.hypot(b.x - PL.x, b.y - PL.y);
+      if (PL.moving && !PL.dead && dd < 16) b.nm = true;
+      if (!PL.dead && !b.nmFx && dd < 9 && !G.tut && !G.cut) {
+        b.nmFx = true; sfx('dash', { vol: .22, rate: 1.9, fixed: true });
+        if (PL.plates === 1 && G.time - (G.nmSlowT || -9) > 3) { G.nmSlowT = G.time; G.slowmo = Math.max(G.slowmo || 0, .14); }
+      }
+    }
     let remaining = dt, guard = 0;
     while (remaining > 1e-6 && !b.dead && guard++ < (b.awm ? 48 : 4)) {
       // AWM: it is marched in short steps so that the time it spends inside an object can be tripled (it flies at a third of its speed in there)
@@ -3218,7 +3225,7 @@ function updateBullets(dt) {
         for (const e of G.enemies) if (!e.dead) test(e, e.hitR || 5.5);
         if (G.dummy) test(G.dummy, 7);
         if (G.tut) for (const d of G.tut.dummies) test(d, 6);
-      } else if (!G.player.dead) test(G.player, 4.2);
+      } else if (!G.player.dead) test(G.player, G.player.plates === 1 && !(G.player.shield > 0) ? 3.6 : 4.2);
       hits.sort((a, c) => a.t - c.t);
       let stopped = null;
       for (const h of hits) {
@@ -3575,7 +3582,7 @@ function explode(x, y, radius, owner, opt = {}) {
   const P = G.player;
   if (!P.dead && !has('blast') && !P.hidden) {
     const d = dist(x, y, P.x, P.y);
-    if (d < radius * .9 && (!opt.volatile || d < 14) && (d < radius * .35 || !blocked(P.x, P.y))) hurtPlayer(Math.atan2(P.y - y, P.x - x), 'explosion');
+    if (d < radius * .86 && (!opt.volatile || d < 14) && (d < radius * .35 || !blocked(P.x, P.y))) hurtPlayer(Math.atan2(P.y - y, P.x - x), 'explosion');
   }
   for (const p of L.props) {
     if (p.dead) continue;
@@ -3695,6 +3702,20 @@ function swapWeapon(to) {
   sfx('swap', { vol: .7 });
 }
 
+function aimNudge(P, w, s) {
+  if (w.id === 'sniper' || P.ads > .3 || (s.pellets || 1) > 1) return P.aim;
+  let best = null, bp = 1e9;
+  for (const e of G.enemies) {
+    if (e.dead || e.tutDummy) continue;
+    const d = dist(P.x, P.y, e.x, e.y);
+    if (d < 24 || d > 260 || !G.level.canSee(P.x, P.y, e.x, e.y)) continue;
+    const off = angDiff(P.aim, Math.atan2(e.y - 4 - P.y, e.x - P.x));
+    const perp = Math.abs(Math.sin(off)) * d, r = e.hitR || 5.5;
+    if (Math.abs(off) < .2 && perp > r - .5 && perp < r + 3.5 && perp < bp) { bp = perp; best = { off, d, r }; }
+  }
+  if (!best) return P.aim;
+  return P.aim + Math.sign(best.off) * Math.min(.035, Math.abs(best.off), (bp - (best.r - 1)) / best.d);
+}
 function tryFire() {
   const P = G.player, w = curWeapon(), s = wstat(w, true);
   if (w.id === 'fists') return false;
@@ -3715,7 +3736,7 @@ function tryFire() {
   if (has('overdrive') && P.shotCount % 8 === 0) { opt.od = true; FX.flash(P.x + Math.cos(P.aim) * 10, P.y - 6, 70, '#ffe070', .12); }
   if (has('lastround') && w.ammo === 0) opt.dmgMul *= 1 + 2 * cnt('lastround');
   if (P.quickShot) { opt.dmgMul *= 2; P.quickShot = false; }
-  fireBullets(P.x, P.y, P.aim, s, 'p', opt);
+  fireBullets(P.x, P.y, aimNudge(P, w, s), s, 'p', opt);
   if (has('twin') && Math.random() < Math.min(.6, .18 * cnt('twin'))) fireBullets(P.x, P.y, P.aim + (Math.random() - .5) * .07, s, 'p', Object.assign({}, opt, { extraSpread: .02 }));
   sfx(s.snd, { vol: s.supp ? .75 : 1 });
   // the shot shoves you back a little; 18 is the decay rate below, so the slide totals `kick` pixels
@@ -3765,10 +3786,31 @@ function healPlayer(n) {
   sfx('heal');
 }
 
+// 'Phew': a dash pressed within a blink of being hit (and not killed) counts as having been in time, the plate comes back
+function cornerNudge(P, px0, py0, dx, dy) {
+  const ax = Math.abs(dy) > Math.abs(dx) * 3 ? 1 : Math.abs(dx) > Math.abs(dy) * 3 ? 0 : -1;
+  if (ax < 0) return;
+  const got = ax ? P.y - py0 : P.x - px0, want = ax ? dy : dx;
+  if (Math.abs(got) > Math.abs(want) * .5) return;
+  for (const n of [1, 2, 3]) for (const sg of [-1, 1]) {
+    const tmp = { x: px0 + (ax ? sg * n : 0), y: py0 + (ax ? 0 : sg * n) };
+    if (!G.level.move(tmp, dx, dy, P.r) && Math.abs(ax ? tmp.y - py0 : tmp.x - px0) >= Math.abs(want) * .9) { P.x = tmp.x; P.y = tmp.y; return; }
+  }
+}
+function lateDodge() {
+  const h = G.lastHit, P = G.player;
+  G.lastHit = null;
+  if (!h || G.tut || P.dead || G.time - h.t > .08 || G.time < h.t) return;
+  if (h.shield) P.shield = (P.shield || 0) + 1; else { P.plates = h.plates; if (G.run) G.run.stats.hitsTaken = Math.max(0, G.run.stats.hitsTaken - 1); }
+  P.hurtT = 0; G.damageFlash = 0; G.hitstop = 0; G.awmStreak = h.streak;
+  FX.popup(P.x, P.y - 24, 'CLOSE!', '#b8ecf0'); FX.flash(P.x, P.y - 6, 56, '#fff4de', .18); sfx('ui_move', { vol: .5, rate: 1.7, fixed: true });
+}
 function hurtPlayer(ang, src) {
   const P = G.player;
   if (P.dead || P.invuln > 0 || G.godmode) return;
+  const prev = { plates: P.plates, shield: P.shield > 0, streak: G.awmStreak };
   P.invuln = .75 + 1.5 * cnt('painkiller'); P.hurtT = .35; G.awmStreak = 0;
+  G.lastHit = src === 'explosion' || src === 'crush' ? null : { t: G.time, plates: prev.plates, shield: prev.shield, streak: prev.streak };
   if (src !== 'crush' && ang !== undefined) (G.hitDirs || (G.hitDirs = [])).push({ a: ang + Math.PI, at: G.time, c: P.shield > 0 ? '#63b6d6' : '#ff4a3a' });   // where the hit came from
   if (P.shield > 0) {                              // blue plates (stackable) soak hits before the real ones
     P.shield--; sfx('shield_break'); G.damageFlash = .2; G.hitstop = .06;
@@ -3785,6 +3827,7 @@ function hurtPlayer(ang, src) {
   G.lastStand = null;
   if (P.plates === 1 && has('panic')) panicBurst();
   if (P.plates > 0) return;                        // 0 plates = dead
+  G.lastHit = null;
   if (has('ricoheal')) { G.run.items.ricoheal = cnt('ricoheal') - 1; P.plates = 1; P.invuln = 2; sfx('item'); return; }
   P.dead = true; P.deadT = 0;
   const foe = BOSSES[src] || ENEMIES[src];
@@ -3860,7 +3903,8 @@ function takedownTarget() {
     if (!G.level.canSee(P.x, P.y, e.x, e.y)) continue;                // never through a wall or a closed door
     if (grip) { if (G.level.canSee(P.x, P.y, e.x, e.y)) return e; continue; }
     const behind = Math.abs(angDiff(e.face, Math.atan2(P.y - e.y, P.x - e.x))) > 1.75;
-    if (behind || e.stunT > 0) return e;
+    if (behind) e.backT = G.time;
+    if (behind || e.stunT > 0 || G.time - (e.backT === undefined ? -9 : e.backT) < .14) return e;
   }
   return null;
 }
@@ -4072,9 +4116,11 @@ function updatePlayer(dt) {
   if (input.pressed.has('KeyF')) { const t = takedownTarget(); if (t && G.mode !== 'base') doTakedown(t); }
   if (P.hidden) { P.moving = false; return; }
 
-  if (input.pressed.has('Space') && P.dashCd <= 0 && !tutDashLocked()) {
+  if (input.pressed.has('Space')) P.dashBuf = .12; else P.dashBuf = Math.max(0, (P.dashBuf || 0) - dt);      // pressed a hair before it is ready: it goes off the moment it is
+  if (P.dashBuf > 0 && P.dashCd <= 0 && !tutDashLocked()) {
+    P.dashBuf = 0;
     P.dashX = P.moving ? mx : Math.cos(P.aim); P.dashY = P.moving ? my : Math.sin(P.aim);
-    P.dashT = .15; P.dashInv = .12; P.dashCd = .95 * Math.pow(.58, cnt('adrenaline'));
+    P.dashT = .15; P.dashInv = .15; P.dashCd = .95 * Math.pow(.58, cnt('adrenaline'));
     sfx('dash', { vol: .7 }); makeNoise(P.x, P.y, 45 * Math.max(.1, 1 - .05 * clothN(1)), 'step'); if (G.tut) G.tut.race.dashes++;
   }
   let speed = P.sneaking ? 42 : 82;
@@ -4101,7 +4147,8 @@ function updatePlayer(dt) {
       }
     }
     const px0 = P.x, py0 = P.y;
-    L.move(P, vx * dt, vy * dt);
+    const bumped = L.move(P, vx * dt, vy * dt);
+    if (bumped && !dashing) cornerNudge(P, px0, py0, vx * dt, vy * dt);
     if (dashing) for (const e of G.enemies) {      // a dash is no way through a body: it stops dead against him, he does not even notice, and you do not slide round
       if (e.dead) continue;
       const em = e.r + P.r + 1;
@@ -4266,9 +4313,10 @@ function alertEnemy(e, x, y) {
 
 function enterCombat(e) {
   if (e.state === 'combat' || e.boss) return;
+  const wasCalm = !e.alerted;
   const slow = (e.alerted ? .4 : 1) * (G.run && G.run.floor === 0 && brMain() ? 1.45 : 1);   // the very first floor is forgiving
   e.state = 'combat'; e.meter = 1; e.lostT = 0; e.alerted = true; e.path = null;
-  e.reactT = e.def.react * slow * (.85 + Math.random() * .3);
+  e.reactT = e.def.react * slow * (.85 + Math.random() * .3) + (wasCalm ? .06 : 0);
   setIcon(e, 'ic_alert', 1.1);
   bark(e, e.def.silent ? 'huh' : 'alert' + (1 + (Math.random() * 2 | 0)), .8, .45);
   G.run.stats.spotted++;
@@ -4464,7 +4512,7 @@ function combat(e, dt) {
     if (e.swingT > 0) {
       e.swingT -= dt;
       if (def.lunge) { e.moving = true; step(e, Math.cos(e.swingA) * 150, Math.sin(e.swingA) * 150, dt); }
-      if (e.swingT <= 0) { if (dist(e.x, e.y, P.x, P.y) < (def.reach || 17) + 6 && !P.dead && P.dashInv <= 0) hurtPlayer(toT, e.type); sfx('throw', { x: e.x, y: e.y, rate: def.lunge ? .5 : .7 }); e.burstCd = def.cd || .55; }
+      if (e.swingT <= 0) { if (dist(e.x, e.y, P.x, P.y) < (def.reach || 17) + 4 && !P.dead && P.dashInv <= 0) hurtPlayer(toT, e.type); sfx('throw', { x: e.x, y: e.y, rate: def.lunge ? .5 : .7 }); e.burstCd = def.cd || .55; }
       return;
     }
     e.burstCd -= dt; e.reactT -= dt;
