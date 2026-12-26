@@ -236,6 +236,7 @@ function extendAtlas(img) {
     const e2 = put(v + '_x', w, h, ax, ay); g.putImageData(id, e2[0], e2[1]);
   }
   icon('it_autosear', ['................', '................', '..Yy.Yy.Yy.Yy...', '..YY.YY.YY.YY...', '..YY.YY.YY.YY...', '..YY.YY.YY.YY...', '..oo.oo.oo.oo...', '..gggggggggggg..', '..gGGGGGGGGGGg..', '..gggggggggggg..', '................', '..G..G..G..G....', '................', '................', '................', '................'], null);
+  for (const [a, b] of [['exa1', 'deadeye'], ['exa2', 'bandolier'], ['exa3', 'twin'], ['exa4', 'whisper'], ['exa5', 'coldblood'], ['exa6', 'heartstop']]) ATLAS['it_' + a] = ATLAS['it_' + b];
   const gunP = (sp3, parts) => { for (const [x, y, w, h] of parts) px(sp3, x - 1, y - 1, w + 2, h + 2, '#140c1c'); for (const [x, y, w, h, c, hi] of parts) { px(sp3, x, y, w, h, c); if (hi) px(sp3, x, y, w, 1, hi); } };
   const dS = '#45425a', mS = '#8b8a9c', wD = '#6e4429', wL = '#8a5a32', sc = '#23222e', scH = '#3a3850', gl = '#63b6d6', bk = '#2c3340', bkH = '#6a7080', gn = '#4a5a3a', gnH = '#6a7a52';
   sp = put('w_svd', 38, 12, 11, 7, { muzzle: [26, -1], mag: [5, 2], fore: [11, -1] });
@@ -965,6 +966,7 @@ Object.assign(RU,{'Artifacts.exe':'Артефакты.exe','ARTIFACTS':'АРТЕ
 Object.assign(RU,{'WEARING':'НА ВАС','TAKE ONE':'ВЫБЕРИТЕ ОДНО','You can take only one.':'Можно взять только одно.','Hover over a square to see what it does.':'Наведите на квадрат, чтобы увидеть описание.','Click to wear.':'Нажмите, чтобы надеть.',': empty':': пусто'});
 Object.assign(RU,{'Loose Fittings':'Шаткие крепления','Falling objects appear twice as often. A fallen chandelier hits 2.5x wider.':'Падающие объекты встречаются вдвое чаще. Упавшая люстра бьёт в 2,5 раза шире.','Echo Ring':'Кольцо эха','Shots show how far they can be heard.':'Выстрел показывает, как далеко его слышно.','Support Strap':'Опорный ремень','Aiming slows your movement 50% less.':'Прицеливание замедляет вас на 50% меньше.','Comfy Boots':'Удобные ботинки','While you move, enemy bullets spread 15% wider.':'Пока вы идёте, пули врагов разлетаются на 15% шире.','Unfussy':'Неприхотливый','Clothing cabinets offer 4 items instead of 2.':'В шкафу с одеждой 4 вещи вместо 2.','Heads Up!':'Осторожно, сверху!','Kill 5 enemies with falling objects in total.':'Убейте 5 врагов падающими предметами.','Clean Sweep':'Чистая зачистка','Kill 5 enemies in a row with the AWM without taking damage.':'Убейте 5 врагов подряд из AWM, не получив урона.','Steady Stride':'Твёрдая походка','Kill 30 enemies while moving and aiming.':'Убейте 30 врагов, двигаясь и целясь.','Close Calls':'На волоске','Let 30 enemy bullets whistle past you while you move, without a hit.':'Пропустите мимо 30 вражеских пуль на ходу, не получив попадания.','Dressed to Kill':'Одет для убийства','Defeat Viper while wearing something in every clothing slot.':'Победите Гадюку, имея одежду в каждом слоте.'});
 Object.assign(RU,{'Auto Sear':'Автоспуск','All weapons become automatic. +2.0 shots per second on every semi-automatic weapon.':'Всё оружие становится автоматическим. +2,0 выстрела в секунду на каждое полуавтоматическое оружие.','Untouchable':'Неприкасаемый','Defeat every boss of the main floors without taking a single hit.':'Победите всех боссов основных этажей, ни разу не получив урон.'});
+Object.assign(RU,{'A boss is hunting you.':'Босс охотится за вами.','Dead Calm':'Мёртвый штиль','Weapons are perfectly accurate, even without aiming.':'Оружие стреляет идеально точно, даже без прицеливания.','Spare Round':'Запасной патрон','+1 ammo in every weapon.':'+1 патрон в каждом оружии.','Pistol Swap':'Обмен пистолетов','Any pistol that drops is replaced by another random weapon.':'Любой выпавший пистолет заменяется другим случайным оружием.','Muffled Drops':'Тихие трофеи','Dropped weapons have a 75% chance of coming with a suppressor.':'Выпавшее оружие с шансом 75% идёт с глушителем.','Cold Hearts':'Холодные сердца','Enemies ignore the deaths of their comrades.':'Враги не замечают смерти своих товарищей.','Bad Blood':'Кровная вражда','Bosses hate you.':'Боссы ненавидят вас.'});
 Object.assign(RU,{'SVD Dragunov':'СВД «Драгунов»','VSS Vintorez':'ВСС «Винторез»','M24 SWS':'M24 SWS','Barrett M82A1':'Barrett M82A1','SV-98':'СВ-98',
 'Semi-auto marksman rifle. Fast follow-up shots.':'Самозарядная снайперская винтовка. Быстрые повторные выстрелы.','Built-in suppressor. Nearly silent.':'Встроенный глушитель. Почти бесшумна.','Bolt-action. Quick to cycle. Shoots through cover.':'Затворная. Быстро перезаряжает затвор. Пробивает укрытия.','.50 BMG. Goes through cover and a target. Deafening.':'.50 BMG. Пробивает укрытия и цель насквозь. Оглушительна.','Fast bolt, match barrel. Shoots through cover.':'Быстрый затвор, матчевый ствол. Пробивает укрытия.',
 'Shield Breaker':'Щитолом','Pierce a shield with a sniper shot.':'Пробейте щит снайперским выстрелом.','SVD, VSS, M24 and M82A1 can replace the AWM':'СВД, ВСС, M24 и M82A1 могут заменять АВМ','Handcuffs; SV-98 in red crates':'Наручники; СВ-98 в красных ящиках'});
@@ -1534,6 +1536,12 @@ const ITEMS = {
   longarm:     { name: 'Long Arm', desc: 'Bullets gain damage the farther they travel, up to +50%.' },
   tactical:    { name: 'Tactical Reload', desc: 'Reloading a non-empty magazine is 45% faster.' },
   hairtrigger: { name: 'Hair Trigger', desc: 'Semi-autos fire 25% faster.' },
+  exa1:        { name: 'Dead Calm', desc: 'Weapons are perfectly accurate, even without aiming.' },
+  exa2:        { name: 'Spare Round', desc: '+1 ammo in every weapon.' },
+  exa3:        { name: 'Pistol Swap', desc: 'Any pistol that drops is replaced by another random weapon.' },
+  exa4:        { name: 'Muffled Drops', desc: 'Dropped weapons have a 75% chance of coming with a suppressor.' },
+  exa5:        { name: 'Cold Hearts', desc: 'Enemies ignore the deaths of their comrades.' },
+  exa6:        { name: 'Bad Blood', desc: 'Bosses hate you.' },
   autosear:    { name: 'Auto Sear', desc: 'All weapons become automatic. +2.0 shots per second on every semi-automatic weapon.' },
   rhythm:      { name: 'Reload Rhythm', desc: 'Each kill speeds up your next reload by 10% (max 50%).' },
   chambered:   { name: 'Chambered Round', desc: 'A magazine that got a kill grows by 1 after you empty it.' },
@@ -2578,7 +2586,7 @@ function genFloor(floorNo, seed) {
     for (let i = first, n = rng.chance(.45) ? 3 : 2; i < n; i++) { const p = placeIn(i === 0 ? far.slice(0, 3) : pickRooms(), 'wcrate', 'any', A ? redX : { loot: true }); if (p) L.crates.push(p); }
   }
   L.pedestals = [];
-  const nPed = X ? 0 : keyFloor ? 2 : rng.chance(.05) ? 2 : 1;   // one artifact per floor, 5% for a second. With the Strange Key unlocked, floor 5 has exactly two: one normal, one the key
+  const nPed = X ? (floorNo % 2 === 1 ? 1 : 0) : keyFloor ? 2 : rng.chance(.05) ? 2 : 1;   // one artifact per floor, 5% for a second. With the Strange Key unlocked, floor 5 has exactly two: one normal, one the key
   L.keyFloor = keyFloor;
   for (let i = 0; i < nPed; i++) { const p = placeIn(rng.shuffle(far.slice(Math.floor(far.length / 2) * i, i ? far.length : Math.ceil(far.length / 2))), 'pedestal', 'any', { loot: true }) || placeIn(pickRooms(), 'pedestal', 'any', { loot: true }); if (p) L.pedestals.push(p); }
   if (!L.props.some(q => q.kind === 'barrel_red')) placeIn(pickRooms(), 'barrel_red', 'any');   // every floor has at least one red barrel
@@ -3035,10 +3043,14 @@ const massOkR = (run, i) => !run.items[i] || (i !== 'massprod' && !!run.items.ma
 const massOk = i => massOkR(G.run, i);
 
 const EX_AMMO = { svd: 3, vss: 4, m24: 2, m82: 2, sv98: 2, p9: 2, magnum: 2, m18: 4, mp5: 5, uzi: 4, pump: 1, auto12: 1, ar15: 6, ak: 6, dmr: 3, sniper: 2, lmg: 8, fal: 5, harbinger: 6 };
-const exAmmo = id => EX_AMMO[id] || 3;
+const exAmmo = id => (EX_AMMO[id] || 3) + ((typeof G !== 'undefined' && G.run && G.run.items && G.run.items.exa2) || 0);
+const EX_ITEMS = ['exa1', 'exa2', 'exa3', 'exa4', 'exa5'];
 const FISTS = { id: 'fists', att: [], ammo: 0 };
-function makeWeapon(id, att = []) {
-  if (brX()) return { id, att: [], ammo: exAmmo(id), ex: true };
+function makeWeapon(id, att = [], keep = false) {
+  if (brX()) {
+    if (!keep && has('exa3') && /pistol|revolver/i.test(WEAPONS[id].cls)) { const ids = Object.keys(EX_AMMO).filter(k => WEAPONS[k] && !/pistol|revolver/i.test(WEAPONS[k].cls)); id = ids[Math.random() * ids.length | 0]; }
+    return { id, att: !keep && has('exa4') && Math.random() < .75 * Math.min(1, cnt('exa4')) ? ['supp'] : [], ammo: exAmmo(id), ex: true };
+  }
   const w = { id, att, ammo: 0 };
   w.ammo = wstat(w, true).mag;
   return w;
@@ -3081,6 +3093,8 @@ function wstat(w, isPlayer) {
     const b = WEAPONS[w.id];
     s.mag = exAmmo(w.id); s.supp = false; s.laser = false; s.snd = b.snd; s.noise = b.noise; s.delay = b.delay; s.dmg = b.dmg; s.reload = b.reload;
     s.spread = G.player && G.player.ads > .6 ? b.spread * 1.25 : b.spread * 3.5 + .07;
+    if (has('exa1')) s.spread = 0;
+    if (has('exa4') && w.att && w.att.includes('supp')) { s.supp = true; s.snd = 'gun_supp'; s.noise = b.noise * .27; }
   }
   return s;
 }
@@ -4770,6 +4784,7 @@ function startSearch(e) {
 }
 
 function checkCorpses(e) {
+  if (has('exa5')) return;
   for (const c of G.corpses) {
     if (c.seen.has(e)) continue;
     const d = dist(e.x, e.y, c.x, c.y);
@@ -5589,6 +5604,7 @@ function updateBoss(e, dt) {
 
 function bossDied(e) {
   const id = e.type;
+  if (e.exBoss) { sfx('explosion', { vol: .7 }); G.slowmo = 1; return; }
   sfx('explosion', { vol: .7 });
   G.run.stats.bosses.push(BOSSES[id].name);
   G.slowmo = 1.3;
@@ -7823,7 +7839,7 @@ function loadFloor(n, arena) {
   if (!brX()) for (const w of P.weapons) if (w) w.ammo = wstat(w, true).mag;       // in the ruins you have the one magazine you were given
   G.enemies = L.spawns.map(makeEnemy);
   if (!arena) {
-    const pool = rng.shuffle(unlockedItems().filter(i => massOkR(run, i)));
+    const pool = brX() ? rng.shuffle(EX_ITEMS.concat(n === 11 ? ['exa6'] : []).filter(i => !(run.items && run.items[i]))) : rng.shuffle(unlockedItems().filter(i => massOkR(run, i)));
     L.pedestals.forEach((p, i) => {
       if (L.keyFloor && i === L.pedestals.length - 1 && L.pedestals.length === 2) { G.pickups.push({ type: 'item', id: 'strangekey', x: p.x + 8, y: p.y + 8, t: 0, pedestal: p }); return; }
       if (has('twinpedestal') && pool[i * (1 + cnt('twinpedestal')) + cnt('twinpedestal')]) { const nOff = 1 + cnt('twinpedestal'); for (let k = 0; k < nOff; k++) G.pickups.push({ type: 'item', id: pool[i * nOff + k], x: p.x + 8 + (k - (nOff - 1) / 2) * 9, y: p.y + 8, t: 0, pedestal: p, group: 'ped' + i }); }
@@ -7988,13 +8004,13 @@ function setupExFinal() {
   G.corpses.push({ x: d.x, y: d.y, id: 'director', t: 99, flip: false, seen: new Set(), dying: true });
   for (let i = 0; i < 5; i++) FX.stamp('pool_blood', d.x + (Math.random() - .5) * 16, d.y + 1 + (Math.random() - .5) * 8, Math.random() < .5);
   const gx = d.x + 26, gy = d.y + 14;
-  G.pickups.push({ type: 'weapon', x: gx, y: gy, w: makeWeapon('p9'), t: 0, finalGun: true });
+  G.pickups.push({ type: 'weapon', x: gx, y: gy, w: makeWeapon('p9', [], true), t: 0, finalGun: true });
   toast('The Director. Alive, barely. A pistol lies on the floor.', '#ffd94a');
 }
 function startFinalCut(k) {
   const P = G.player, L = G.level, d = L.exDirector;
   k.dead = true; sfx('reload_in', { vol: .8 });
-  const w = makeWeapon('p9'); w.ammo = 1; w.ex = true; P.weapons = [w, null]; P.cur = 0; P.swapT = 0;
+  const w = makeWeapon('p9', [], true); w.ammo = 1; w.ex = true; P.weapons = [w, null]; P.cur = 0; P.swapT = 0;
   G.exCut = { mode: 'final', t: 0, step: 0, zoomT: 1.25, cam: { x: (P.x + d.x) / 2, y: (P.y + d.y) / 2 } };
   P.moving = false; P.ads = 0; P.hidden = null;
 }
@@ -8269,6 +8285,16 @@ function useElevator() {
   }, from, toBoss ? liftLabel(f, true, br) : liftLabel(f + 1, false, br));
 }
 
+function exBadBlood() {
+  const L = G.level, P = G.player; if (!L || L.arena) return;
+  const ids = ['diesel', 'viper', 'warden', 'padrino', 'captain', 'chairman', 'oyabun'], id = ids[Math.random() * ids.length | 0];
+  let best = null, bd = 0;
+  for (let k = 0; k < 80; k++) { const x = (2 + Math.random() * (L.W - 4)) * TILE, y = (2 + Math.random() * (L.H - 4)) * TILE; if (L.solidAt(x, y)) continue; const d = dist(x, y, P.x, P.y); if (d > bd && d < 420) { bd = d; best = { x, y }; } }
+  if (!best) return;
+  const e = makeEnemy({ type: id, boss: true, x: best.x, y: best.y, face: 0 });
+  e.exBoss = true; e.alerted = true; e.state = 'combat'; e.meter = 1; e.lastSeen = { x: P.x, y: P.y };
+  G.enemies.push(e); toast('A boss is hunting you.', '#e8604c'); sfx('roar', { vol: .8 });
+}
 function takeItem(id) {
   const run = G.run, P = G.player;
   run.items[id] = cnt(id) + 1; run.gotItems = (run.gotItems || 0) + 1;
@@ -8276,6 +8302,8 @@ function takeItem(id) {
   if (!SAVE.seenItems[id]) { SAVE.seenItems[id] = true; persist(); }       // Artifacts.exe only reveals what you have held
   if (id === 'syndplate') { P.maxPlates = Math.min(6, P.maxPlates + 1); P.plates = Math.min(P.maxPlates, P.plates + 1); }
   if (id === 'bandolier') for (const w of P.weapons) if (w) w.ammo = wstat(w, true).mag;
+  if (id === 'exa2') for (const w of P.weapons) if (w) w.ammo++;
+  if (id === 'exa6') exBadBlood();
   sfx('item');
   toast(ITEMS[id].name + ': ' + ITEMS[id].desc, '#ffd94a');
 }
