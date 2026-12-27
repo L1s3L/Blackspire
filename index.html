@@ -864,8 +864,58 @@ function extendAtlas(img) {
       }
     }
   }
+  {  // ---- repaint of the weakest sprites
+    const O = '#140c1c', P = { k: O, w: '#f6f6f2', L: '#c8c8d0', g: '#8b8a9c', G: '#45425a', y: '#ffd94a', Y: '#d9a441', o: '#8a5a1e', n: '#8a5a32', N: '#5e3a1e', b: '#c23a3a', a: '#7a1a24', r: '#ff7a3a', s: '#e6b08a', S: '#b87a56', c: '#63b6d6' };
+    const paint = (name, rows) => { const a = ATLAS[name]; if (!a) return; g.clearRect(a[0], a[1], a[2], a[3]); rows.forEach((row, y) => [...row].forEach((ch, x) => { if (P[ch]) { g.fillStyle = P[ch]; g.fillRect(a[0] + x, a[1] + y, 1, 1); } })); };
+    // icons (flat shapes: the outline pass below finishes them)
+    paint('it_cuffs', ['................', '................', '...LLL.....LLL..', '..Lg.gL...Lg.gL.', '.Lg...gL.Lg...gL', '.L.....L.L.....L', '.L.....LLL.....L', '.Lg...gLgLg...gL', '..Lg.gL.g.Lg.gL.', '...LLL.....LLL..', '....G.......G...', '................']);
+    paint('it_quietarrow', ['................', '....nn..........', '....n.nn........', '....L...nn......', '....L.....nn....', 'ww..L......nn...', '.wwnLnnnnnnnLLw.', '..bNNNNNNNNNNLww', '.wwnLnnnnnnnLLw.', 'ww..L......nn...', '....L.....nn....', '....L...nn......', '....n.nn........', '....nn..........']);
+    paint('it_hairtrigger', ['................', '..LLLLLLLLLLLL..', '..LggggggggggG..', '..GGGGGGGGGGGG..', '....gggg........', '....ggg.ggg.....', '....gg...y.g....', '....gg..y..g....', '....gg..yy.g....', '....gg.ggggg....', '....GG..........', '...nnN..........', '...nnN..........', '...NNN..........']);
+    paint('ach_synkills', ['................', '......ss........', '...ss.ssSss.....', '...sS.sSssSss...', '...sS.sSssSsS...', '...sSssSssSsS...', '...sssssssSsS.ss', '...ssssssssssssS', '...ssssssssssSS.', '...SsssssssssS..', '....SssssssSS...', '.....cccccc.....', '.....cccccc.....']);
+    paint('ach_burnkills', ['................', '.......b........', '......bb........', '......brb...b...', '...b.brrb..bb...', '...bbbrrbb.rb...', '..brbrryrbbrb...', '..brrryyrrrrrb..', '.brrryyyyrrrrb..', '.brryyywyyrrrb..', '.brryywwwyyrrb..', '.abryywwwyyrba..', '..abryyyyyrba...', '...aabbbbbaa....']);
+    paint('ach_akonly', ['................', '................', '................', '..............g.', '.......gggggg.g.', 'nn.GGGGGGGGGGGGG', 'nnnGGGGGnnnGGGGg', 'Nnn.GGGGGNN.....', 'N...nG.GG.......', '....n..GGG......', '....N...GGG.....', '.........GG.....']);
+    // blades and clubs get the same dark outline as the guns
+    for (const n of ['w_knife', 'w_cleaver', 'w_shiv']) {
+      const a = ATLAS[n]; if (!a) continue;
+      const [sx, sy, w, h, ax, ay, meta] = a, src = g.getImageData(sx, sy, w, h).data, q = put(n, w + 2, h + 2, ax + 1, ay + 1, meta);
+      const on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && src[(y * w + x) * 4 + 3] > 100;
+      for (let y = -1; y <= h; y++) for (let x = -1; x <= w; x++) {
+        const i = (y * w + x) * 4;
+        if (on(x, y)) g.fillStyle = 'rgb(' + src[i] + ',' + src[i + 1] + ',' + src[i + 2] + ')';
+        else if (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1)) g.fillStyle = O;
+        else continue;
+        g.fillRect(q[0] + x + 1, q[1] + y + 1, 1, 1);
+      }
+    }
+    // props: painted in blocks, each block with its own outline
+    const prop = (name, fn) => { const a = ATLAS[name]; if (!a) return; g.clearRect(a[0], a[1], a[2], a[3]); fn((x, y, w, h, col) => { g.fillStyle = col; g.fillRect(a[0] + x, a[1] + y, w, h); }); };
+    prop('p_statue', R => {                               // a marble bust of the founder on a plinth
+      R(2, 31, 12, 3, O); R(3, 31, 10, 2, '#8b8a9c');
+      R(3, 20, 10, 12, O); R(4, 21, 8, 10, '#b4b4bf'); R(4, 21, 2, 10, '#dcdce0'); R(10, 21, 2, 10, '#8b8a9c'); R(6, 25, 4, 3, '#d9a441'); R(7, 26, 2, 1, '#8a5a1e');
+      R(2, 17, 12, 4, O); R(3, 18, 10, 2, '#dcdce0');
+      R(2, 11, 12, 7, O); R(3, 12, 10, 5, '#dcdce0'); R(10, 12, 3, 5, '#b4b4bf'); R(7, 12, 2, 4, '#8b8a9c'); R(6, 12, 1, 2, '#f6f6f2'); R(9, 12, 1, 2, '#f6f6f2');
+      R(5, 1, 6, 1, O); R(4, 2, 8, 9, O); R(5, 11, 6, 1, O);                 // rounded head
+      R(5, 2, 6, 9, '#e4e2ea'); R(10, 3, 1, 8, '#b4b4bf');
+      R(5, 2, 6, 2, '#8b8a9c'); R(5, 4, 1, 2, '#8b8a9c'); R(10, 4, 1, 2, '#66637a'); R(6, 2, 3, 1, '#b4b4bf');   // swept hair
+      R(6, 5, 1, 1, '#45425a'); R(9, 5, 1, 1, '#45425a'); R(7, 6, 2, 1, '#b4b4bf'); R(5, 8, 6, 1, '#8b8a9c'); R(6, 9, 4, 1, '#b4b4bf');   // eyes, nose, a big moustache
+      R(7, 12, 2, 3, '#45425a'); R(5, 12, 2, 2, '#f6f6f2'); R(9, 12, 2, 2, '#f6f6f2');   // collar and tie
+    });
+    prop('p_tank', R => {                                 // a specimen floating in green fluid
+      R(1, 0, 14, 30, O); R(2, 1, 12, 4, '#45425a'); R(2, 1, 12, 1, '#8b8a9c'); R(2, 24, 12, 5, '#45425a'); R(2, 24, 12, 1, '#8b8a9c'); R(4, 26, 2, 1, '#84e04c'); R(7, 26, 2, 1, '#ffd94a');
+      R(2, 5, 12, 19, '#3f9a88'); R(3, 6, 10, 17, '#57c8ae');
+      const d = '#1f5a48', m = '#2f7a62';
+      R(6, 8, 5, 5, d); R(7, 9, 3, 3, m); R(7, 10, 1, 1, '#d8ff8a'); R(9, 10, 1, 1, '#d8ff8a'); R(5, 13, 6, 3, d); R(4, 14, 1, 4, d); R(11, 14, 1, 3, d); R(6, 16, 4, 2, m); R(6, 18, 2, 3, d); R(9, 18, 1, 2, d); R(10, 20, 1, 1, d);
+      R(3, 6, 1, 17, '#c8fff0'); R(4, 6, 1, 6, '#c8fff0'); for (const [x, y] of [[11, 7], [12, 12], [5, 20], [11, 18], [4, 9]]) R(x, y, 1, 1, '#eafff8');
+    });
+    prop('p_exbutton', R => {
+      R(2, 21, 12, 3, O); R(3, 22, 10, 1, '#8b8a9c');
+      R(3, 10, 10, 12, O); R(4, 11, 8, 11, '#e4e2ea'); R(4, 11, 2, 11, '#ffffff'); R(10, 11, 2, 11, '#b4b4bf');
+      R(1, 7, 14, 5, O); R(2, 8, 12, 3, '#f6f6f2'); R(2, 10, 12, 1, '#b4b4bf');
+      R(4, 1, 8, 7, O); R(3, 3, 10, 4, O); R(5, 2, 6, 2, '#d2232a'); R(4, 4, 8, 3, '#d2232a'); R(4, 6, 8, 1, '#8a1218'); R(5, 3, 2, 2, '#ff8a8a');
+    });
+  }
   for (const k of Object.keys(ATLAS)) {                   // flat icons get the dark outline and light-from-top-left of the rest
-    if (!k.startsWith('it_')) continue;
+    if (!k.startsWith('it_') && !/^ach_(synkills|burnkills|akonly)$/.test(k)) continue;
     const [sx, sy, w, h] = ATLAS[k], id = g.getImageData(sx, sy, w, h), d = id.data, o = new Uint8ClampedArray(d);
     const on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && o[(y * w + x) * 4 + 3] > 100, dark = i => o[i] + o[i + 1] + o[i + 2] < 100;
     let edge = 0, lined = 0;
