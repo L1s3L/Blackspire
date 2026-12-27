@@ -763,9 +763,14 @@ function extendAtlas(img) {
     for (const red of ['', '_red']) {
       const shut = grab('p_wcrate' + red), open = grab('p_wcrate' + red + '_open'), glow = red ? '255,110,90' : '255,215,90';
       // the lid swings up on its back hinge: latch, crack of light, lifting, upright, leaning back
-      const lid = (top, hh) => {                        // underside of the raised lid: a plank frame
-        R(4, top, 24, hh, '#140c1c'); R(5, top + 1, 22, hh - 2, red ? '#7a1a24' : '#6e4429');
-        for (let x = 10; x < 26; x += 6) R(x, top + 1, 1, hh - 2, '#140c1c'); R(5, top + 1, 22, 1, red ? '#c23a3a' : '#b07c48');
+      const [rim, lit, dim, gold] = red ? ['#a8300c', '#e05a1c', '#5e1a06', '#ff3a3a'] : ['#5e5c30', '#8a8848', '#3a3a22', '#f2a92b'];
+      const lid = (top, hh) => {                        // inside of the raised lid: the chest's own steel shell, black foam, straps
+        R(5, top, 22, 1, '#140c1c'); R(4, top + 1, 24, hh - 1, '#140c1c');
+        R(5, top + 1, 22, hh - 2, rim); R(5, top + 1, 22, 1, lit); R(26, top + 2, 1, hh - 3, dim);
+        R(7, top + 3, 18, hh - 5, '#17141f');
+        for (let y = top + 3; y < top + hh - 2; y++) for (let x = 7 + (y & 1); x < 25; x += 2) R(x, y, 1, 1, '#2e2a3c');   // foam
+        for (const x of [10, 20]) { R(x, top + 3, 2, hh - 5, '#45425a'); R(x, top + Math.floor(hh / 2), 2, 2, gold); }   // straps and buckles
+        for (const x of [7, 22]) { R(x, top + hh - 1, 3, 2, '#140c1c'); R(x, top + hh - 1, 3, 1, '#c8c8d0'); }           // hinges
       };
       for (let i = 0; i < 8; i++) frame('a_crate' + red + '_' + i, 32, 36, 5, 21, () => {
         if (i < 2) { g.drawImage(shut, 4 + (i ? 0 : 1), 20); if (i) { R(6, 26, 20, 1, '#fff4de'); R(9, 25, 14, 1, 'rgba(' + glow + ',.8)'); } return; }
@@ -775,7 +780,7 @@ function extendAtlas(img) {
           R(6, 27 - up, 20, up, 'rgba(' + glow + ',.75)'); R(9, 27 - up + 1, 14, up - 1, 'rgba(255,250,225,.7)');
           g.drawImage(shut, 0, 0, 24, 7, 4, 20 - up, 24, i === 2 ? 7 : 5);
         } else {
-          lid(i === 4 ? 7 : 9, i === 4 ? 14 : 12);
+          lid(i === 4 ? 8 : 10, i === 4 ? 13 : 11);
           if (i < 7) for (let k = 0; k < 3; k++) R(8 + k * 3, 21 - (7 - i) * 3 + k * 2, 16 - k * 6, (7 - i) * 3 - k * 2, 'rgba(' + glow + ',' + (.14 + k * .08) + ')');
         }
       });
