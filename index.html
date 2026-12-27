@@ -762,11 +762,23 @@ function extendAtlas(img) {
     const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
     for (const red of ['', '_red']) {
       const shut = grab('p_wcrate' + red), open = grab('p_wcrate' + red + '_open'), glow = red ? '255,110,90' : '255,215,90';
-      [[1, 0, 1], [6, -.12, 2], [11, -.3, 3], [16, -.75, 3], [17, -1.5, 2], [0, 0, 1]].forEach(([up, rot, beam], i) => frame('a_crate' + red + '_' + i, 32, 36, 5, 21, () => {
+      // the lid swings up on its back hinge: latch, crack of light, lifting, upright, leaning back
+      const lid = (top, hh) => {                        // underside of the raised lid: a plank frame
+        R(4, top, 24, hh, '#140c1c'); R(5, top + 1, 22, hh - 2, red ? '#7a1a24' : '#6e4429');
+        for (let x = 10; x < 26; x += 6) R(x, top + 1, 1, hh - 2, '#140c1c'); R(5, top + 1, 22, 1, red ? '#c23a3a' : '#b07c48');
+      };
+      for (let i = 0; i < 8; i++) frame('a_crate' + red + '_' + i, 32, 36, 5, 21, () => {
+        if (i < 2) { g.drawImage(shut, 4 + (i ? 0 : 1), 20); if (i) { R(6, 26, 20, 1, '#fff4de'); R(9, 25, 14, 1, 'rgba(' + glow + ',.8)'); } return; }
         g.drawImage(open, 4, 20);
-        for (let k = 0; k < beam; k++) R(6 + k * 2, 25 - (i < 5 ? 6 + beam * 5 - k * 3 : 4), 20 - k * 4, i < 5 ? 6 + beam * 5 - k * 3 : 4, 'rgba(' + glow + ',' + (i === 5 ? .18 : .2 + k * .08) + ')');
-        if (i < 5) { g.translate(16, 24 - up); g.rotate(rot); if (i === 4) g.scale(1, .5); g.drawImage(shut, 0, 0, 24, 7, -12, -4, 24, 7); }
-      }));
+        if (i === 2 || i === 3) {                        // still in front: we see the top of the lid, its front edge rising
+          const up = i === 2 ? 4 : 9;
+          R(6, 27 - up, 20, up, 'rgba(' + glow + ',.75)'); R(9, 27 - up + 1, 14, up - 1, 'rgba(255,250,225,.7)');
+          g.drawImage(shut, 0, 0, 24, 7, 4, 20 - up, 24, i === 2 ? 7 : 5);
+        } else {
+          lid(i === 4 ? 7 : 9, i === 4 ? 14 : 12);
+          if (i < 7) for (let k = 0; k < 3; k++) R(8 + k * 3, 21 - (7 - i) * 3 + k * 2, 16 - k * 6, (7 - i) * 3 - k * 2, 'rgba(' + glow + ',' + (.14 + k * .08) + ')');
+        }
+      });
     }
     const lo = grab('p_elev'), lop = grab('p_elev_open');
     [0, 2, 5, 8, 11, 13].forEach((k, i) => frame('a_elev_' + i, 34, 24, 1, 7, () => {
@@ -1043,13 +1055,10 @@ function sprRot(g, name, x, y, ang, flipY, flash) {
 }
 
 // ---------------------------------------------------------------- language (en / ru)
-const LANG_KEY = 'blackspire_lang';
+const LANG_KEY = 'blackspire_lang_choice';   // only what the player picked in Options
 let LANG = null;
 try { LANG = localStorage.getItem(LANG_KEY); } catch (e) {}
-if (LANG !== 'ru' && LANG !== 'en') {
-  LANG = String((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase().startsWith('ru') ? 'ru' : 'en';
-  try { localStorage.setItem(LANG_KEY, LANG); } catch (e) {}
-}
+if (LANG !== 'ru') LANG = 'en';
 function applyPageLang() {
   document.documentElement.lang = LANG;
   const ru = LANG === 'ru', load = document.getElementById('loading'), touch = document.getElementById('touch');
@@ -2827,6 +2836,9 @@ function genFloor(floorNo, seed) {
     if (vert) { const c = rng.int(8, w - 9); split(x, y, c, h, depth + 1); split(x + c + 1, y, w - c - 1, h, depth + 1); }
     else { const c = rng.int(8, h - 9); split(x, y, w, c, depth + 1); split(x, y + c + 1, w, h - c - 1, depth + 1); }
   })(2, 2, FW - 4, FH - 4, 0);
+  // both lifts stand on the outer wall (a real shaft has no rooms behind it), so the top row needs two rooms
+  { const top = leaves.filter(r => r.y === 2);
+    if (top.length === 1 && top[0].w >= 17) { const r = top[0], c = rng.int(8, r.w - 9); leaves.splice(leaves.indexOf(r), 1, { x: r.x, y: r.y, w: c, h: r.h }, { x: r.x + c + 1, y: r.y, w: r.w - c - 1, h: r.h }); } }
   for (const r of leaves) L.carveRoom(r, def.floorsA);
 
   // adjacency
@@ -2838,7 +2850,11 @@ function genFloor(floorNo, seed) {
   const corners = L.rooms.filter(r => (r.x <= 2 || r.x + r.w >= FW - 2) && (r.y + r.h >= FH - 2));
   const corners4 = L.rooms.filter(r => (r.x <= 2 || r.x + r.w >= FW - 2) && (r.y <= 2 || r.y + r.h >= FH - 2));
   // floor 1: you always start in a corner, and the one weapon box is in the opposite corner
-  const start = main1 && corners4.length >= 2 ? rng.pick(corners4) : rng.pick(corners.length ? corners : L.rooms);
+  const top = L.rooms.filter(r => r.y === 2), topCorners = top.filter(r => r.x <= 2 || r.x + r.w >= FW - 2);
+  const start = rng.pick(topCorners.length ? topCorners : top);
+  const midX = r => r.x + r.w / 2;
+  const liftRoom = top.filter(r => r !== start).sort((a, b) => Math.abs(midX(b) - midX(start)) - Math.abs(midX(a) - midX(start)))[0];
+  const direct = e => (e.a === start.id && e.b === (liftRoom || start).id) || (e.b === start.id && e.a === (liftRoom || start).id);
   let oppRoom = null;
   if (main1) {
     const cands = corners4.length >= 2 ? corners4.filter(r => r !== start) : L.rooms.filter(r => r !== start);
@@ -2848,7 +2864,8 @@ function genFloor(floorNo, seed) {
   const linked = new Set([start.id]), links = [];
   rng.shuffle(adj);
   while (linked.size < L.rooms.length) {
-    const c = adj.find(e => linked.has(e.a) !== linked.has(e.b));
+    const open = e => linked.has(e.a) !== linked.has(e.b);
+    const c = adj.find(e => open(e) && !direct(e)) || adj.find(open);   // no door straight from one lift room to the other
     if (!c) break;
     linked.add(c.a); linked.add(c.b); links.push(c);
   }
@@ -2907,7 +2924,7 @@ function genFloor(floorNo, seed) {
     if (n >= 0 && depth[n] < 0) { depth[n] = depth[q[h]] + 1; q.push(n); }
   }
   L.rooms.forEach(r => r.depth = depth[r.id]);
-  const exitRoom = L.rooms.reduce((m, r) => (r.depth > m.depth || (r.depth === m.depth && r.w > m.w)) ? r : m, start);
+  const exitRoom = liftRoom || L.rooms.reduce((m, r) => (r.depth > m.depth || (r.depth === m.depth && r.w > m.w)) ? r : m, start);
 
   // themes
   const types = rng.shuffle(def.rooms.slice());
@@ -2969,7 +2986,7 @@ function genFloor(floorNo, seed) {
       if (room.y >= 4 && L.tiles[n1] === T_FLOOR && !L.doorAt[n1]) L.set(bx, room.y - 2, T_WALL);          // set() also refreshes the collision, so it is a real wall
       if (room.y >= 4 && L.tiles[n1] === T_WALL && L.tiles[n2] === T_FLOOR && !L.doorAt[n2]) L.set(bx, room.y - 3, T_WALL);
     }
-    for (let i = -1; i <= 2; i++) { reserve(x + i, room.y); reserve(x + i, room.y + 1); reserve(x + i, room.y - 2); reserve(x + i, room.y - 3); }   // and nothing is placed against the back of the lift, in the room behind the wall
+    for (let i = -1; i <= 2; i++) { reserve(x + i, room.y); reserve(x + i, room.y + 1); reserve(x + i, room.y + 2); reserve(x + i, room.y + 3); reserve(x + i, room.y - 2); reserve(x + i, room.y - 3); }   // and nothing is placed against the back of the lift, in the room behind the wall
     return { x: x * TILE, y: (room.y - 1) * TILE, cx: x * TILE + 16, cy: room.y * TILE + 6 };
   };
   const entry = northSlot(start);
@@ -4219,6 +4236,7 @@ function updatePickups(dt) {
   G.coinT = (G.coinT || 0) - dt; G.coinAccT = (G.coinAccT || 0) - dt;
   if (G.coinAcc && G.coinAccT <= 0) { FX.popup(P.x, P.y - 22, '+' + G.coinAcc, '#ffd94a'); G.coinAcc = 0; }
   for (const k of G.pickups) {
+    if (hiddenLoot(k)) continue;
     k.t += dt;
     if (k.type !== 'item' && !(k.type === 'coin' && k.pv)) unstick(k);       // a coin that is flying to you may cross cover: otherwise the unsticker fights the pull and it hangs by the wall forever
     if (k.type === 'coin') {
@@ -4631,6 +4649,7 @@ function interactTarget() {
   const seen = (x, y) => { const a = Math.atan2(P.y - y, P.x - x); return L.canSee(P.x, P.y, x + Math.cos(a) * 3, y + Math.sin(a) * 3); };
   const consider = (d, t, px, py) => { if (d < bd && seen(px === undefined ? t.x : px, py === undefined ? t.y + 14 : py)) { bd = d; best = t; } };
   for (const k of G.pickups) {
+    if (hiddenLoot(k)) continue;
     if (k.type === 'weapon') consider(dist(P.x, P.y, k.x, k.y), { type: 'weapon', k, label: 'Take ' + weaponLabel(k.w), x: k.x, y: k.y - 14 }, k.x, k.y);
     if (k.type === 'item') consider(dist(P.x, P.y, k.x, k.y) - 2, { type: 'item', k, label: ITEMS[k.id].name, x: k.x, y: k.y - 22 }, k.x, k.y);
   }
@@ -5824,11 +5843,11 @@ function drawCutNpc(c) {
   const n = c.npc, jk = n.jolt > 0 ? n.jolt / .16 : 0;
   const x = Math.round(n.x + Math.cos(n.joltA) * jk * jk * 4), y = Math.round(n.y + Math.sin(n.joltA) * jk * jk * 4);
   const flipDir = Math.cos(n.joltA) < 0;
-  if (n.mode === 'fall') { spr(ctx, 'c_thug_fall', x, y + 4, flipDir, c.t < 11.6); return; }
+  if (n.mode === 'fall') { spr(ctx, 'c_thug_fall', x, y + 4, flipDir); return; }
   if (n.mode === 'crawl') {
-    const sway = Math.sin(G.time * 7) * .06;
+    const pull = Math.sin(G.time * 7) > 0 ? 1 : 0;       // drags himself along on his side, a jerk at a time
     ctx.fillStyle = 'rgba(10,5,18,0.38)'; ctx.fillRect(x - 8, y + 2, 16, 3);
-    sprRot(ctx, "c_thug_dead", x, y + Math.round(Math.sin(G.time * 7)), Math.PI / 2 + sway, false);
+    spr(ctx, 'c_thug_dead', x + pull, y - pull, flipDir);
     return;
   }
   drawActor({ id: 'thug', x, y, face: n.face, moving: n.moving, anim: n.anim, wid: null, flash: jk > .5 });
@@ -6860,16 +6879,19 @@ function renderWorld() {
       if (k.type === 'coin') spr(ctx, 'coin' + [0, 1, 2, 1][Math.floor(k.t * 9) % 4], k.x, k.y - 2);
       else if (k.type === 'medkit' || k.type === 'shield') { const nm = k.type === 'shield' ? 'pk_shield' : 'medkit'; drawGlowBehind(nm, k.x, k.y - 3 + bob); spr(ctx, nm, k.x, k.y - 3 + bob); }
       else if (k.type === 'item') { if (k.mid) text(ctx, 'CHOOSE ONE', k.x, k.y + 14, '#ffd94a', { align: 'center' }); drawGlowBehind('it_' + k.id, k.x, k.y - 12 + bob); pcircle(ctx, k.x, k.y - 12 + bob, 10, 'rgba(255,220,120,0.55)', 3); spr(ctx, 'it_' + k.id, k.x, k.y - 12 + bob); drawGlowTint('it_' + k.id, k.x, k.y - 12 + bob); }
-      else if (!(k.showAt > G.time && k.showAt - G.time < 1)) {
-        ctx.fillStyle = 'rgba(10,5,18,0.3)'; ctx.fillRect(k.x - 8, k.y + 3, 16, 2);
-        drawGlowBehind('w_' + k.w.id, k.x - 4, k.y - 2 + bob);
-        const hop = k.hop && k.t < .8 ? -Math.sin(clamp((k.t - .3) / .5, 0, 1) * Math.PI) * 18 : 0;
-        spr(ctx, 'w_' + k.w.id, k.x - 4, k.y - 2 + bob + hop);
-        drawGlowTint('w_' + k.w.id, k.x - 4, k.y - 2 + bob + hop);
+      else if (!hiddenLoot(k)) {
+        const u = k.from ? clamp((G.time - k.showAt) / .4, 0, 1) : 1;
+        if (u < 1) spr(ctx, 'w_' + k.w.id, lerp(k.from.x, k.x, u) - 4, lerp(k.from.y, k.y - 2, u) - Math.sin(u * Math.PI) * 18);
+        else {
+          ctx.fillStyle = 'rgba(10,5,18,0.3)'; ctx.fillRect(k.x - 8, k.y + 3, 16, 2);
+          drawGlowBehind('w_' + k.w.id, k.x - 4, k.y - 2 + bob);
+          spr(ctx, 'w_' + k.w.id, k.x - 4, k.y - 2 + bob);
+          drawGlowTint('w_' + k.w.id, k.x - 4, k.y - 2 + bob);
+        }
       }
     }]);
   }
-  if (G.bdeath) { const d = G.bdeath, t = d.t, n = 'c_' + d.id + '_';
+  if (G.bdeath && G.bdeath.body.hidden) { const d = G.bdeath, t = d.t, n = 'c_' + d.id + '_';
     list.push([d.y, () => {
       if (t < .9) { const i = Math.floor(t / .18) % 2; spr(ctx, n + 'die' + i, d.x + (i ? 1 : -1), d.y, d.flip, t % .3 < .06); }
       else if (t < 2.3) spr(ctx, n + 'die' + (t < 1.15 ? 2 : t < 1.75 ? 3 : 4), d.x, d.y, d.flip);
@@ -7305,7 +7327,7 @@ function drawHUD() {
     }
     if (G.ent) { const h = Math.round(34 * clamp(G.ent.t / .5, 0, 1)); vignette(.5 * clamp(G.ent.t, 0, 1)); ctx.fillStyle = '#0b0712'; ctx.fillRect(0, 0, VW, h); ctx.fillRect(0, VH - h, VW, h); drawSkipHint(); }
     if (G.bdeath) { const t = G.bdeath.t, k = clamp(Math.min(t / .4, (3.6 - t) / .5), 0, 1), h = Math.round(34 * k); vignette(.6 * k); ctx.fillStyle = '#0b0712'; ctx.fillRect(0, 0, VW, h); ctx.fillRect(0, VH - h, VW, h);
-      if (t > 2.45) { const sx = Math.round((1 - clamp((t - 2.45) / .25, 0, 1)) * -VW); text(ctx, BOSSES[G.bdeath.id].name, VW / 2 + sx, VH - 30, '#8b8a9c', { align: 'center', scale: 2 }); ctx.fillStyle = '#e8604c'; ctx.fillRect(VW / 2 - 90 + sx, VH - 23, 180 * clamp((t - 2.75) / .3, 0, 1), 2); text(ctx, 'DOWN', VW / 2 - sx, VH - 11, '#e8604c', { align: 'center' }); } }
+      if (t > 2.45) { const sx = Math.round((1 - clamp((t - 2.45) / .25, 0, 1)) * -VW); text(ctx, BOSSES[G.bdeath.id].name, VW / 2 + sx, VH - 30, '#8b8a9c', { align: 'center', scale: 2 }); ctx.fillStyle = '#e8604c'; ctx.fillRect(VW / 2 - 90 + sx, VH - 17, 180 * clamp((t - 2.75) / .3, 0, 1), 2); text(ctx, 'DOWN', VW / 2 - sx, VH - 8, '#e8604c', { align: 'center' }); } }
     if (G.bossIntro > 0) {
       const b = G.enemies.find(e => e.boss);
       if (b) {
@@ -9060,6 +9082,14 @@ function takeItem(id) {
   toast(ITEMS[id].name + ': ' + ITEMS[id].desc, '#ffd94a');
 }
 
+const hiddenLoot = k => k.showAt > G.time && k.showAt - G.time < 1;   // still inside its crate
+function crateOpens(p, loot) {
+  const red = !!p.red, base = red ? 'a_crate_red_' : 'a_crate_';
+  p.sprite = base + '7'; p.animUntil = G.time + .56; addAnim(base, 8, p.x, p.y, .07);
+  const ox = p.x + p.w / 2, oy = p.y + p.h / 2, gold = red ? '#ff5a4a' : '#ffd94a';
+  for (const k of loot) { k.from = { x: ox + 4, y: oy - 2 }; k.showAt = G.time + .34; }
+  G.timers.push({ t: .3, fn: () => { FX.burst(ox, oy - 6, [gold, '#fff4de'], 10, { v: 30, up: 40, g: -40, life: .6 }); sfx('reload_out', { rate: 1.3 }); } });
+}
 function openCrate(p) {
   const rng = rnd;
   const pool = brX() ? Object.keys(EX_AMMO).filter(id => WEAPONS[id]) : p.red ? AWEAPONS.concat(SAVE.unlocks.includes('captain') ? ['sv98'] : []) : unlockedWeapons();
@@ -9085,12 +9115,8 @@ function openCrate(p) {
     G.pickups.push({ type: 'weapon', x: p.x + p.w / 2 + dx, y: p.y + p.h + 6, w, t: 0 });
     SAVE.weapons[w.id] = true;
   }
-  p.kind = 'wcrate_open'; p.sprite = p.red ? 'p_wcrate_red_open' : 'p_wcrate_open';
-  { const ox = p.x + p.w / 2, oy = p.y + p.h / 2, gold = p.red ? ['#ff5a4a', '#ff9a8a', '#fff4de'] : ['#ffd94a', '#f2a92b', '#fff4de'];
-    FX.burst(ox, oy, ['#b07c48', '#8a5a32', '#6e4429', '#c08850'], 16, { v: 90, up: 90, w: 3, h: 1, life: .8 }); FX.burst(ox, oy, p.red ? ['#c23a3a', '#7a1a24'] : ['#8a5a32'], 2, { v: 40, up: 130, z: 10, w: 9, h: 3, life: .9 });   // the lid jumps off
-    FX.burst(ox, oy - 4, gold, 26, { v: 45, up: 40, g: -55, life: .9 }); FX.rings.push({ x: ox, y: oy, r: 26, t: 0 }); FX.flash(ox, oy, 80, gold[0], .3);
-    p.animUntil = G.time + .54; addAnim(p.red ? 'a_crate_red_' : 'a_crate_', 6, p.x, p.y, .09);
-    for (const k of G.pickups.slice(-nCr)) { k.hop = true; k.showAt = G.time + .3; } }
+  p.kind = 'wcrate_open';
+  crateOpens(p, G.pickups.slice(-nCr));
   if (G.run.floor > 0 && !G.tut && !G.spotted && !G.level.props.some(q => q.kind === 'wcrate')) grantUnlock('ghostcrates');
   if (p.red) bumpProg('redcrates', 1);
   if (has('contraband')) dropCoins(p.x + p.w / 2, p.y + p.h + 8, 6 * cnt('contraband'));
@@ -9401,7 +9427,7 @@ function finishTutorial(skipped) {
 
 function tutOpenCrate(p) {
   G.pickups.push({ type: 'weapon', x: p.x + p.w / 2, y: p.y + p.h + 6, w: makeWeapon('p9'), t: 0 });
-  p.kind = 'wcrate_open'; p.sprite = 'p_wcrate_open';
+  p.kind = 'wcrate_open'; crateOpens(p, G.pickups.slice(-1));
   sfx('door', { rate: 1.5 }); sfx('reload_out');
 }
 
