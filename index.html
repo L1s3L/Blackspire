@@ -27,7 +27,7 @@
      - when the last number reaches 50:     it becomes 0 and the second number +1
    Change GAME_VERSION below in the same edit as the update itself.
    ===================================================================== */
-const GAME_VERSION = 'v1.4.15';
+const GAME_VERSION = 'v1.9.19';
 
 (() => {
 'use strict';
@@ -167,6 +167,21 @@ function extendAtlas(img) {
   px(sp, 0, 3, 6, 2, '#6e4429'); px(sp, 0, 3, 6, 1, '#8a5a32'); px(sp, 6, 1, 10, 6, '#8b8a9c'); px(sp, 6, 1, 10, 2, '#c8c8d0'); px(sp, 15, 1, 1, 6, '#f6f6f2'); px(sp, 6, 6, 10, 1, '#45425a'); px(sp, 12, 3, 2, 2, '#140c1c');
   const P = { a: '#5a1620', b: '#c23a3a', h: '#e8604c', w: '#f6f6f2', y: '#ffd94a', Y: '#d9a441', o: '#8a5a1e', k: '#140c1c', n: '#8a5a32', N: '#5e3a1e', g: '#8b8a9c', G: '#45425a', c: '#63b6d6', m: '#c85ec0', s: '#d9996e', S: '#a86a4a', r: '#e8604c', l: '#84e04c', L: '#c8c8d0' };
   const icon = (name, rows, extra) => { const sp2 = put(name, 16, 16, 8, 8); grid(sp2, rows, P); if (extra) extra(sp2); return sp2; };
+  {
+    const art = (name, draw) => { const q = put(name, 16, 16, 8, 8), R = (x, y, w, h, c) => px(q, x, y, w, h, c); draw(R); };
+    art('it_friendlyfire', R => {                      // one round turning back on itself
+      for (const [x, y, w, h] of [[3, 3, 9, 4], [10, 3, 4, 10], [5, 10, 9, 4], [2, 9, 6, 6]]) R(x, y, w, h, '#140c1c');
+      R(4, 4, 8, 2, '#e8604c'); R(11, 5, 2, 7, '#e8604c'); R(6, 11, 6, 2, '#e8604c'); R(3, 11, 2, 2, '#ffd94a'); R(5, 10, 2, 4, '#ffd94a'); R(4, 4, 2, 2, '#c89a3a'); R(6, 4, 4, 1, '#ff9a7a');
+    });
+    art('ach_infight', R => {                          // two rounds crossing
+      for (let i = 0; i < 12; i++) { R(1 + i, 1 + i, 4, 4, '#140c1c'); R(11 - i, 1 + i, 4, 4, '#140c1c'); }
+      for (let i = 0; i < 10; i++) { R(3 + i, 3 + i, 2, 2, i < 3 ? '#ffd94a' : '#8b8a9c'); R(11 - i, 3 + i, 2, 2, i < 3 ? '#ffd94a' : '#c8c8d0'); }
+    });
+    art('ach_laststarter', R => {                      // a crown over the last round
+      R(2, 1, 12, 7, '#140c1c'); R(3, 2, 2, 5, '#ffd94a'); R(7, 2, 2, 5, '#ffd94a'); R(11, 2, 2, 5, '#ffd94a'); R(3, 5, 10, 2, '#ffd94a');
+      R(5, 8, 6, 8, '#140c1c'); R(6, 9, 4, 3, '#c8c8d0'); R(6, 12, 4, 3, '#c89a3a'); R(6, 9, 1, 6, '#fff4de');
+    });
+  }
   icon('it_heartstop', ['................', '..aaaa....aaaa..', '.abbhba..abbbba.', '.abhbbbaabbbbba.', '.abbbbbbbbbbbba.', '.abbbbbbbbbbbba.', '.abbbbbbbbbbbba.', '..abbbbbbbbbba..', '...abbbbbbbba...', '....abbbbbba....', '.....abbbba.....', '......abba......', '.......aa.......', '................', '................', '................'],
     sp2 => { for (const [x, y] of [[0, 8], [1, 8], [2, 8], [3, 8], [4, 8], [5, 7], [6, 4], [7, 11], [8, 8], [9, 8], [10, 8], [11, 8], [12, 8], [13, 8], [14, 8], [15, 8]]) px(sp2, x, y, 1, 1, '#f6f6f2'); });
   icon('it_refund', ['................', '.......ll.......', '......llll......', '.....l.ll.l.....', '.......ll.......', '..Yy....Yy..Yy..', '..YY....YY..YY..', '..YY....YY..YY..', '..YY....YY..YY..', '..YY....YY..YY..', '..oo....oo..oo..', '.YYYY..YYYY.YYYY', '.oooo..oooo.oooo', '..rr....rr..rr..', '................', '................'].map(r => r.replace(/y/g, 'Y')));
@@ -450,7 +465,7 @@ function extendAtlas(img) {
     }
     g.putImageData(out, sx, sy);
   }
-  const GC = { d: '#45425a', m: '#8b8a9c', w: '#8a5a32', v: '#6e4429', h: '#b07c48', o: '#6a7a44', p: '#4a5a34', s: '#2c2a3c', g: '#63b6d6', b: '#2c3340', c: '#5a6272', y: '#c8952a', Y: '#ffe27a', k: '#1f1c2e', W: '#d4d4dc', r: '#c23a3a' };
+  const GC = { d: '#45425a', m: '#8b8a9c', w: '#8a5a32', v: '#6e4429', h: '#b07c48', o: '#6a7a44', p: '#4a5a34', s: '#2c2a3c', g: '#63b6d6', b: '#2c3340', c: '#5a6272', y: '#c8952a', Y: '#ffe27a', a: '#a8906a', A: '#7a6446', k: '#1f1c2e', W: '#d4d4dc', r: '#c23a3a' };
   const gunArt = (id, rows, muzzle, mag) => {
     const w = rows[0].length, h = rows.length, q = put('w_' + id, w, h, 9, 7, { muzzle, mag, fore: [10, -1] }), on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && rows[y][x] !== '.';
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (on(x, y)) px(q, x, y, 1, 1, GC[rows[y][x]]); else if (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1)) px(q, x, y, 1, 1, '#140c1c');
@@ -500,8 +515,48 @@ function extendAtlas(img) {
   gunOwn('spas', ['..ddddddddd...................', '..d......ccccbcbcbcbcbcccccc..', '..dd.bbbbbbbbbbbbbbbbbbbbbbbbb', '.....bbbbbbbbmmmmmmmmmmmm.....', '.....kk.d.bbbkdkdkdkdkdk......', '....kk........................', '...kk.........................'], [6, 4], [24, -2], [7, 1]);
   gunOwn('fal', ['.............dddd......d......', '..oo...mmmmmmmmmmm.....d......', '.ooooooccccccccccooooommmmmmdd', '.oooo..mmmmmmmmmmmopopmm......', '.oo....kk.d.ccc...............', '.......kk....ccc..............', '..............cc..............'], [8, 4], [22, -2], [5, 2]);
   gunOwn('crossbow', ['...........vv.....', '.........Wvv......', '.......W..vv......', '.hh..dWdddvvdd....', 'hhhhhWmmmmvvWWWrr.', 'vv...dWdddvvdd....', '.......W..vv......', '.........Wvv......', '...........vv.....'], [5, 4], [11, 0], [0, 0]);
+  {
+    const body = ['.aaaa....mmmmmmmmmm...............ddd.', '.aaaaaaaacccccccccccmmmmmmmmmmmmmmdmdm', '.aAAAAAAAaaaaaaaaaammmmmmmmmmmmmmmdmdm', '.aAA...AA.k.d.kkaaaaaaa.......d...ddd.', '.aA.......kk..kk.............d.d......', '.........kk...kk............d...d.....'];
+    gunOwn('tac50', body, [11, 4], [26, -2], [4, 2]);
+    gunOwn('tac50s', ['...........dddddddddd.................', '.........Wcccccccccccc W..............'.replace(' ', 'c'), '............d......d..................'].concat(body), [11, 7], [26, -2], [4, 2]);
+    ATLAS.w_harbw = ATLAS.w_harbinger;
+  }
   // red weapon crates and the cage
   hueOne('p_wcrate', 'p_wcrate_red', -40, 4, .02); hueOne('p_wcrate_open', 'p_wcrate_red_open', -40, 4, .02);
+    { // weapon production room: machines, mock-ups and crates waiting to be filled
+      const make = (name, w, h, fn) => { const a = put(name, w, h, 0, h - 16); fn((x, y, W, H, col) => px(a, x, y, W, H, col), a); };
+      const O = '#140c1c', D = '#2a2838', M = '#66637a', L1 = '#8b8a9c', L2 = '#b4b4bf', WD = '#8a5a1e', WL = '#b07a32', Y = '#ffd94a', R_ = '#e8604c';
+      const bench = R => { R(1, 18, 30, 13, O); R(2, 19, 28, 4, L1); R(2, 19, 28, 1, L2); R(2, 23, 28, 2, D); R(3, 25, 4, 5, M); R(25, 25, 4, 5, M); R(9, 25, 14, 3, '#45425a'); };
+      make('p_gm_lathe', 32, 32, R => { bench(R);
+        R(2, 8, 9, 11, O); R(3, 9, 7, 9, '#3f7a62'); R(3, 9, 7, 1, '#57c8ae'); R(4, 11, 2, 2, R_); R(7, 11, 2, 2, '#84e04c');
+        R(11, 11, 3, 6, L2); R(14, 13, 12, 2, L2); R(14, 13, 12, 1, '#f6f6f2'); R(17, 12, 1, 4, M); R(22, 12, 1, 4, M);
+        R(25, 9, 5, 10, O); R(26, 10, 3, 8, M); R(17, 15, 6, 4, O); R(18, 16, 4, 2, Y); });
+      make('p_gm_mill', 32, 32, R => { bench(R);
+        R(20, 1, 9, 18, O); R(21, 2, 7, 16, '#3f7a62'); R(21, 2, 2, 16, '#57c8ae');
+        R(8, 2, 14, 7, O); R(9, 3, 12, 5, M); R(9, 3, 12, 1, L2); R(12, 9, 4, 4, L1); R(13, 13, 2, 3, '#f6f6f2');
+        R(5, 15, 18, 4, O); R(6, 16, 16, 2, L2); R(11, 16, 6, 1, D); R(23, 4, 3, 3, D); R(24, 5, 1, 1, Y); R(9, 14, 1, 1, Y); R(19, 13, 1, 1, Y); });
+      make('p_gm_press', 32, 32, R => { bench(R);
+        R(4, 2, 4, 17, O); R(24, 2, 4, 17, O); R(5, 3, 2, 16, L1); R(25, 3, 2, 16, L1); R(4, 1, 24, 6, O); R(5, 2, 22, 4, '#a8402c'); R(5, 2, 22, 1, R_);
+        R(14, 7, 4, 5, L2); R(10, 11, 12, 4, O); R(11, 12, 10, 2, M); R(11, 16, 10, 3, O); R(12, 17, 8, 1, '#ff9a3a');
+        for (let i = 0; i < 7; i++) R(5 + i * 3, 20, 2, 2, i % 2 ? O : Y); });
+      const rifle = (R, x, y, body, grip) => { R(x, y + 1, 4, 3, grip); R(x + 4, y + 1, 9, 2, body); R(x + 13, y + 1, 6, 1, L1); R(x + 7, y + 3, 2, 3, body); R(x + 4, y + 3, 1, 2, grip); };
+      make('p_gm_table', 48, 32, R => {
+        R(1, 17, 46, 9, O); R(2, 18, 44, 5, WL); R(2, 18, 44, 1, '#d9a441'); R(2, 23, 44, 2, WD); R(3, 26, 3, 5, O); R(42, 26, 3, 5, O);
+        R(3, 12, 22, 8, '#3a5a8a'); R(4, 13, 20, 6, '#4a72a8'); rifle(R, 5, 13, '#d8e8ff', '#b4cbf0');        // blueprint
+        rifle(R, 26, 15, WL, WD); rifle(R, 27, 20, '#c89a5a', WD);                                             // wooden mock-ups
+        R(21, 20, 5, 1, L2); R(20, 19, 2, 3, L2); R(43, 14, 3, 4, R_); });
+      make('p_gm_rack', 32, 32, R => {
+        R(1, 1, 30, 30, O); R(2, 2, 28, 28, '#45425a'); R(2, 2, 28, 1, L1);
+        rifle(R, 6, 4, M, WD); rifle(R, 7, 11, '#c89a5a', WD); rifle(R, 5, 18, L2, D);
+        for (const y of [9, 16, 23]) R(3, y, 26, 1, D); R(10, 26, 12, 3, Y); R(12, 27, 8, 1, O); });
+      const blit = (a, key, x, y) => { const q = ATLAS[key]; g.drawImage(g.canvas, q[0], q[1], q[2], q[3], a[0] + x, a[1] + y, q[2], q[3]); };
+      // two decoy crates standing open by the machines
+      make('p_gm_open', 32, 32, (R, a) => blit(a, 'p_wcrate_red_open', 4, 14));
+      [['o', 'c', 'c', 'o'], ['c', 'c', 'o', 'c'], ['c', 'o', 'c', 'c']].forEach((set, n) => make('p_gm_stack' + n, 32, 48, (R, a) => {
+        const spots = [[0, 31], [9, 33], [2 + n, 20], [6 - n, 9]];
+        set.forEach((k, i) => blit(a, k === 'o' && i === 3 ? 'p_wcrate_red_open' : k === 'o' && i !== 1 ? 'p_wcrate_red' : 'p_wcrate_red', spots[i][0], spots[i][1]));
+      }));
+    }
   sp = put('p_cage', 34, 30, 1, 14);
   px(sp, 0, 0, 34, 30, 'rgba(0,0,0,0)');
   px(sp, 0, 13, 34, 17, '#140c1c'); px(sp, 1, 14, 32, 15, '#2a2434');
@@ -978,7 +1033,7 @@ function extendAtlas(img) {
       R(2, 21, 12, 3, O); R(3, 22, 10, 1, '#8b8a9c');
       R(3, 10, 10, 12, O); R(4, 11, 8, 11, '#e4e2ea'); R(4, 11, 2, 11, '#ffffff'); R(10, 11, 2, 11, '#b4b4bf');
       R(1, 7, 14, 5, O); R(2, 8, 12, 3, '#f6f6f2'); R(2, 10, 12, 1, '#b4b4bf');
-      R(6, 4, 4, 4, O); R(5, 5, 6, 3, O); R(7, 5, 2, 1, '#d2232a'); R(6, 6, 4, 1, '#d2232a'); R(6, 7, 4, 1, '#8a1218'); R(7, 5, 1, 1, '#ff8a8a');
+      R(5, 2, 6, 1, O); R(3, 3, 10, 5, O); R(4, 3, 8, 4, '#d2232a'); R(6, 2, 4, 1, '#d2232a'); R(4, 6, 8, 2, '#8a1218'); R(5, 4, 3, 1, '#ff8a8a'); R(5, 5, 1, 1, '#ff8a8a');
     });
   }
   for (const k of Object.keys(ATLAS)) {                   // flat icons get the dark outline and light-from-top-left of the rest
@@ -1506,6 +1561,15 @@ if (!RU['NEW RUN']) RU['NEW RUN'] = 'НОВЫЙ ЗАБЕГ';
 if (!RU['MAIN MENU']) RU['MAIN MENU'] = 'ГЛАВНОЕ МЕНЮ';
 if (!RU['RETURN TO BASE']) RU['RETURN TO BASE'] = 'ВЕРНУТЬСЯ НА БАЗУ';
 Object.assign(RU,{'TEST':'ТЕСТ','Testing: ':'Тест: ','Return weapon':'Вернуть оружие','Weapon test: use the computer to finish.':'Тест оружия: вернитесь к компьютеру.'});
+Object.assign(RU,{'YOU GAVE UP':'ВЫ СДАЛИСЬ'});
+Object.assign(RU,{'SLOT 1':'СЛОТ 1','SLOT 2':'СЛОТ 2','SURE?':'ТОЧНО?','ERASE':'СТЕРЕТЬ'});
+Object.assign(RU,{'TAC-50':'TAC-50','Sniper Scope':'Снайперский прицел','SCOPE':'ПРИЦЕЛ','175 damage, through cover and 2 targets, 3000 velocity, tighter. Slower shots.':'Урон 175, сквозь укрытия и 2 цели, скорость пули 3000, точнее. Стреляет реже.','A long .50 bolt-action on iron sights.':'Длинная болтовка .50 с механическим прицелом.','Scoped. Goes through cover and two targets.':'С прицелом. Пробивает укрытия и две цели.','A worn copy of the prototype.':'Потертая копия прототипа.','Looks like you\'ve got mail.':'Кажется вас ждут на почте.','New mail':'Новое письмо','Delivered: ':'Доставлено: ','End of the Line':'Конец линии','Unlock the last starting weapon.':'Откройте последнее стартовое оружие.','The other last weapon: 1% in weapon crates':'Другое последнее оружие: 1% в оружейных ящиках'});
+Object.assign(RU,{'Crossfire':'Перекрестный огонь','Enemy bullets can now hit enemies.':'Вражеские пули теперь могут задеть врагов.','Friendly Fire':'Свои по своим','Make an enemy kill another enemy.':'Заставьте врага убить другого врага.','Artifact: Crossfire':'Артефакт: Перекрестный огонь'});
+Object.assign(RU,{'Start':'Пуск','OK':'ОК','Mail is not supported on this save file. Create a new one to start the mail progression.':'Почта не поддерживается на вашем Сейв-Файле. Создайте новый чтобы начать прогрессию с почтой.'});
+Object.assign(RU,{'YOU DIED':'ВЫ УМЕРЛИ','You still have a chance.':'У тебя ещё есть шанс.','Death is far from your limit.':'Смерть далеко не твой предел.','Blow them up and kill them.':'Взорви их и убей их.','If not a massacre, then what?':'Если не массовое убийство, то что?','You can save yourself too.':'Ты и сам можешь спасти себя.'});
+Object.assign(RU,{'Switch to it at the workbench.':'Переключитесь на него у верстака.'});
+Object.assign(RU,{'Open the parcel':'Вскрыть посылку','A parcel is waiting by the door.':'У двери ждёт посылка.','NEW WEAPON':'НОВОЕ ОРУЖИЕ','Equipped and added to the workbench':'Взято в руки и добавлено в верстак','TAKE':'ЗАБРАТЬ'});
+Object.assign(RU,{'Shots 15% quieter':'Выстрелы на 15% тише'});
 Object.assign(RU,{'SVD Dragunov':'СВД «Драгунов»','VSS Vintorez':'ВСС «Винторез»','M24 SWS':'M24 SWS','Barrett M82A1':'Barrett M82A1','SV-98':'СВ-98',
 'Semi-auto marksman rifle. Fast follow-up shots.':'Самозарядная снайперская винтовка. Быстрые повторные выстрелы.','Built-in suppressor. Nearly silent.':'Встроенный глушитель. Почти бесшумна.','Bolt-action. Quick to cycle. Shoots through cover.':'Затворная. Быстро перезаряжает затвор. Пробивает укрытия.','.50 BMG. Goes through cover and a target. Deafening.':'.50 BMG. Пробивает укрытия и цель насквозь. Оглушительна.','Fast bolt, match barrel. Shoots through cover.':'Быстрый затвор, матчевый ствол. Пробивает укрытия.',
 'Shield Breaker':'Щитолом','Pierce a shield with a sniper shot.':'Пробейте щит снайперским выстрелом.','New: SVD, VSS, M24, M82A1':'Новое: СВД, ВСС, M24, M82A1','Handcuffs; SV-98 in red crates':'Наручники; СВ-98 в красных ящиках'});
@@ -1882,6 +1946,10 @@ const Audio2 = {
         norm(d, .75);
       });
     }
+    this.buffers.mail = make(.55, (d, n) => {                    // two soft notes
+      for (let i = 0; i < n; i++) { const t = i / sr, t2 = t - .13; d[i] = Math.sin(2 * Math.PI * 988 * t) * Math.exp(-t * 14) + (t2 > 0 ? Math.sin(2 * Math.PI * 1319 * t2) * Math.exp(-t2 * 9) : 0); d[i] *= Math.min(1, t / .004, (n - i) / (sr * .02)); }
+      norm(d, .6);
+    });
     this.buffers.gore_start = make(.8, (d, n) => {
       let low = 0, bp = 0;
       const pops = [.1, .19, .3, .44].map(x => x + (Math.random() - .5) * .03);
@@ -2007,25 +2075,25 @@ const WEAPONS = {
   pump:   { name: 'M870 Pump', cls: 'Shotgun', mag: 6, reload: .45, shells: true, delay: .72, auto: false, dmg: 7, spread: .15, speed: 1350, noise: 330, snd: 'gun_shotgun', pellets: 8, pierce: 0, desc: 'Loads one shell at a time.' },
   auto12: { name: 'AA-12', cls: 'Auto shotgun', mag: 10, reload: 2.4, delay: .27, auto: true, dmg: 6, spread: .19, speed: 1300, noise: 340, snd: 'gun_shotgun', pellets: 7, pierce: 0, desc: 'Room-clearing drum-fed shotgun.' },
   ar15:   { name: 'AR-15', cls: 'Assault rifle', mag: 30, reload: 2.0, delay: .11, auto: true, dmg: 13, spread: .022, speed: 2000, noise: 330, snd: 'gun_rifle', pellets: 1, pierce: 0, desc: 'Fast, flat and accurate.' },
-  ak:     { name: 'AKM', cls: 'Assault rifle', mag: 30, reload: 2.2, delay: .12, auto: true, dmg: 17, spread: .05, speed: 1800, noise: 360, snd: 'gun_rifle', pellets: 1, pierce: 0, desc: 'Hits harder than the AR, scatters more.' },
+  ak:     { name: 'AKM', cls: 'Assault rifle', mag: 30, reload: 2.2, delay: .12, auto: true, dmg: 17, spread: .05, speed: 1800, noise: 344, snd: 'gun_rifle', pellets: 1, pierce: 0, desc: 'Hits harder than the AR, scatters more.' },
   dmr:    { name: 'M14 DMR', cls: 'Marksman rifle', mag: 10, reload: 2.1, delay: .28, auto: false, dmg: 30, spread: .004, speed: 2300, noise: 360, snd: 'gun_sniper', pellets: 1, pierce: 1, desc: 'Semi-automatic precision. Pierces once.' },
   sniper: { name: 'AWM', cls: 'Sniper rifle', mag: 5, reload: 2.8, delay: 1.0, auto: false, dmg: 90, spread: 0, speed: 2800, noise: 420, snd: 'gun_sniper', pellets: 1, pierce: 0, desc: 'Shoots through cover, not walls. Loud.' , snp: true, thru: true, bolt: true },
-  m4a1:   { name: 'M4A1', cls: 'Assault rifle', mag: 30, reload: 2.7, delay: 1 / 11.2, auto: true, dmg: 15, spread: .036, speed: 1900, noise: 336, snd: 'gun_rifle', pellets: 1, pierce: 0, kick: 2, desc: 'Fast and accurate carbine.' },
-  aug:    { name: 'AUG', cls: 'Assault rifle', mag: 30, reload: 3.1, delay: .1, auto: true, dmg: 20, spread: .17, adsSpread: .014, scope: true, speed: 2000, noise: 304, snd: 'gun_rifle', pellets: 1, pierce: 0, kick: 2, desc: 'Scoped bullpup. Wild from the hip, precise through the scope.' },
+  m4a1:   { name: 'M4A1', cls: 'Assault rifle', mag: 30, reload: 2.7, delay: 1 / 11.2, auto: true, dmg: 14, spread: .036, speed: 1900, noise: 336, snd: 'gun_rifle', pellets: 1, pierce: 0, kick: 2, desc: 'Fast and accurate carbine.' },
+  aug:    { name: 'AUG', cls: 'Assault rifle', mag: 30, reload: 4.2, delay: 1 / 7.5, auto: true, dmg: 18, spread: .17, adsSpread: .014, scope: true, speed: 2000, noise: 304, snd: 'gun_rifle', pellets: 1, pierce: 0, kick: 2, desc: 'Scoped bullpup. Wild from the hip, precise through the scope.' },
   svd:    { name: 'SVD Dragunov', cls: 'Sniper rifle', mag: 10, reload: 2.6, delay: .5, auto: false, dmg: 50, spread: .004, speed: 2400, noise: 360, snd: 'gun_sniper', pellets: 1, pierce: 0, snp: true, desc: 'Semi-auto marksman rifle. Fast follow-up shots.' },
   vss:    { name: 'VSS Vintorez', cls: 'Sniper rifle', mag: 10, reload: 2.2, delay: .32, auto: false, dmg: 34, spread: .006, speed: 1900, noise: 230, supp: true, snd: 'gun_supp', pellets: 1, pierce: 0, snp: true, desc: 'Built-in suppressor. Nearly silent.' },
   m24:    { name: 'M24 SWS', cls: 'Sniper rifle', mag: 5, reload: 2.4, delay: .8, auto: false, dmg: 75, spread: 0, speed: 2900, noise: 400, snd: 'gun_sniper', pellets: 1, pierce: 0, snp: true, thru: true, bolt: true, desc: 'Bolt-action. Quick to cycle. Shoots through cover.' },
   m82:    { name: 'Barrett M82A1', cls: 'Sniper rifle', mag: 5, reload: 3.6, delay: .9, auto: false, dmg: 130, spread: .002, speed: 3100, noise: 600, snd: 'gun_sniper', pellets: 1, pierce: 1, snp: true, thru: true, heavy: true, desc: '.50 BMG. Goes through cover and a target. Deafening.' },
   sv98:   { name: 'SV-98', cls: 'Sniper rifle', mag: 5, reload: 2.5, delay: .65, auto: false, dmg: 82, spread: 0, speed: 2800, noise: 340, snd: 'gun_sniper', pellets: 1, pierce: 0, snp: true, thru: true, bolt: true, desc: 'Fast bolt, match barrel. Shoots through cover.' },
-  lmg:    { name: 'M249 SAW', cls: 'Machine gun', mag: 60, reload: 3.4, delay: .085, auto: true, dmg: 11, spread: .065, speed: 1800, noise: 360, snd: 'gun_lmg', pellets: 1, pierce: 0, heavy: true, desc: 'Sixty rounds of persuasion. Slows you a little.' },
+  lmg:    { name: 'M249 SAW', cls: 'Machine gun', mag: 60, reload: 3.4, delay: .085, auto: true, dmg: 11, spread: 0.136, speed: 1800, noise: 392, snd: 'gun_lmg', pellets: 1, pierce: 0, heavy: true, desc: 'Sixty rounds of persuasion. Slows you a little.' },
 };
 // how hard each gun shoves the shooter back, in pixels per shot (body only: aim and camera never move)
 for (const [id, k] of Object.entries({ p9: 2.6, magnum: 5.5, m18: 1.2, mp5: 1.1, uzi: 1, pump: 7, auto12: 4.5, ar15: 1.7, ak: 2.2, dmr: 4, sniper: 8, lmg: 1.8, svd: 4.5, vss: 1.4, m24: 7, m82: 12, sv98: 6.5 })) WEAPONS[id].kick = k;
 
 Object.assign(WEAPONS, {
   fists:    { name: 'Bare hands', cls: 'Nothing', mag: 0, reload: 1, delay: .5, auto: false, dmg: 0, spread: 0, speed: 1000, noise: 0, snd: 'empty', pellets: 1, pierce: 0, kick: 0, desc: 'Find a gun. Or choke someone and take theirs.' },
-  deagle:   { name: 'Desert Eagle', cls: 'Heavy pistol', mag: 7, reload: 1.8, delay: .3, auto: false, dmg: 30, spread: .01, speed: 1800, noise: 350, snd: 'gun_magnum', pellets: 1, pierce: 1, kick: 5, desc: 'Gold-plated hand cannon. Pierces a body.' },
-  vector:   { name: 'Vector', cls: 'SMG', mag: 25, reload: 1.5, delay: .05, auto: true, dmg: 7, spread: .045, speed: 1500, noise: 230, snd: 'gun_smg', pellets: 1, pierce: 0, kick: .7, desc: 'Absurd fire rate, almost no kick.' },
+  deagle:   { name: 'Desert Eagle', cls: 'Heavy pistol', mag: 5, reload: 1.8, delay: 1 / 4.5, auto: false, dmg: 36, spread: .01, speed: 1800, noise: 350, snd: 'gun_magnum', pellets: 1, pierce: 1, kick: 13, desc: 'Gold-plated hand cannon. Pierces a body.' },
+  vector:   { name: 'Vector', cls: 'SMG', mag: 25, reload: 2.8, delay: 1 / 22.8, auto: true, dmg: 8, spread: 0.094, speed: 1500, noise: 230, snd: 'gun_smg', pellets: 1, pierce: 0, kick: .7, desc: 'Absurd fire rate, almost no kick.' },
   scorpion: { name: 'Skorpion', cls: 'Machine pistol', mag: 20, reload: 1.2, delay: .075, auto: true, dmg: 10, spread: .06, speed: 1500, noise: 200, snd: 'gun_smg', pellets: 1, pierce: 0, kick: 1.1, desc: 'Compact, quick to reload, a courier\'s favourite.' },
   sawedoff: { name: 'Sawed-Off', cls: 'Shotgun', mag: 2, reload: .9, shells: true, delay: .28, auto: false, dmg: 9, spread: .26, speed: 1300, noise: 360, snd: 'gun_shotgun', pellets: 10, pierce: 0, kick: 7, desc: 'Two barrels, ten pellets each.' },
   lever:    { name: 'Winchester', cls: 'Rifle', mag: 9, reload: .55, shells: true, delay: .42, auto: false, dmg: 26, spread: .008, speed: 2000, noise: 330, snd: 'gun_rifle', pellets: 1, pierce: 1, kick: 3.5, desc: 'Slow to cycle, hits hard.' },
@@ -2033,6 +2101,12 @@ Object.assign(WEAPONS, {
   spas:     { name: 'SPAS-12', cls: 'Shotgun', mag: 8, reload: 2.1, delay: .4, auto: false, dmg: 6, spread: .12, speed: 1350, noise: 340, snd: 'gun_shotgun', pellets: 9, pierce: 0, kick: 6, desc: 'A semi-automatic combat shotgun. Eight shells, no pump.' },
   harbinger:{ name: 'Harbinger', cls: 'Prototype rifle', mag: 30, reload: 2.1, delay: .085, auto: true, dmg: 15.5, spread: .018, speed: 2300, noise: 430, snd: 'gun_rifle', pellets: 1, pierce: 1, kick: 2.2, desc: 'Prototype from the Spire vaults. Full auto, pierces a body.' },
   fal:      { name: 'FN FAL', cls: 'Battle rifle', mag: 20, reload: 2.3, delay: .14, auto: true, dmg: 22, spread: .04, speed: 2000, noise: 370, snd: 'gun_rifle', pellets: 1, pierce: 0, heavy: true, kick: 3, desc: 'Hits like a truck. Heavy, and slows you a little.' },
+});
+Object.assign(WEAPONS, {
+  // the TAC-50: a long bolt-action .50. 'tac50s' is the same rifle with its scope fitted at the bench
+  tac50:  { name: 'TAC-50', cls: 'Sniper rifle', mag: 5, reload: 2.9, delay: .5, auto: false, dmg: 125, spread: .006, speed: 2300, noise: 544, snd: 'gun_sniper', pellets: 1, pierce: 0, kick: 12, heavy: true, bolt: true, desc: 'A long .50 bolt-action on iron sights.' },
+  tac50s: { name: 'TAC-50', cls: 'Sniper rifle', mag: 5, reload: 3.1, delay: 1 / 1.2, auto: false, dmg: 175, spread: .002, speed: 3000, noise: 544, snd: 'gun_sniper', pellets: 1, pierce: 2, kick: 16, heavy: true, bolt: true, snp: true, thru: true, hidden: true, desc: 'Scoped. Goes through cover and two targets.' },
+  harbw:  { name: 'Harbinger', cls: 'Prototype rifle', mag: 30, reload: 2.5, delay: .085 / .9, auto: true, dmg: 13.2, spread: .018, speed: 2300, noise: 446, snd: 'gun_rifle', pellets: 1, pierce: 1, kick: 2.2, hidden: true, desc: 'A worn copy of the prototype.' },
 });
 const AWEAPONS = ['deagle', 'vector', 'scorpion', 'sawedoff', 'lever', 'crossbow', 'spas', 'fal'];     // (Harbinger is deliberately in no pool: it exists only as the last starting weapon) what the red crates of the A floors hold
 
@@ -2104,6 +2178,7 @@ const ITEMS = {
   pickpocket:  { name: 'Pickpocket', desc: 'Takedowns drop 3 extra coins.' },
   hoarder:     { name: 'Hoarder', desc: '+5% damage per 50 coins (max +100%).' },
   ricoheal:    { name: 'Second Wind', desc: 'Survive one fatal hit.' },
+  friendlyfire: { name: 'Crossfire', desc: 'Enemy bullets can now hit enemies.' },
 };
 
 Object.assign(ITEMS, {
@@ -2236,7 +2311,15 @@ const UPGRADES = {
   power:  { name: 'Hand-Loaded Rounds', costs: [100, 168], desc: '+15% damage per level.' },
   laser:  { name: 'Laser Sight', costs: [90], desc: 'Tighter spread and a visible aim line.' },
   supp:   { name: 'Threaded Suppressor', costs: [220], desc: 'The weapon becomes very quiet.' },
+  scope:  { name: 'Sniper Scope', costs: [450], only: 'tac50', desc: '175 damage, through cover and 2 targets, 3000 velocity, tighter. Slower shots.' },
 };
+const baseW = id => id === 'tac50s' ? 'tac50' : id;
+const upList = sid => Object.entries(UPGRADES).filter(([k, u]) => (!u.only || u.only === baseW(sid)) && !(sid === 'harbinger' && k === 'supp') && !(baseW(sid) === 'lmg' && k === 'laser'));
+// the courier's tree: what each fully upgraded gun can be traded up to. Old saves (SAVE.legacy) keep the straight line below.
+const TREE = { p9: ['m18', 'magnum'], magnum: ['deagle', 'pump'], deagle: ['aug', 'svd'], pump: ['sawedoff', 'auto12'], m18: ['uzi', 'mp5'], uzi: ['vector', 'm4a1'], mp5: ['ak', 'lmg'] };
+const FINAL_OF = { aug: 'final_h', auto12: 'final_h', vector: 'final_h', m4a1: 'final_h', svd: 'final_t', sawedoff: 'final_t', ak: 'final_t', lmg: 'final_t' };
+const isMaxed = sid => { const u = upg(sid); return upList(sid).every(([k, up]) => u[k] >= up.costs.length); };
+const pathEnd = () => SAVE.chain[SAVE.chain.length - 1];
 const STARTERS = ['p9', 'm18', 'mp5', 'ar15', 'fal', 'harbinger'];       // the last two need the Down the Rabbit Hole achievement
 const STARTER_A = 4;       // max one out, and a Next Weapon button swaps in the next
 const STARTER_COST = [1, 1.4, 1.8, 2.3, 2.7, 3.1];
@@ -2249,6 +2332,8 @@ const UNLOCKS = {
   viper:    { name: 'Snake Eyes', desc: 'Defeat Viper.', gives: 'M14 DMR; Hunter Ricochet and Twin Feed', weapons: ['dmr'], items: ['hunter', 'twin'] },
   warden:   { name: 'Jailbreak', desc: 'Defeat the Warden.', gives: 'M249 SAW; Overpressure and Sonar', weapons: ['lmg'], items: ['overpressure', 'sonar'] },
   director: { name: 'Top Floor', desc: 'Defeat the Director.', gives: 'Second Wind', items: ['ricoheal'] },
+  infight: { name: 'Friendly Fire', desc: 'Make an enemy kill another enemy.', gives: 'Artifact: Crossfire', items: ['friendlyfire'] },
+  laststarter: { name: 'End of the Line', desc: 'Unlock the last starting weapon.', gives: 'The other last weapon: 1% in weapon crates' },
   kills:    { name: 'Body Count', desc: 'Get 100 kills in total.', gives: 'Last Word', items: ['lastround'], goal: 100, stat: 'kills' },
   takedown: { name: 'Quiet Work', desc: 'Perform 10 takedowns in total.', gives: 'Cold Blood', items: ['coldblood'], goal: 10, stat: 'takedowns' },
   bending:  { name: 'Three Birds', desc: 'Kill 3 enemies with a single shot.', gives: 'Bending Lead', items: ['bending'], goal: 3, stat: 'multikill' },
@@ -2342,10 +2427,97 @@ function restoreClothes(run) {
 }
 
 // ---------------------------------------------------------------- persistence
+// ---------------------------------------------------------------- the two correspondents and the junk; every letter exists in both languages
+const SENDERS = {
+  partner: { en: 'Partner', ru: 'Напарник', addr: 'yearnformoney@blackspire.com' },
+  courier: { en: 'Courier', ru: 'Доставщик', addr: 'SURELYlegaldelivery@blackspire.com' },
+  bank: { en: 'Bank', ru: 'Банк', addr: 'modernbank@blackspire.com' },
+  stranger: { en: 'Stranger', ru: 'Незнакомый', addr: 'unitedman@blackspire.com' },
+};
+const MAILS = {
+  crowd: { from: 'partner', sub: ['That was one shot', 'Один выстрел'], body: [
+    "I noticed several enemies turned on you at once because of a single shot of yours. What are you even shooting in there? The supplier gives you decent guns, just fit a suppressor and that's it. You're only one man, and there can be up to 20 of them on a single floor.",
+    'Я заметил что на тебя одновременно направилось несколько врагов из за одного твоего выстрела, ты из чего вообще там стреляешь? Поставщик же неплохое оружие тебе выдает, поставь глушитель и всё. Ты всего-лишь один, а их лишь на одном этаже под 20 может быть.'] },
+  sneak: { from: 'partner', sub: ['Stay out of sight', 'Не лезь на вид'], body: [
+    "Listen, you don't have to be out in plain view of everyone, you know? Try sneaking up and taking them from behind instead. I think that option would suit you.",
+    'Слушай, тебе ведь не обязательно быть у всех на виду, понимаешь? Попробуй лучше красться и убивать в спину, думаю тебе такой вариант подойдёт.'] },
+  bank: { from: 'bank', sub: ['Your account has been frozen', 'Ваш счёт заморожен'], pick: ['bank'], btn: [['Reply', 'Ответить']], body: [
+    "Dear customer, your account has been frozen pending clarification, due to repeated deposits from various unknown numbers.\nTo unfreeze your account, please visit the nearest branch of our organisation with proof of identity and this letter.\nIf you have any questions, you may reply to this message.",
+    'Уважаемый клиент, ваш счёт был заморожен до выяснения обстоятельств из за постоянных начислений от разных неизвестных номеров.\nДля разморозки вашего счёта направляйтесь в ближайший банк нашей организации с удостоверением личности и письмом при себе.\nЕсли у вас остались вопросы вы можете ответить на это сообщение.'] },
+  stranger: { from: 'stranger', sub: ['About your partner', 'О твоём напарнике'], body: [
+    "Your partner ran out of luck. He thought that if he left you, he would survive, but 34 minutes ago he was detained by people who were very much not the police. What's more, right now he is either licking someone's boots or lying somewhere with his head smashed in.\nDo you want to share his fate?",
+    'Твоему напарнику не повезло. Он думал что если оставит тебя - Выживет, вот только 34 минуты назад его задержали далеко не полицейские. Более того, сейчас он либо вылизывает чьи-то ботинки, либо валяется с пробитой головой.\nХочешь повторить его судьбу?'] },
+  welcome: { from: 'partner', sub: ["It's me", 'Это я'], body: [
+    "It's me. Head into the building, and remember: I'm watching you. Worst case, you'll take a couple of holes, but I won't let you die.",
+    'Это я. Заходи в здание и помни что я наблюдаю за тобой, в крайнем случае получишь пару дырок в теле, умереть я тебе не дам.'] },
+  firstrun: { from: 'partner', sub: ["Well, well", 'Ну и ну'], body: [
+    "You're a lousy shot. Alright, I pulled you out. Try again.", 'Хреновый из тебя стрелок. Ладно, я тебя вытащил - Пробуй снова.'] },
+  coins45: { from: 'partner', sub: ["You've got money", 'У тебя есть деньги'], body: [
+    "I see you've got enough money now. Go to the workbench and upgrade your gun, or you'll be no use at all.",
+    'Я тут заметил что у тебя достаточно денег, сходи к верстаку и улучши своё оружие. Иначе вообще толку не будет от тебя.'] },
+  diesel: { from: 'partner', sub: ['Diesel', 'Дизель'], body: [
+    "Diesel.. Muscle is all he's got going for him; even a dog is smarter. After every even-numbered floor, this tower's guard dogs will be waiting for you. Try to hide from them behind objects until they leave themselves open.",
+    'Дизель.. Из сильных сторон у него только мускулы, по уму его даже собака превзойдёт. После каждого чётного этажа тебя будут ждать сторожевые псы этой башни, постарайся прятаться за объектами от них пока они не покажутся уязвимыми.'] },
+  armor: { from: 'partner', sub: ['Finally', 'Наконец-то'], body: [
+    "So you finally figured out the gun wasn't the problem? Hopefully they'll stop wringing you out like a rag now.",
+    'Догадался наконец что проблема не в оружии была? Надеюсь теперь тебя перестанут выжимать как тряпку.'] },
+  viper: { from: 'partner', sub: ["That witch", 'Эта стерва'], body: [
+    "There's no damn way to dodge that \"Viper\" witch. All you can do is hide behind walls until she runs out of bullets. Drives me nuts.",
+    'От этой стервы "Гадюки" хрен увернёшься, только прятаться за стенами остаётся пока у неё пули не кончатся. Бесит.'] },
+  alt: { from: 'partner', sub: ['The hidden part', 'Потайная часть'], body: [
+    "I knew it. You're going to clear out the hidden part of the tower too? Alright, I hear you.",
+    'Так и думал, ты собираешься ещё и потайную часть башни зачистить? Хорошо, понял тебя.'] },
+  boom: { from: 'partner', sub: ['BOOM', 'БАБАХ'], body: [
+    "Saw you kill one of them with an explosive barrel. Do you even understand how.. Great of an idea that was!! I love explosions!!!",
+    'Заметил что ты убил кого-то из них взрывной бочкой. Ты хоть понимаешь насколько.. Это была отличная идея!! Обожаю взрывы!!!'] },
+  director: { from: 'partner', sub: ['About the Director', 'Насчёт Директора'], body: [
+    "I wanted to congratulate you on personally killing that rotten Director, but I've just found a little problem.. Turns out this tower changes directors every two days, even while they're still alive, and they don't care at all who you killed. They have 74,000 employees, hundreds of them are fit for the job, and a cartel in the hidden part of the tower makes them heaps of weapons. In short, storming the tower was a moronic idea. I still have a chance to save myself if I block you right now and disappear; but nothing can save you, the one who actually stormed it. Sorry, buddy, but I want to live. I won't cancel my services, they're already paid for until the end of the year. Goodbye.",
+    'Я бы хотел тебя поздравить что Директор этой мразотной был убит лично тобой, вот только я тут выяснил одну проблемку.. Короче, оказывается у этой башни директор меняется каждые два дня даже когда он жив, и им вообще наплевать на то кого ты там убил. У них 74 тысячи сотрудников и сотни людей что подходят под роль директора, а картель в потайной части башни производит им кучи оружия. Короче, идея штурмовать башню была имбецильной. У меня ещё есть шанс спасти себя если я сейчас заблокирую тебя и скроюсь, а тебя как самого штурмовика уже не спасёт ничто. Извини, приятель, но я хочу жить. Свои сервисы отменять не буду, они уже оплачены до конца года. Прощай.'] },
+
+  offer_p9: { from: 'courier', sub: ['A proposal', 'Предложение'], pick: ['m18', 'magnum'], btn: [['Automatic weapon', 'Автоматическое оружие'], ['Powerful weapon', 'Сильное оружие']], body: [
+    "Word is there's nothing left to upgrade on your gun. Am I right? Well then... Thanks to our mutual friend, from now on I'll supply you with a new weapon whenever yours is maxed out. In return I take a cut from upgrades on the guns I supply, so don't be surprised if they cost more. Anyway, answer one question and I'll send you the gun of your dreams: do you prefer an automatic weapon, or one that kills with a single bullet?",
+    'Мне сообщили что твоё оружие некуда улучшать, я прав? Что-ж... Благодаря нашему общему знакомому я теперь предоставляю тебе новое оружие когда твоё уже некуда улучшать. За это процент с улучшения предоставленных мною оружий, не удивляйся если улучшения будут дороже. Короче, ответь на вопрос и я отправлю тебе новое оружие твоей мечты: Ты предпочитаешь автоматическое оружие, или оружие которое убивает с одной пули?'] },
+  offer_magnum: { from: 'courier', sub: ['Two more options', 'Снова два варианта'], pick: ['deagle', 'pump'], btn: [['Shoots faster', 'Стреляет побыстрее'], ['Shoots pellets', 'Стреляет дробью']], body: [
+    "Looks like you've mastered this one too. See? I only ask for a small cut, and the gun is several times better than your last one. So let's keep our partnership going. I've got two options again: would you like one that shoots faster than your current gun, or one that fires buckshot?",
+    'Кажется ты и с этим оружием справился. Видишь, процент я прошу небольшой - А оружие в несколько раз лучше прошлого. Так что давай-ка продолжим наше партнёрство: У меня снова два варианта, тебе тот что стреляет побыстрее твоего текущего, или тот что стреляет дробью?'] },
+  offer_deagle: { from: 'courier', sub: ['Last choice', 'Последний выбор'], pick: ['aug', 'svd'], btn: [['Automatic', 'Автоматическое'], ['Single shot', 'Одиночное']], body: [
+    "Great work, partner. Now I have to ask: have you got used to single fire, or did you just realise too late that you prefer automatic? Um... Put simply, I'm giving you one last choice between two. First: an automatic weapon that feels great to shoot. Second: another single-shot gun with solid damage per target. Which will it be?",
+    'Отличная работа, партнёр. Теперь я должен задать тебе вопрос: Ты уже привык к одиночному огню, или просто поздно понял что предпочитаешь автоматический? м... Проще говоря я даю тебе последний выбор между двумя вариантами, первый - Автоматическое оружие с приятной стрельбой, второй - Всё так-же одиночное оружие с неплохим уроном на цель. Что выбираешь?'] },
+  offer_pump: { from: 'courier', sub: ['Shotguns', 'Дробовики'], pick: ['sawedoff', 'auto12'], btn: [['Very strong', 'Очень сильное'], ['Automatic', 'Автоматическое']], body: [
+    "Excellent job, partner. I hope you haven't gone off shotguns, because they're all I have right now. But don't worry, there's good news too: one of them is automatic. Now listen: would you prefer a VERY hard-hitting gun with few shells but a quick reload, or an automatic one with fairly average damage?",
+    'Отлично справился, партнёр. Надеюсь ты не разочаровался в дробовиках, ведь кроме них у меня сейчас вариантов нет. Но ничего, у меня есть и хорошие новости: Один из них автоматический. Теперь послушай: Предпочтешь ОЧЕНЬ сильное по урону оружие с маленьким кол-вом патронов но быстрой перезарядкой, или довольно средненькое по урону оружие но автоматическое?'] },
+  offer_m18: { from: 'courier', sub: ['Rate or accuracy', 'Темп или точность'], pick: ['uzi', 'mp5'], btn: [['Higher fire rate', 'Большая скорострельность'], ['Better accuracy', 'Большая точность']], body: [
+    "Nice, you've got even better with an automatic. I doubt you want to readjust to single fire, right? Either way, I have to ask you again which you'd prefer: a gun with a higher rate of fire, or one that's more accurate than your current one?",
+    'Молодец, с автоматическим оружием ты даже лучше стал. Думаю под одиночный огонь перестраиваться желания нет, верно? В любом случае, должен снова спросить тебя о том какой вариант тебе предпочтителен: Оружие с большей скорострельностью или же оружие с большей точностью в сравнении с твоим текущим?'] },
+  offer_uzi: { from: 'courier', sub: ["Almost the end", 'Почти конец'], pick: ['vector', 'm4a1'], btn: [['Fire rate', 'Скорострельность'], ['Assault rifle', 'Штурмовая винтовка']], body: [
+    "Done with this one as well? You're really not bad, partner. Our cooperation is coming to an end, so here are the two best options I have left. As always, the choice is yours: a gun with a huge rate of fire and good accuracy, or an assault rifle with excellent damage per enemy?",
+    'И с этим закончил? Ты действительно неплох, партнёр. Наше сотрудничество близится к концу, потому я предлагаю тебе два наилучших варианта что у меня остались. Выбор как всегда за тобой: Оружие с огромной скорострельностью и хорошей точностью, либо штурмовая винтовка с отличным уроном на врага?'] },
+  offer_mp5: { from: 'courier', sub: ["Something spicier", 'Поинтереснее'], pick: ['ak', 'lmg'], btn: [['Effective weapon', 'Эффективное оружие'], ['Hail of bullets', 'Град из пуль']], body: [
+    "Much better than the last two, right, partner? Well, I have two options that are even better and more interesting, especially once upgraded. First: a gun that's very effective all round at clearing rooms. Second: a hail of bullets from a huge magazine, although it can be heard from very far away and isn't the most pleasant to shoot. What will it be this time?",
+    'Действительно же гораздо лучше прошлых двух, партнёр? Что-ж, у меня есть два варианта ещё интереснее и лучше. В особенности после их улучшения. Первый - Очень эффективное в общем счёте для зачистки комнат оружие. Второй - Град из пуль с огромной обоймой, но слышимый с огромного расстояния и не самый приятный для стрельбы из вид оружия. Что предпочтешь на этот раз?'] },
+  final_h: { from: 'courier', sub: ['From the top shelf', 'С верхней полки'], give: 'harbinger', body: [
+    "I'll be honest: I didn't expect this from you, but thank you for the work and for the cut that's piled up. I figure you like automatic weapons more than the rest. So now I can give you a gun that scares me even when it's just hanging on the shelf. With it you don't even need to wait anyone out: they'll be dead before they can react. I've sent it your way. Come and get it.",
+    'Буду честен - Не ожидал от тебя, но спасибо тебе за работу и накапанные проценты. Думаю, автоматические оружия тебе нравятся больше других. А это значит что теперь я могу предоставить тебе оружие которое я сам боюсь даже когда оно просто висит на полке, с ним даже выжидать кого-то не нужно - У них времени среагировать не будет как они уже сдохнут. Отправил его к тебе, забирай.'] },
+  final_t: { from: 'courier', sub: ['My last gun', 'Последнее оружие'], give: 'tac50', body: [
+    "I'll be honest: I didn't expect this from you, but thank you for the work and for the cut that's piled up. I figure being loud and powerful appeals to you more than anything. So now I can give you my very last weapon, which is far more capable than any other sniper rifle. Keep your distance and you'll be completely safe. I've sent it your way. Come and get it.",
+    'Буду честен - Не ожидал от тебя, но спасибо тебе за работу и накапанные проценты. Думаю, быть шумным и сильным тебе нравится больше чего либо другого. А это значит что теперь я могу предоставить тебе своё последнее оружие, которое действительно гораздо способнее любых других снайперских винтовок. Если будешь держать расстояние - Ты будешь в полной безопасности. Отправил его к тебе, забирай.'] },
+};
+const SPAM = [
+  ['bonus@free-bullets.win', ['FreeBullets', 'ПатроныДаром'], ['Register and get 500 bullets!', 'Зарегистрируйся и получи 500 патронов!'], ['Sign up today and receive 500 bonus bullets. Bullets are virtual. Very virtual. You cannot load them.', 'Зарегистрируйся сегодня и получи 500 бонусных патронов. Патроны виртуальные. Очень виртуальные. Зарядить их нельзя.']],
+  ['win@lucky-elevator.biz', ['Lucky Elevator', 'Счастливый Лифт'], ['You are the 1,000,000th visitor', 'Вы 1 000 000-й посетитель'], ['Congratulations! You won a ride in a lift that only goes up. To claim it, enter a lift. Any lift. You were going to anyway.', 'Поздравляем! Вы выиграли поездку на лифте, который едет только вверх. Чтобы получить приз, войдите в любой лифт. Вы всё равно собирались.']],
+  ['hr@spire-careers.corp', ['Spire HR', 'Кадры Шпиля'], ['We are hiring guards', 'Набираем охранников'], ['Stable job, free vest, short contract. Very short. Previous experience of standing in corridors is a plus.', 'Стабильная работа, бесплатный бронежилет, короткий контракт. Очень короткий. Опыт стояния в коридорах приветствуется.']],
+  ['deals@vest-outlet.shop', ['VestOutlet', 'ЖилетОпт'], ['-90% on slightly used vests', '-90% на почти новые жилеты'], ['Only a few holes. Our customers have never complained. Not one of them.', 'Всего пара дырок. Наши клиенты ни разу не жаловались. Ни один.']],
+  ['noreply@dog-lovers.club', ['Dog Club', 'Клуб собаководов'], ['Diesel is looking for a friend', 'Дизель ищет друга'], ['Join our club and get a bonus biscuit. The biscuit is for the dog. Do not eat the biscuit.', 'Вступайте в клуб и получите бонусное печенье. Печенье для собаки. Не ешьте печенье.']],
+  ['support@bank-of-totally.real', ['Totally Real Bank', 'Банк ТочноНастоящий'], ['Your account needs a bonus', 'Вашему счёту нужен бонус'], ['Send us your coins and we will send back the same coins, but with love.', 'Пришлите нам свои монеты, и мы вернём те же монеты, но с любовью.']],
+];
 const SAVE_KEY = 'blackspire_save_v1';
+const SLOT_KEY = 'blackspire_slot';
+const slotKey = n => n === 2 ? SAVE_KEY + '_2' : SAVE_KEY;
+let SLOT = 1;
+try { if (localStorage.getItem(SLOT_KEY) === '2') SLOT = 2; } catch (e) {}
 function freshSave() {
   return {
-    coins: 0, upgrades: { p9: { mag: 0, reload: 0, power: 0, laser: 0, supp: 0 } }, starter: 'p9', armor: 0, prog: {}, unlocks: [], pendingUnlocks: [],
+    coins: 0, upgrades: { p9: { mag: 0, reload: 0, power: 0, laser: 0, supp: 0 } }, starter: 'p9', chain: ['p9'], legacy: false, cheapP9: false, mv: 1, mail: [], mailSent: {}, parcel: null, blocked: false, play: 0, armor: 0, prog: {}, unlocks: [], pendingUnlocks: [],
     enemies: {}, weapons: { p9: true }, lastRun: null, run: null, clothes: null, seenItems: {},
     stats: { kills: 0, takedowns: 0, runs: 0, wins: 0, bestFloor: 1 },
     settings: { vol: 0.8, amb: 0.6, shake: true, cones: true, autopause: true, fov: 0 },
@@ -2356,6 +2528,15 @@ function mergeSave(d) {
   const f = freshSave();
   if (!d || typeof d !== 'object' || Array.isArray(d)) { SAVE = f; return SAVE; }   // a broken or foreign save: start clean
   if (d.upgrades && typeof d.upgrades.mag === 'number') d.upgrades = { p9: d.upgrades };   // older saves kept pistol upgrades flat
+  if (d.mv === undefined && d.stats) {            // a save from before the mail update
+    const top = Math.max(d.top || 0, STARTERS.indexOf(d.starter === 'dmr' ? 'harbinger' : d.starter));
+    if (top >= 2) d.legacy = true;
+    else {                                          // only the pistol (or M18): start the story over, quietly
+      d.starter = 'p9'; d.top = 0; d.upgrades = {};
+      if (top === 1) { d.cheapP9 = true; if (d.weapons) delete d.weapons.m18; }
+    }
+    d.mv = 1;
+  }
   SAVE = Object.assign(f, d);
   if (SAVE.starter === 'dmr') { SAVE.starter = 'harbinger'; if (d.upgrades && d.upgrades.dmr) { d.upgrades.harbinger = d.upgrades.dmr; delete d.upgrades.dmr; } }   // the M14 starter became the Harbinger
   if ((SAVE.top || 0) >= 5 && d.weapons) d.weapons.harbinger = true;
@@ -2377,22 +2558,69 @@ function mergeSave(d) {
   if (!SAVE.upgrades.p9) SAVE.upgrades.p9 = freshSave().upgrades.p9;
   if (!WEAPONS[SAVE.starter] || !SAVE.weapons[SAVE.starter]) SAVE.starter = 'p9';
   SAVE.coins = Math.max(0, SAVE.coins | 0);
+  SAVE.chain = SAVE.chain.filter(id => WEAPONS[id]); if (SAVE.chain[0] !== 'p9') SAVE.chain.unshift('p9');
+  SAVE.mail = SAVE.mail.filter(m => m && typeof m.k === 'string' && (MAILS[m.k] || /^spam\d+$/.test(m.k)));
   return SAVE;
 }
 function loadSave() {
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
+    const raw = localStorage.getItem(slotKey(SLOT));
     if (raw) mergeSave(JSON.parse(raw));
   } catch (e) { /* storage unavailable or corrupt: play with a fresh profile */ }
 }
 let saveOk = true;
 function persist() {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); saveOk = true; }
+  try { localStorage.setItem(slotKey(SLOT), JSON.stringify(SAVE)); saveOk = true; }
   catch (e) { saveOk = false; }
 }
 function resetSave() { const s = SAVE.settings; SAVE = freshSave(); SAVE.settings = s; persist(); }
+function switchSlot(n) {
+  if (n === SLOT) return;
+  persist(); SLOT = n;
+  try { localStorage.setItem(SLOT_KEY, String(n)); } catch (e) {}
+  SAVE = freshSave(); loadSave(); persist();
+}
+function eraseSlot(n) {
+  if (n === SLOT) { resetSave(); return; }
+  try { localStorage.removeItem(slotKey(n)); } catch (e) {}
+}
+const unreadMail = () => SAVE.legacy ? 0 : SAVE.mail.filter(m => !m.read && !/^spam/.test(m.k)).length;
+function sendMail(k) {
+  if (SAVE.legacy || SAVE.mailSent[k] || G.tut) return;
+  const m = MAILS[k];
+  if (m && m.from === 'partner' && SAVE.blocked) return;          // after his goodbye he never writes again
+  SAVE.mailSent[k] = true; SAVE.mail.push({ k, t: SAVE.play, read: false });
+  if (k === 'director') SAVE.blocked = true;
+  if (m && G.mode === 'base') { G.mailPing = .6; toast('New mail', '#ffd94a'); }   // on a run it waits silently until you are back
+  persist();
+}
+function sendSpam() {
+  const left = SPAM.map((_, i) => 'spam' + i).filter(k => !SAVE.mailSent[k]);
+  if (left.length && Math.random() < .5) { const k = left[Math.random() * left.length | 0]; SAVE.mailSent[k] = true; SAVE.mail.push({ k, t: SAVE.play, read: false }); persist(); }
+}
+// called every frame of real play: everything the two of them react to
+function mailPoll(dt) {
+  if (SAVE.legacy || G.tut || (G.mode !== 'base' && G.mode !== 'play')) return;
+  SAVE.play += dt;
+  if (G.mailPing > 0 && (G.mailPing -= dt) <= 0) sfx('mail', { fixed: true });
+  if (SAVE.coins + (G.run ? G.run.coins : 0) >= 45) sendMail('coins45');
+  if (SAVE.armor >= 1) sendMail('armor');
+  if (SAVE.coins + (G.run ? G.run.coins : 0) >= 600) sendMail('bank');
+  if (G.mode === 'play' && G.run) {
+    if (G.run.branch === 'A') sendMail('alt');
+    for (const e of G.enemies) if (e.boss && (e.type === 'diesel' || e.type === 'viper')) sendMail(e.type);
+  }
+  const end = pathEnd();
+  if (end && isMaxed(end)) { if (TREE[end]) sendMail('offer_' + end); else if (FINAL_OF[end]) sendMail(FINAL_OF[end]); }
+}
+function takeWeapon(id) {                         // unpacked: the gun joins the workbench and goes straight into the hands
+  SAVE.chain.push(id); SAVE.weapons[id] = true; SAVE.starter = id; SAVE.parcel = null;
+  if (G.mode === 'base') { G.player.weapons = [makeStarter(), null]; G.player.cur = 0; }
+  if (id === 'harbinger' || id === 'tac50') grantUnlock('laststarter');
+  persist(); sfx('item'); checkAch();
+}
 // upgrades of one starting weapon
-function upg(id) { return SAVE.upgrades[id] || (SAVE.upgrades[id] = { mag: 0, reload: 0, power: 0, laser: 0, supp: 0 }); }
+function upg(id) { id = baseW(id); const u = SAVE.upgrades[id] || (SAVE.upgrades[id] = { mag: 0, reload: 0, power: 0, laser: 0, supp: 0 }); u.scope |= 0; if (id === 'lmg') u.laser = 0; return u; }
 // progress towards an achievement
 function progressOf(u) {
   switch (u.stat) {
@@ -2414,7 +2642,7 @@ function checkAch() {
   }
 }
 function grantUnlock(id) {
-  if (SAVE.unlocks.includes(id)) return false;
+  if (!UNLOCKS[id] || SAVE.unlocks.includes(id)) return false;
   SAVE.unlocks.push(id); SAVE.pendingUnlocks.push(id); persist();
   if (typeof G !== 'undefined' && G.run) G.run.newUnlocks.push(id);
   return true;
@@ -2445,6 +2673,8 @@ const PROPS = {
   speaker: { w: 1, h: 1, block: 'full' }, car: { w: 4, h: 2, block: 'low' }, car_red: { w: 4, h: 2, block: 'low' }, van: { w: 4, h: 2, block: 'full' },
   hole: { w: 1, h: 1, block: 'low', flat: true, thru: true }, exbutton: { w: 1, h: 1, block: 'low', glow: '#ff3030', thru: true },
   pallet: { w: 1, h: 1, block: 'none', flat: true }, lamp: { w: 1, h: 1, block: 'none', light: true, hp: 1 }, rug: { w: 4, h: 2, block: 'none', flat: true },
+  gm_lathe: { w: 2, h: 1, block: 'low' }, gm_mill: { w: 2, h: 1, block: 'low' }, gm_press: { w: 2, h: 1, block: 'low' }, gm_table: { w: 3, h: 1, block: 'low' }, gm_rack: { w: 2, h: 1, block: 'full' }, gm_open: { w: 2, h: 1, block: 'low' },
+  gm_stack0: { w: 2, h: 1, block: 'full' }, gm_stack1: { w: 2, h: 1, block: 'full' }, gm_stack2: { w: 2, h: 1, block: 'full' },
   wcrate: { w: 2, h: 1, block: 'low' }, cage: { w: 2, h: 1, block: 'low' }, pedestal: { w: 1, h: 1, block: 'low' },
   workbench: { w: 3, h: 1, block: 'low' }, dummy: { w: 1, h: 1, block: 'none' }, computer: { w: 2, h: 1, block: 'low' },
 };
@@ -3163,6 +3393,22 @@ function genFloor(floorNo, seed) {
     const redX = { loot: true, red: true, sprite: 'p_wcrate_red', idle: 'p_wcrate_red' };
     // the first alt floor takes both your guns away at the door, so a red crate is guaranteed in the room you arrive in
     let first = 0;
+    // the weapon shop: exactly one on alt floors 1 and 2. Machines along the top wall, the queue of crates along the bottom
+    if (A && floorNo < 2) {
+      const ok = L.rooms.filter(r => r !== start && r !== exitRoom && r !== L.cageRoom);
+      const score = r => (r.w >= 9 && r.h >= 5 ? 1000 : 0) + r.w * r.h;
+      const r = ok.sort((a, b) => score(b) - score(a))[0];
+      if (r) {
+        L.armory = r;
+        const row = (kind, rows, extra) => { for (const y of rows) for (let x = r.x; x <= r.x + r.w - PROPS[kind].w; x++) { const p = F.tryPlace(kind, x, y, extra); if (p) return p; } return null; };
+        const top = [r.y, r.y + 1], bot = [r.y + r.h - 1, r.y + r.h - 2, r.y + r.h - 3];
+        row('gm_lathe', top); row('gm_mill', top);
+        const c = row('wcrate', [r.y, r.y + 1, r.y + 2], redX); if (c) L.crates.push(c);
+        row('gm_open', top.concat(r.y + 2)); row('gm_press', top.concat(r.y + 2)); row('gm_open', top.concat(r.y + 2));
+        for (let i = 0; i < 6; i++) row('gm_stack' + (i % 3), bot);
+        row('gm_table', top.concat(r.y + 2, r.y + 3)); row('gm_rack', top.concat(r.y + 2, r.y + 3));
+      }
+    }
     if (A && floorNo === 0) { const p0 = placeIn([start], 'wcrate', 'any', redX); if (p0) { L.crates.push(p0); first = 1; } }
     for (let i = first, n = rng.chance(.45) ? 3 : 2; i < n; i++) { const p = placeIn(i === 0 ? far.slice(0, 3) : pickRooms(), 'wcrate', 'any', A ? redX : { loot: true }); if (p) L.crates.push(p); }
   }
@@ -3191,7 +3437,7 @@ function genFloor(floorNo, seed) {
     L.lights.push({ x: (cr.x + cr.w / 2) * TILE, y: (cr.y + cr.h / 2) * TILE, r: Math.max(cr.w, cr.h) * TILE * .8, color: '#ff3a2a', on: true, soft: true, room: cr.id });
     L.rooms.forEach(r => { if (r === cr) r.noEnemies = true; });
   }
-  for (const r of L.rooms) if (r !== start && r !== L.cageRoom) { furnishRoom(L, F, rng, r); dressRoom(L, F, rng, r); }
+  for (const r of L.rooms) if (r !== start && r !== L.cageRoom && r !== L.armory) { furnishRoom(L, F, rng, r); dressRoom(L, F, rng, r); }
   F.wall(start, ['crate', 'barrel', 'lamp'], 2);
 
   // wall decor and room lights
@@ -3680,6 +3926,7 @@ function makeWeapon(id, att = [], keep = false) {
   w.ammo = wstat(w, true).mag;
   return w;
 }
+const weakSupp = id => id === 'svd' || id === 'tac50' || id === 'tac50s';   // big sniper rounds: a suppressor barely helps
 // effective stats; player-only modifiers come from items and pistol upgrades
 function wstat(w, isPlayer) {
   const s = Object.assign({}, WEAPONS[w.id]);
@@ -3692,7 +3939,7 @@ function wstat(w, isPlayer) {
   }
   if (a('supp')) s.supp = true;
   if (a('extmag')) s.mag = Math.ceil(s.mag * 1.5);
-  if (a('laser')) { s.spread *= .4; if (s.adsSpread) s.adsSpread *= .4; s.laser = true; }
+  if (a('laser') && w.id !== 'lmg') { s.spread *= .4; if (s.adsSpread) s.adsSpread *= .4; s.laser = true; }
   if (a('quick')) s.reload *= .7;
   if (a('barrel')) { s.dmg *= 1.2; s.speed *= 1.2; }
   if (isPlayer && G.run) {
@@ -3712,7 +3959,7 @@ function wstat(w, isPlayer) {
     if (c5) s.dmg *= 1 + .1 * c5;
     if (c6) s.delay = 1 / (1 / s.delay + .5 * c6);
   }
-  if (s.supp) { s.noise *= .27; s.snd = 'gun_supp'; }
+  if (s.supp) { s.noise *= isPlayer && w.starter && weakSupp(w.id) ? .85 : .27; s.snd = 'gun_supp'; }
   if (isPlayer && G.player && G.player.ads > .6) s.spread *= .65;          // holding right mouse: steadier aim
   if (isPlayer && brX() && G.run) {                                          // the ruined tower: one magazine, no attachments, wild hip fire
     const b = WEAPONS[w.id];
@@ -3724,7 +3971,7 @@ function wstat(w, isPlayer) {
   return s;
 }
 function effAtt(w) {
-  const a = w.att.slice();
+  const a = w.att.filter(k => !(k === 'laser' && w.id === 'lmg'));
   if (w.starter) { const u = upg(w.id); if (u.supp && w.id !== 'harbinger' && !a.includes('supp')) a.push('supp'); if (u.laser && !a.includes('laser')) a.push('laser'); }
   return a;
 }
@@ -3743,7 +3990,7 @@ function barrelSide(wid, ang) {
   return Math.cos(ang) < 0 ? -m[1] : m[1];
 }
 
-const HEAVY_CAL = new Set(['magnum', 'deagle', 'dmr', 'harbinger', 'fal', 'ak', 'lmg', 'lever', 'sniper', 'svd', 'm24', 'm82', 'sv98']);
+const HEAVY_CAL = new Set(['magnum', 'deagle', 'dmr', 'harbinger', 'harbw', 'tac50', 'tac50s', 'fal', 'ak', 'lmg', 'lever', 'sniper', 'svd', 'm24', 'm82', 'sv98']);
 const WOOD = new Set(['crate', 'crate_big', 'shelf', 'bookshelf', 'desk', 'desk_pc', 'table', 'bar', 'sofa', 'sofa_green', 'sofa_purple', 'cabinet', 'pool', 'piano', 'bed', 'chair']);
 // true when this bullet punches through the thing in the tile: each object costs 40% of its damage, once
 // a bullet hitting a shut door: a visible hole, a shudder and splinters; one that went through also leaves a hair of light
@@ -3795,7 +4042,7 @@ function fireBullets(x, y, ang, s, owner, opt = {}) {
     const a = ang + (n > 1 ? ((i / (n - 1)) - .5) * sp * 2 + (Math.random() - .5) * sp * .5 : (Math.random() - .5) * 2 * sp);
     const v = s.speed * (opt.speedMul || 1) * (n > 1 ? .92 + Math.random() * .16 : 1);
     G.bullets.push({
-      x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ox: x, oy: y, dmg: s.dmg * (opt.dmgMul || 1), owner,
+      x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ox: x, oy: y, dmg: s.dmg * (opt.dmgMul || 1), owner, from: opt.from,
       pierce: isP ? s.pierce + cnt('piercing') : 0, bounces: isP ? 2 * cnt('rubber') : 0, bounced: 0,
       hit: new Set(), life: 1.2, trail: [{ x: x + ux + Math.cos(ang) * (sup ? 18 : 9), y: y + uy + Math.sin(ang) * (sup ? 18 : 9) }], src: opt.src,
       sid: opt.sid, heavy: isP && HEAVY_CAL.has(opt.wid), awm: isP && !!(WEAPONS[opt.wid] && WEAPONS[opt.wid].thru), wid: isP ? opt.wid : undefined, stw: isP && !!opt.starter, lock: opt.deadeye, pshield: opt.pshield, ads: isP && G.player.ads > .6, supp: isP && !!s.supp, long: isP && cnt('longarm'), bend: isP && cnt('bending'),
@@ -3896,7 +4143,7 @@ function updateBullets(dt) {
         }
         return false;
       });
-      for (const p of boom) detonate(p, true);
+      for (const p of boom) detonate(p, b.owner === 'p', b.owner === 'e' ? b.from : undefined);
       const tMax = wall ? wall.t : 1;
       // entities in the way, nearest first
       const hits = [];
@@ -3919,7 +4166,10 @@ function updateBullets(dt) {
         for (const e of G.enemies) if (!e.dead) test(e, e.hitR || 5.5);
         if (G.dummy) test(G.dummy, 7);
         if (G.tut) for (const d of G.tut.dummies) test(d, 6);
-      } else if (!G.player.dead) test(G.player, G.player.plates === 1 && !(G.player.shield > 0) ? 3.6 : 4.2);
+      } else {
+        if (!G.player.dead) test(G.player, G.player.plates === 1 && !(G.player.shield > 0) ? 3.6 : 4.2);
+        if (G.run && has('friendlyfire')) G.enemies.forEach((e, i) => { if (!e.dead && !e.boss && i !== b.from) test(e, e.hitR || 5.5); });
+      }
       hits.sort((a, c) => a.t - c.t);
       let stopped = null;
       for (const h of hits) {
@@ -3962,7 +4212,7 @@ function wallImpact(b, hit) {
   FX.spark(vx, vy);
   const door = L.inside(hit.tx, hit.ty) && L.doorAt[L.idx(hit.tx, hit.ty)];
   if (door && !door.open) { if (b.owner === 'p' && (b.stw || cnt('breakin') > 1) && has('breakin')) damageDoor(door, 999, Math.atan2(b.vy, b.vx), true); else damageDoor(door, b.dmg, Math.atan2(b.vy, b.vx)); if (!door.broken) doorMark(door, hit.x, hit.y, Math.atan2(b.vy, b.vx), false); }
-  if (p && p.def.explosive && !p.dead) { detonate(p, b.owner === 'p'); b.dead = true; return; }
+  if (p && p.def.explosive && !p.dead) { detonate(p, b.owner === 'p', b.owner === 'e' ? b.from : undefined); b.dead = true; return; }
   // a locker is no protection if they watched you climb in
   const hid = G.player.hidden;
   sfx(p && /server|cabinet|locker|shelf|car|van|fridge/.test(p.kind) ? 'hit_metal' : 'hit_wall' + (1 + (Math.random() * 2 | 0)), { x: hit.x, y: hit.y, vol: .55 });
@@ -3992,6 +4242,11 @@ function wallImpact(b, hit) {
 // returns true when the bullet is consumed
 function bulletHits(b, e, x, y) {
   const ang = Math.atan2(b.vy, b.vx);
+  if (b.owner === 'e' && e !== G.player) {                       // Crossfire: 40% of full health, stopped by shields
+    if (e.shieldUp && Math.abs(angDiff(e.face, ang + Math.PI)) < 1.15) { FX.spark(x, y - 5); sfx('hit_metal', { x, y, vol: .7 }); return true; }
+    damageEnemy(e, e.maxHp * .4, ang, 'shot', b.ox, b.oy);
+    return true;
+  }
   if (e === G.player) {
     if (G.player.dashInv > 0 || G.player.hidden) return false;
     b.hp = true; hurtPlayer(ang, b.src);
@@ -4118,7 +4373,7 @@ function killEnemy(e, ang, how) {
     if (pr >= 0 && er >= 0 && roomHops(G.level, pr, er) >= 2) bumpProg('farkill', 1);
     { const cw = curWeapon(); cw.magKills = (cw.magKills || 0) + 1; }
   }
-  if (how === 'blast' && G.explCtx) G.explCtx.kills++;
+  if (how === 'blast' && G.explCtx) { G.explCtx.kills++; if (G.explCtx.esrc !== undefined && G.enemies.indexOf(e) !== G.explCtx.esrc) G.explCtx.others = (G.explCtx.others || 0) + 1; }
   { const fc = e.boss ? null : e.def.faction;
     if (!e.summoned && (fc === 'cartel' || fc === 'law' || fc === 'front' || fc === 'syndicate')) bumpProg('k_' + fc, 1);
     if (how === 'burn') bumpProg('burnkills', 1);
@@ -4285,19 +4540,19 @@ function breakLamp(p) {
   sfx('glass', { x: p.x, y: p.y, vol: .6 });
   makeNoise(p.x + 8, p.y + 8, 110, 'glass');
 }
-function detonate(p, byPlayer) {
+function detonate(p, byPlayer, esrc) {
   if (p.dead) return;
   G.level.removeProp(p);
   FX.burst(p.x + p.w / 2, p.y + p.h / 2, ['#c23a3a', '#e8604c', '#7a1a24'], 9, { v: 130, up: 140, w: 4, h: 3, life: 1.1 });   // the barrel tears apart
   FX.burst(p.x + p.w / 2, p.y + p.h / 2, ['#45425a', '#8b8a9c'], 4, { v: 110, up: 160, w: 6, h: 1, life: 1.2 });
   const big = byPlayer && has('barrelwhisper');
-  explode(p.x + p.w / 2, p.y + p.h / 2, big ? 92 + 18 * (cnt('barrelwhisper') - 1) : 46, 'env', { byPlayer, barrel: byPlayer, ignite: big });
+  explode(p.x + p.w / 2, p.y + p.h / 2, big ? 92 + 18 * (cnt('barrelwhisper') - 1) : 46, 'env', { byPlayer, barrel: byPlayer, ignite: big, esrc });
 }
 
 function explode(x, y, radius, owner, opt = {}) {
   const L = G.level;
   if (owner === 'p' && has('overpressure')) radius *= 1 + .5 * cnt('overpressure');
-  const ctxk = { kills: 0 }; G.explCtx = ctxk;
+  const ctxk = { kills: 0, esrc: opt.esrc }; G.explCtx = ctxk;
   FX.anims.push({ f: Array.from({ length: 10 }, (_, i) => 'boom' + i), t: 0, dur: .5, x, y: y - 6, glow: true, big: radius > 36 });
   FX.flash(x, y, radius * 3.2, '#ff9a40', .25);
   FX.rings.push({ x, y, r: radius, t: 0 });
@@ -4318,6 +4573,8 @@ function explode(x, y, radius, owner, opt = {}) {
     if (d < radius + e.r && (d < radius * .4 || !blocked(e.x, e.y))) { damageEnemy(e, (e.boss ? (owner === e.type ? 0 : 40) : 55) * (opt.byPlayer && has('blast') ? 1 + .5 * cnt('blast') : 1), Math.atan2(e.y - y, e.x - x), 'blast', x, y); if (opt.ignite && !e.dead) e.burnT = 3; }
   }
   G.explCtx = null;
+  if (opt.byPlayer && ctxk.kills) sendMail('boom');
+  if (opt.esrc !== undefined && ctxk.others) grantUnlock('infight');
   if (opt.byPlayer && ctxk.kills) { bumpProg('explkills', ctxk.kills); if (opt.barrel && ctxk.kills >= 2) bumpProg('barrel', ctxk.kills, 'max'); }
   const P = G.player;
   if (!P.dead && !has('blast') && !P.hidden) {
@@ -4328,7 +4585,7 @@ function explode(x, y, radius, owner, opt = {}) {
     if (p.dead) continue;
     if (dist(x, y, p.x + p.w / 2, p.y + p.h / 2) > radius + 4) continue;
     if (p.kind === 'crate') damageCrate(p, 60);
-    if (p.def.explosive) G.timers.push({ t: .12 + Math.random() * .1, k: 'barrel', ser: () => ({ pi: L.props.indexOf(p), bp: !!opt.byPlayer }), fn: () => detonate(p, opt.byPlayer) });
+    if (p.def.explosive) G.timers.push({ t: .12 + Math.random() * .1, k: 'barrel', ser: () => ({ pi: L.props.indexOf(p), bp: !!opt.byPlayer, es: opt.esrc }), fn: () => detonate(p, opt.byPlayer, opt.esrc) });
     if (p.def.light) breakLamp(p);
   }
   for (const d of L.doors) if (!d.open && dist(x, y, d.x, d.y) < radius + 8) damageDoor(d, 999, Math.atan2(d.y - y, d.x - x));
@@ -4404,7 +4661,8 @@ function unstick(k) {
 
 // ---------------------------------------------------------------- player
 function makeStarter() {
-  const w = makeWeapon(SAVE.starter || 'p9');
+  const id = SAVE.starter || 'p9';
+  const w = makeWeapon(id === 'tac50' && upg(id).scope ? 'tac50s' : id);
   w.starter = true;
   return w;
 }
@@ -4496,7 +4754,9 @@ function tryFire() {
     }
     FX.smoke(m.x, m.y - 5, 2, 3, .45);
   }
+  const calm = G.enemies.filter(e => !e.dead && !e.boss && e.state !== 'combat' && e.state !== 'investigate');
   if (!(s.supp && has('whisper'))) makeNoise(P.x, P.y, s.noise * (has('whisper') ? Math.pow(.7, cnt('whisper') - 1) : 1), 'gunshot');
+  if (calm.filter(e => e.state === 'combat' || e.state === 'investigate').length >= 3) sendMail('crowd');   // one shot, three or more heads turn
   if (G.tut) tutNoiseShot(s.noise);
   if (G.run) G.run.stats.shots++;
   if (has('echoring') && !(s.supp && has('whisper'))) { P.ring = P.ring || { r: 0 }; P.ring.R = s.noise; P.ring.t = .2; }     // one ring that follows you while you keep firing
@@ -4802,7 +5062,8 @@ function interactTarget() {
     const near = p => dist(P.x, P.y, clamp(P.x, p.x, p.x + p.w), clamp(P.y, p.y, p.y + p.h));
     consider(near(L.workbench), { type: 'bench', label: 'Workbench: upgrade pistol', x: L.workbench.x + 24, y: L.workbench.y - 18 }, clamp(P.x, L.workbench.x, L.workbench.x + L.workbench.w), clamp(P.y, L.workbench.y, L.workbench.y + L.workbench.h));
     consider(near(L.computer), { type: 'computer', label: 'Use computer', x: L.computer.x + 16, y: L.computer.y - 18 }, clamp(P.x, L.computer.x, L.computer.x + L.computer.w), clamp(P.y, L.computer.y, L.computer.y + L.computer.h));
-    consider(dist(P.x, P.y, L.exitDoor.cx, L.exitDoor.cy), { type: 'exit', label: 'Head out (new run)', x: L.exitDoor.cx, y: L.exitDoor.y - 4 }, L.exitDoor.cx, L.exitDoor.cy);
+    if (SAVE.parcel) { const b = parcelAt(); consider(dist(P.x, P.y, clamp(P.x, b.x - 16, b.x + 16), b.y + 2), { type: 'parcel', label: 'Open the parcel', x: b.x, y: b.y - 24 }, b.x, b.y + 4); }
+    if (!SAVE.parcel) consider(dist(P.x, P.y, L.exitDoor.cx, L.exitDoor.cy), { type: 'exit', label: 'Head out (new run)', x: L.exitDoor.cx, y: L.exitDoor.y - 4 }, L.exitDoor.cx, L.exitDoor.cy);
   } else if (L.elevator) {
     consider(dist(P.x, P.y, L.elevator.cx, L.elevator.cy) - 6, { type: 'elevator', label: G.cleared ? 'Take the elevator' : 'Locked: clear the floor', x: L.elevator.cx, y: L.elevator.y - 6 }, L.elevator.cx, L.elevator.cy);
   }
@@ -4853,6 +5114,7 @@ function interact() {
     case 'shop': openShop(t.p); break;
     case 'ward': openWard(t.p); break;
     case 'bench': UI.open('bench'); break;
+    case 'parcel': UI.open('unbox'); UI.box = { id: SAVE.parcel, f: -1 }; takeWeapon(UI.box.id); break;
     case 'computer': if (G.wtest) { endWeaponTest(); sfx('beep'); } else UI.open('computer'); break;
     case 'exit': beginRide(startRun, '-1', '1'); break;
     case 'elevator': if (G.cleared) useElevator(); else { sfx('empty'); toast(enemiesLeft() + ' hostiles remain on this floor', '#e8604c'); } break;
@@ -5281,7 +5543,7 @@ function enemyShoot(e, ang, opt = {}) {
   const s = { spread: base.spread + .055, speed: base.speed * .72, pellets: wid === 'pump' || wid === 'auto12' ? 5 : 1, dmg: 1, supp: e.def.silent || (e.def.weapon === 'p9' && e.type === 'phantom') };
   if (s.pellets > 1) s.spread = .17;
   if (has('comfyboots') && G.player.moving && !G.player.dead) opt = Object.assign({}, opt, { extraSpread: (opt.extraSpread || 0) + s.spread * .15 });
-  fireBullets(e.x, e.y, ang, s, 'e', Object.assign({ wid, src: e.type }, opt));
+  fireBullets(e.x, e.y, ang, s, 'e', Object.assign({ wid, src: e.type, from: G.enemies.indexOf(e) }, opt));
   const P = G.player;
   const muffle = !G.level.canSee(e.x, e.y, P.x, P.y);
   sfx(s.supp ? 'gun_supp' : base.snd, { x: e.x, y: e.y, range: 640, vol: s.supp ? .8 : 1, muffle });
@@ -5980,11 +6242,18 @@ function drawCutNpc(c) {
   const n = c.npc, jk = n.jolt > 0 ? n.jolt / .16 : 0;
   const x = Math.round(n.x + Math.cos(n.joltA) * jk * jk * 4), y = Math.round(n.y + Math.sin(n.joltA) * jk * jk * 4);
   const flipDir = Math.cos(n.joltA) < 0;
-  if (n.mode === 'fall') { spr(ctx, 'c_thug_fall', x, y + 4, flipDir); return; }
-  if (n.mode === 'crawl') {
-    const pull = Math.sin(G.time * 7) > 0 ? 1 : 0;       // drags himself along on his side, a jerk at a time
+  if (n.mode === 'fall') {                               // tips over backwards, straight into the pose he then crawls in
+    const k = clamp((c.t - 11.45) / .35, 0, 1);
     ctx.fillStyle = 'rgba(10,5,18,0.38)'; ctx.fillRect(x - 8, y + 2, 16, 3);
-    spr(ctx, 'c_thug_dead', x + pull, y - pull, flipDir);
+    if (k < .45) {                                       // still on his feet, the body going away from us
+      ctx.save(); ctx.translate(x, y + 5); ctx.scale(1, 1 - .9 * k); spr(ctx, 'c_thug_f_i0', 0, -5); ctx.restore();
+    } else sprRot(ctx, 'c_thug_dead', x, y - Math.round(5 * (1 - (k - .45) / .55)), Math.PI / 2, false);
+    return;
+  }
+  if (n.mode === 'crawl') {
+    const sway = Math.sin(G.time * 7) * .06;
+    ctx.fillStyle = 'rgba(10,5,18,0.38)'; ctx.fillRect(x - 8, y + 2, 16, 3);
+    sprRot(ctx, 'c_thug_dead', x, y + Math.round(Math.sin(G.time * 7)), Math.PI / 2 + sway, false);
     return;
   }
   drawActor({ id: 'thug', x, y, face: n.face, moving: n.moving, anim: n.anim, wid: null, flash: jk > .5 });
@@ -6780,7 +7049,7 @@ function drawGun(id, wid, att, x, y, aim, flash, anim = {}) {
   const sw = anim.swap === undefined ? 1 : 1 - (1 - anim.swap) * (1 - anim.swap);       // weapon swap: the gun swings up from low
   const tilt = (rl === undefined ? 0 : Math.sin(Math.min(1, rl) * Math.PI) * .55 * (flip ? -1 : 1)) + (1 - sw) * 1.1 * (flip ? -1 : 1);
   const face = aim + tilt, c = Math.cos(face), s = Math.sin(face);
-  const k0 = anim.kick || 0, ad = anim.ads || 0, gx = x + c * (5 - k0 * 4.5 + ad * 3.5), gy = y - 5 - ad * (isScoped(wid) ? 6.5 : 2.8) + s * (4 - k0 * 3.5 + ad * 2.5) + (1 - sw) * 4;      // the gun jumps back into the hands
+  const k0 = anim.kick || 0, ad = anim.ads || 0, gx = x + c * (5 - k0 * 4.5 + ad * 3.5), gy = y - 5 - ad * (isScoped(wid) ? 2.6 : 1.8) + s * (4 - k0 * 3.5 + ad * 2.5) + (1 - sw) * 4;      // the gun jumps back into the hands
   const meta = ATLAS['w_' + wid][6] || {};
   const at = ([ox, oy]) => { const yy = flip ? -oy : oy; return [gx + c * ox - s * yy, gy + s * ox + c * yy]; };
   sprRot(ctx, 'w_' + wid, gx, gy, face, flip, flash);
@@ -7079,7 +7348,10 @@ function renderWorld() {
       FX.burst(P.x + side * 18, P.y + 3, ['#c8c4d8', '#8b8a9c', '#66637a'], 14, { v: 55, up: 30, g: 60, z: 0, life: .5 });
     }
     const hopBody = t > .6 && t < .72 ? Math.round(Math.sin(Math.PI * (t - .6) / .12) * 2) : 0;
-    spr(ctx, 'c_player_fall' + step, P.x, P.y + 1 - hopBody, left, t < .08);
+    if (brX()) {                                   // the ruins: no knees, the body just goes down
+      if (t < .42) { ctx.save(); ctx.translate(Math.round(P.x), Math.round(P.y + 6)); ctx.rotate(side * 1.45 * Math.pow(clamp(t / .42, 0, 1), 2)); spr(ctx, 'c_player_fall0', 0, -5, left, t < .08); ctx.restore(); }
+      else spr(ctx, 'c_player_dead', P.x + side * 8, P.y + 2, left);
+    } else spr(ctx, 'c_player_fall' + step, P.x, P.y + 1 - hopBody, left, t < .08);
     const id = curWeapon().id;
     if (ATLAS['w_' + id]) {                        // the fingers open: the gun just drops beside the knees
       const k = clamp((t - .2) / .22, 0, 1), hop = t > .42 && t < .54 ? Math.sin(Math.PI * (t - .42) / .12) * 1.5 : 0;
@@ -7089,6 +7361,17 @@ function renderWorld() {
     }
   }]);
   if (G.cut) cutDrawList(list);
+  if (G.mode === 'base' && SAVE.parcel) { const b = parcelAt(); list.push([b.y + 2, () => {
+    const R = (dx, dy, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(b.x + dx, b.y + dy, w, h); };
+    R(-18, 1, 36, 4, 'rgba(10,5,18,.4)'); R(-16, -19, 32, 22, '#140c1c'); R(-15, -18, 30, 20, '#b07a32'); R(-15, -18, 30, 6, '#d9a441'); R(-15, -12, 30, 1, '#8a5a1e'); R(-3, -18, 6, 20, '#e8d8a8');
+    R(-12, -8, 7, 5, '#f6f6f2'); R(-11, -7, 5, 1, '#45425a'); R(-11, -5, 3, 1, '#45425a'); R(8, -8, 1, 6, '#3a2410'); R(6, -6, 5, 1, '#3a2410');
+    if (Math.floor(G.time * 2) % 2) { R(13, -24, 1, 5, '#fff2c0'); R(11, -22, 5, 1, '#fff2c0'); }
+  }]); }
+  if (G.mode === 'base' && unreadMail()) list.push([1e9, () => {
+    const c = G.level.computer, bx = c.x + 16, by = c.y - 22 + Math.round(Math.sin(G.time * 4) * 1.5);
+    ctx.fillStyle = '#140c1c'; ctx.fillRect(bx - 4, by - 9, 8, 15); ctx.fillStyle = '#ffd94a'; ctx.fillRect(bx - 3, by - 8, 6, 13);
+    ctx.fillStyle = '#140c1c'; ctx.fillRect(bx - 1, by - 6, 2, 6); ctx.fillRect(bx - 1, by + 2, 2, 2);
+  }]);
   if (G.dummy && G.dummy.straw) list.push([-1e9, () => {                // loose straw lies 30 s, then fades out over 2 s
     for (const q of G.dummy.straw) {
       const age = G.time - q.t; if (age < .3 || age >= 32) continue;
@@ -7547,6 +7830,7 @@ function drawHint() {
 }
 
 function drawCursor() {
+  if (UI.reply && UI.screen === 'computer' && UI.reply.step < 2) return;   // the scene moves its own pointer
   if (UI.screen || (G.mode !== 'play' && G.mode !== 'base')) { spr(ctx, 'cursor', input.mx, input.my); return; }
   const td = G.mode === 'play' && takedownTarget();
   const P = G.player;
@@ -7576,7 +7860,7 @@ function drawCursor() {
 // ---------------------------------------------------------------- menus, computer, workbench, shop, end screens
 const UI = {
   screen: null, t: 0, stack: [], app: null, sel: 0, scroll: 0, tab: 0, confirm: null, hover: null,
-  open(name) { if (this.screen) this.stack.push(this.screen); this.screen = name; this.t = 0; this.confirm = null; this.app = null; this.sel = 0; this.scroll = 0; this.tab = 0; input.down = false; input.clicked = false; if (name === 'computer') sfx('boot'); else sfx('ui_click'); },
+  open(name) { if (this.screen) this.stack.push(this.screen); this.screen = name; this.t = 0; this.confirm = null; this.app = null; this.startMenu = false; this.pcError = false; this.letter = null; this.sel = 0; this.scroll = 0; this.tab = 0; input.down = false; input.clicked = false; if (name === 'computer') sfx('boot'); else sfx('ui_click'); },
   close() { this.screen = this.stack.pop() || null; this.t = 1; this.confirm = null; input.down = false; input.clicked = false; },
   set(name) { this.stack = []; this.screen = null; if (name) this.open(name); },
 };
@@ -7611,21 +7895,26 @@ function drawTitle() {
 function screenTitle() {
   drawTitle();
   const bw = 140, x = (VW - bw) / 2;
-  let y = Math.round(VH * .45);
+  let y = Math.round(VH * .43);
+  const step = Math.min(20, Math.floor((VH - 46 - y) / (SAVE.run ? 5 : 4))), bh = step - 3;
   if (SAVE.run) {
-    if (button(x, y, bw, 17, 'CONTINUE RUN  F' + (SAVE.run.floor + 1))) continueRun();
-    y += 20;
+    if (button(x, y, bw, bh, 'CONTINUE RUN  F' + (SAVE.run.floor + 1))) continueRun();
+    y += step;
   }
-  if (button(x, y, bw, 17, SAVE.stats.runs ? 'RETURN TO BASE' : 'NEW GAME')) { if (needsTutorial()) startTutorial(); else goBase(); }
-  y += 20;
-  if (button(x, y, bw, 17, 'TUTORIAL')) startTutorial();
-  y += 20;
-  if (button(x, y, bw, 17, 'HOW TO PLAY')) UI.open('howto');
-  y += 20;
-  if (button(x, y, bw, 17, 'OPTIONS')) UI.open('options');
-  y += 20;
-  if (button(x, y, bw, 17, UI.confirm === 'reset' ? 'CLICK AGAIN TO ERASE' : 'ERASE SAVE DATA', { color: UI.confirm === 'reset' ? '#e8604c' : '#8b8a9c' })) {
-    if (UI.confirm === 'reset') { resetSave(); UI.confirm = null; toast('Save data erased'); } else UI.confirm = 'reset';
+  if (button(x, y, bw, bh, SAVE.stats.runs ? 'RETURN TO BASE' : 'NEW GAME')) { if (needsTutorial()) startTutorial(); else goBase(); }
+  y += step;
+  if (button(x, y, bw, bh, 'TUTORIAL')) startTutorial();
+  y += step;
+  if (button(x, y, bw, bh, 'HOW TO PLAY')) UI.open('howto');
+  y += step;
+  if (button(x, y, bw, bh, 'OPTIONS')) UI.open('options');
+  y += step + 3;
+  for (const n of [1, 2]) {                                       // two separate games; erase under each
+    const sx = x + (n - 1) * 72, key = 'reset' + n;
+    if (button(sx, y, 68, 14, 'SLOT ' + n, { selected: SLOT === n, color: SLOT === n ? '#ffd94a' : '#b4b4bf' })) { switchSlot(n); UI.confirm = null; }
+    if (button(sx, y + 17, 68, 13, UI.confirm === key ? 'SURE?' : 'ERASE', { color: UI.confirm === key ? '#e8604c' : '#8b8a9c' })) {
+      if (UI.confirm === key) { eraseSlot(n); UI.confirm = null; toast('Save data erased'); } else UI.confirm = key;
+    }
   }
   if (button(VW - 62, 3, 58, 14, LANG === 'ru' ? 'English' : 'Русский')) toggleLang();
   text(ctx, GAME_VERSION, 4, VH - 10, '#8b8a9c');
@@ -7713,7 +8002,7 @@ function importSave(d) {
 }
 function closeSaveIO() { const o = document.getElementById('saveio'); if (o) o.remove(); window.focus(); }
 function openSaveIO() {
-  closeSaveIO(); input.down = false; input.clicked = false; input.keys.clear(); input.raw.clear();
+  UI.reply = null; closeSaveIO(); input.down = false; input.clicked = false; input.keys.clear(); input.raw.clear();
   const o = document.createElement('div'); o.id = 'saveio';
   o.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(11,7,18,.85);font:13px monospace;color:#f6f6f2';
   o.innerHTML = '<div style="background:#1e1b2e;border:2px solid #66637a;padding:14px;width:min(460px,92vw)"><p style="margin:0 0 8px"></p><textarea spellcheck="false" style="width:100%;height:130px;box-sizing:border-box;background:#0b0712;color:#b8ecf0;border:1px solid #66637a;user-select:text;cursor:text"></textarea><p style="margin:8px 0;min-height:16px;color:#ffd94a"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button></button><button></button><button></button></div></div>';
@@ -7877,8 +8166,14 @@ function screenWard() {
 
 // ---- workbench
 const p5 = v => Math.round(v / 1.3 / 5) * 5;                     // every price: /1.3, rounded to the nearest 0 or 5
-const upgCost = (id, lv) => { const v = p5(UPGRADES[id].costs[lv] * STARTER_COST[STARTERS.indexOf(SAVE.starter)]);
-  return SAVE.starter === 'p9' && id !== 'mag' ? Math.round(v * .85 / 5) * 5 : v; };
+const upgCost = (id, lv) => {
+  if (id === 'scope') return UPGRADES.scope.costs[0];
+  const d = SAVE.legacy ? STARTERS.indexOf(SAVE.starter) : Math.max(0, SAVE.chain.indexOf(SAVE.starter));
+  const mult = (SAVE.legacy ? STARTER_COST[d] : [1, 1.4, 1.8, 2.3, 2.9][Math.min(4, d)] * (d > 0 ? 1.1 : 1)) || 1;      // the courier's cut
+  let v = p5(UPGRADES[id].costs[lv] * mult);
+  if (SAVE.starter === 'p9' && id !== 'mag') v = Math.round(v * .85 / 5) * 5;
+  return SAVE.starter === 'p9' && SAVE.cheapP9 ? Math.max(1, Math.round(v / 6)) : v;
+};
 // where each part sits on the gun (slot boxes around the mat point at these)
 const BENCH_SLOTS = {
   power:  { label: 'CHAMBER', bx: 14,  by: 30 },
@@ -7886,6 +8181,7 @@ const BENCH_SLOTS = {
   supp:   { label: 'MUZZLE',  bx: 330, by: 72 },
   laser:  { label: 'RAIL',    bx: 260, by: 126 },
   mag:    { label: 'MAG',     bx: 84,  by: 126 },
+  scope:  { label: 'SCOPE',   bx: 14,  by: 82 },
 };
 const BENCH_TIME = .9;                                   // length of the fitting animation (the purchase itself is saved at once)
 function benchPx(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); }
@@ -7917,10 +8213,10 @@ function benchRounds(x, y, n) {                          // hand-loaded cartridg
   for (let i = 0; i < n; i++) { benchPx(x + i * 7, y, 4, 10, '#c89a3a'); benchPx(x + i * 7, y, 1, 10, '#ffd94a'); benchPx(x + i * 7 + 1, y - 4, 2, 4, '#b06a3a'); benchPx(x + i * 7 - 1, y + 10, 6, 2, '#8a6a2a'); }
 }
 function benchSpecs(x, y, sid, sel) {
-  const u = upg(sid), real = Object.assign({}, u), mk = () => wstat({ id: sid, att: [], starter: true }, true);
+  const u = upg(sid), real = Object.assign({}, u), mk = () => wstat({ id: sid === 'tac50' && u.scope ? 'tac50s' : sid, att: [], starter: true }, true);
   const at = o => { Object.assign(u, o); const r = mk(); Object.assign(u, real); return r; };
-  const cur = mk(), base = at({ mag: 0, reload: 0, power: 0, laser: 0, supp: 0 });
-  const top = at(Object.fromEntries(Object.entries(UPGRADES).map(([k, up]) => [k, sid === 'harbinger' && k === 'supp' ? 0 : up.costs.length])));
+  const cur = mk(), base = at({ mag: 0, reload: 0, power: 0, laser: 0, supp: 0, scope: 0 });
+  const top = at(Object.fromEntries(upList(sid).map(([k, up]) => [k, up.costs.length])));
   const nxt = sel && u[sel] < UPGRADES[sel].costs.length ? at({ [sel]: u[sel] + 1 }) : cur;
   const rows = [
     ['Damage',   q => q.dmg / top.dmg,          q => String(Math.round(q.dmg))],
@@ -7937,11 +8233,24 @@ function benchSpecs(x, y, sid, sel) {
     text(ctx, diff ? fmt(cur) + ' > ' + fmt(nxt) : fmt(cur), x + 136, ry, diff ? '#84e04c' : '#f6f6f2');
   });
 }
+let SCOPE_LAYER = null;
+function scopeLayer() {                                  // exactly the pixels the scoped TAC-50 has and the bare one lacks
+  if (SCOPE_LAYER) return SCOPE_LAYER;
+  const a = ATLAS.w_tac50s, b = ATLAS.w_tac50;
+  const [c, g] = makeCanvas(a[2], a[3]), [, h] = makeCanvas(a[2], a[3]);
+  g.drawImage(atlasImg, a[0], a[1], a[2], a[3], 0, 0, a[2], a[3]);
+  h.drawImage(atlasImg, b[0], b[1], b[2], b[3], a[4] - b[4], a[5] - b[5], b[2], b[3]);
+  const p = g.getImageData(0, 0, a[2], a[3]), q = h.getImageData(0, 0, a[2], a[3]).data;
+  for (let i = 0; i < q.length; i += 4) if (p.data[i] === q[i] && p.data[i + 1] === q[i + 1] && p.data[i + 2] === q[i + 2] && p.data[i + 3] === q[i + 3]) p.data[i + 3] = 0;
+  g.putImageData(p, 0, 0);
+  return SCOPE_LAYER = { c, ax: a[4], ay: a[5] };
+}
 function benchWeapon(x, y, w) {
   const sid = SAVE.starter, info = WEAPONS[sid], u = upg(sid), ax0 = x + 6, ay0 = y + 22;
-  if (!UI.bsel || !UPGRADES[UI.bsel] || (sid === 'harbinger' && UI.bsel === 'supp')) UI.bsel = 'mag';
+  if (!UI.bsel || !upList(sid).some(([k]) => k === UI.bsel)) UI.bsel = 'mag';
   if (UI.inst && (UI.t < UI.inst.t0 || UI.t - UI.inst.t0 > BENCH_TIME || UI.inst.sid !== sid)) UI.inst = null;
   const inst = UI.inst, ip = inst ? (UI.t - inst.t0) / BENCH_TIME : 1;
+  const art = sid === 'tac50' && u.scope && !(inst && inst.id === 'scope' && ip < .72) ? 'tac50s' : sid;   // while fitting, the optic is still on its way down
   if (inst && ip > .45 && inst.n === 0) { inst.n = 1; sfx('shell_in'); }
   if (inst && ip > .72 && inst.n === 1) { inst.n = 2; sfx(inst.id === 'mag' ? 'reload_in' : inst.id === 'power' ? 'pump' : 'slide'); }
   benchSurface(ax0, ay0, w - 12, 130);
@@ -7955,9 +8264,14 @@ function benchWeapon(x, y, w) {
     mag:    [ox + mg[0] * k, oy + (mg[1] + 1) * k],
     power:  [ox + 1 * k, oy - 1 * k],
     reload: [ox + 4 * k, oy - 1 * k],
+    scope:  [ox + 2 * k, oy - 4 * k],
   };
   benchPx(ox - sp[4] * k + 4, oy + (sp[3] - sp[5]) * k + 3, sp[2] * k, 3, 'rgba(0,0,0,.35)');
   const part = (id, lv, dy, alpha) => {
+    if (id === 'scope') {                             // its own layer until it clicks into the model; it comes down from above
+      if (art === 'tac50s') return;
+      const o = scopeLayer(); ctx.globalAlpha = alpha; ctx.drawImage(o.c, ox - o.ax * k, oy - o.ay * k - dy, o.c.width * k, o.c.height * k); ctx.globalAlpha = 1; return;
+    }
     ctx.globalAlpha = alpha;
     const [px0, py0] = spot[id];
     if (id === 'supp') benchSprite('att_supp', px0, py0 + dy, k);
@@ -7967,8 +8281,8 @@ function benchWeapon(x, y, w) {
     else { const g = (UI.t * .8) % 1.6; if (g < 1) { const gx = px0 - 3 * k + g * 6 * k; benchPx(gx, py0 - 3 + dy, 1, 7, '#ffffff'); benchPx(gx - 3, py0 + dy, 7, 1, '#ffffff'); } }
     ctx.globalAlpha = 1;
   };
-  benchSprite('w_' + sid, ox, oy, k);
-  for (const id of Object.keys(UPGRADES)) {
+  benchSprite('w_' + art, ox, oy, k);
+  for (const [id] of upList(sid)) {
     const fitting = inst && inst.id === id, lv = u[id] - (fitting ? 1 : 0);
     if (lv > 0) part(id, lv, 0, 1);
     if (fitting) { const e = clamp(ip / .72, 0, 1); part(id, u[id], Math.round((1 - e * e) * 30), ip < .72 ? .9 : 1); }
@@ -7976,9 +8290,14 @@ function benchWeapon(x, y, w) {
   const sel = UI.bsel;
   if (!inst && u[sel] < UPGRADES[sel].costs.length && sel !== 'reload') part(sel, u[sel] + 1, 0, .3 + .25 * (1 + Math.sin(UI.t * 5)));
   if (inst && ip > .72) for (let i = 0; i < 10; i++) { const a = i * 2.4, r = (ip - .72) * 90, [sx, sy] = spot[inst.id]; benchPx(sx + Math.cos(a) * r, sy + Math.sin(a) * r * .7, 2, 2, i % 2 ? '#ffd94a' : '#fff4de'); }
+  const buy = id => {
+    SAVE.coins -= upgCost(id, u[id]); u[id]++; persist(); sfx('reload_out');
+    UI.inst = { id, sid, t0: UI.t, n: 0 };
+    G.player.weapons[0] = makeStarter(); G.player.cur = 0;
+  };
   // slots around the mat
   for (const [id, sl] of Object.entries(BENCH_SLOTS)) {
-    if (sid === 'harbinger' && id === 'supp') continue;
+    if (!upList(sid).some(([k]) => k === id)) continue;
     const bx = x + sl.bx, by = y + sl.by, bw = 96, up = UPGRADES[id], on = UI.bsel === id;
     const [tx, ty] = spot[id], col = on ? '#ffd94a' : u[id] > 0 ? '#84e04c' : '#6b6784';
     if (id === 'supp') benchLine(bx, by + 11, tx, ty, col);
@@ -7986,7 +8305,11 @@ function benchWeapon(x, y, w) {
       const top = by < y + 90, cx = bx + bw / 2, edge = top ? by + 22 : by, mid = top ? by + (id === 'power' ? 28 : 34) : by - 4;
       benchPx(cx, Math.min(edge, mid), 1, Math.abs(mid - edge) + 1, col); benchLine(cx, mid, tx, ty, col);
     }
-    if (button(bx, by, bw, 22, '', { selected: on })) UI.bsel = id;
+    if (button(bx, by, bw, 22, '', { selected: on })) {
+      const dbl = UI.dbl && UI.dbl.id === id && UI.t >= UI.dbl.t && UI.t - UI.dbl.t < .4;
+      UI.bsel = id; UI.dbl = dbl ? null : { id, t: UI.t };
+      if (dbl && !UI.inst && u[id] < up.costs.length) { if (SAVE.coins >= upgCost(id, u[id])) buy(id); else sfx('empty'); }
+    }
     text(ctx, sl.label, bx + 6, by + 4, on ? '#ffd94a' : '#f6f6f2');
     for (let q = 0; q < up.costs.length; q++) benchPx(bx + 6 + q * 9, by + 14, 7, 4, q < u[id] ? '#ffd94a' : '#45425a');
   }
@@ -7995,12 +8318,10 @@ function benchWeapon(x, y, w) {
   const up = UPGRADES[UI.bsel], lv = u[UI.bsel], max = lv >= up.costs.length, cost = max ? 0 : upgCost(UI.bsel, lv);
   panel(ctx, x + 6, y + 155, 204, 66, { fill: '#1e1b2e', edge: '#6e4429' });
   text(ctx, up.name, x + 13, y + 160, '#ffd94a');
-  textBlock(ctx, up.desc, x + 13, y + 172, 190, '#b4b4bf');
+  textBlock(ctx, UI.bsel === 'supp' && weakSupp(sid) ? 'Shots 15% quieter' : up.desc, x + 13, y + 172, 190, '#b4b4bf');
   const label = inst ? T('INSTALLING...') : max ? T('INSTALLED') : T('INSTALL') + '  ' + cost + 'c';
   if (button(x + 13, y + 199, 130, 16, label, { disabled: !!inst || max || SAVE.coins < cost, color: '#ffd94a' })) {
-    SAVE.coins -= cost; u[UI.bsel]++; persist(); sfx('reload_out');
-    UI.inst = { id: UI.bsel, sid, t0: UI.t, n: 0 };
-    G.player.weapons[0] = makeStarter(); G.player.cur = 0;
+    buy(UI.bsel);
   }
   panel(ctx, x + 214, y + 155, w - 220, 66, { fill: '#e8dcc0', edge: '#8a5a32' });
   panel(ctx, x + 216, y + 157, w - 224, 62, { fill: '#1e1b2e', edge: '#1e1b2e' });
@@ -8032,6 +8353,58 @@ function benchArmor(x, y, w) {
     G.player.maxPlates = G.player.plates = 4 + SAVE.armor; bumpProg('maxplates', G.player.maxPlates, 'max');
   }
 }
+const parcelAt = () => ({ x: G.level.exitDoor.cx, y: G.level.exitDoor.cy + 10 });
+function parcelBlock() {                                 // nobody gets past the box to the door until it is unpacked
+  if (G.mode !== 'base' || !SAVE.parcel) return;
+  const P = G.player, b = parcelAt(), x0 = b.x - 21, x1 = b.x + 21, y1 = b.y + 7;
+  if (P.x <= x0 || P.x >= x1 || P.y >= y1) return;
+  const left = P.x - x0, right = x1 - P.x, down = y1 - P.y;
+  if (down <= left && down <= right) P.y = y1; else if (left < right) P.x = x0; else P.x = x1;
+}
+const BOX_FPS = 12, BOX_FRAMES = 22;
+function screenUnbox() {                                 // unpacking, drawn frame by frame, then the gun
+  const b = UI.box, f = Math.min(BOX_FRAMES, Math.floor(UI.t * BOX_FPS));
+  if (f !== b.f) { b.f = f; if (f === 2 || f === 4) sfx('door', { rate: 1.8, vol: .5 }); if (f === 7) sfx('slide'); if (f === 11) sfx('pump'); if (f === 16) sfx('unlock'); }
+  dim(.8);
+  const cx = Math.round(VW / 2), cy = Math.round(VH / 2) + 34, S = 3;
+  const R = (dx, dy, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(cx + dx * S, cy + dy * S, w * S, h * S); };
+  const O = '#140c1c', C = '#b07a32', CL = '#d9a441', CD = '#8a5a1e', IN = '#3a2410', TP = '#e8d8a8';
+  const shake = f < 6 ? [0, -1, 1, -1, 1, 0][f] : 0;
+  if (f >= 13) for (let i = 0; i < 14; i++) {              // light out of the open box
+    const an = -Math.PI * (i + .5) / 14, len = 16 + (f - 13) * 4 + (i % 3) * 5;
+    for (let q = 6; q < len && q < 52; q += 3) R(Math.round(Math.cos(an) * q * 1.3), Math.round(-10 + Math.sin(an) * q), 1, 1, i % 2 ? '#ffd94a' : '#fff2c0');
+  }
+  R(-24 + shake, 14, 48, 3, 'rgba(0,0,0,.45)');
+  const open = clamp(f - 9, 0, 4);                          // flap frames: shut, lifting, upright, folded out
+  if (open) { R(-20, -10, 40, 5, O); R(-19, -9, 38, 4, IN); }
+  const flap = side => {
+    if (!open) return;
+    const pts = [null, [20, 7], [13, 13], [7, 17], [3, 21]][open], lift = [0, 4, 9, 6, 1][open];
+    for (let i = 0; i < pts[1]; i++) { const t = i / pts[1], x = side < 0 ? -20 + (open < 3 ? i : -i) : 19 - (open < 3 ? i : -i), y = -10 - Math.round(t * lift); R(x, y - 1, 1, 1, O); R(x, y, 1, 3, open > 2 ? C : CL); R(x, y + 3, 1, 1, O); }
+  };
+  flap(-1); flap(1);
+  if (f >= 14) {                                            // the gun rises
+    const sp = ATLAS['w_' + b.id], k = clamp(Math.floor(Math.min(180 / sp[2], 60 / sp[3])), 2, 7), rise = clamp((f - 13) / 5, 0, 1);
+    const gy = Math.round(cy - 30 - rise * 70 + (f >= BOX_FRAMES ? Math.sin(UI.t * 3) * 2 : 0));
+    ctx.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], Math.round(cx - sp[2] * k / 2), Math.round(gy - sp[3] * k / 2), sp[2] * k, sp[3] * k);
+  }
+  R(-21 + shake, -6, 42, 21, O); R(-20 + shake, -5, 40, 19, C); R(-20 + shake, -5, 40, 2, CL); R(-20 + shake, 11, 40, 3, CD);
+  if (!open) { R(-21 + shake, -12, 42, 7, O); R(-20 + shake, -11, 40, 5, CL); R(-20 + shake, -7, 40, 1, CD); }
+  const cut = clamp(f - 6, 0, 3) / 3;                        // the knife runs along the tape
+  if (!open) { R(-3 + shake, -11, 6, 6, TP); if (cut > 0) R(-20 + shake, -9, Math.round(40 * cut), 1, O); if (cut > 0 && cut < 1) { const kx = -20 + Math.round(40 * cut); R(kx, -14, 2, 5, '#c8c8d0'); R(kx, -18, 2, 4, '#c23a3a'); } }
+  R(-3 + shake, -5, 6, open ? 7 : 19, TP);
+  R(-16 + shake, 2, 10, 7, '#f6f6f2'); for (let i = 0; i < 3; i++) R(-15 + shake, 3 + i * 2, 8 - i * 2, 1, '#45425a');
+  R(9 + shake, 3, 1, 6, IN); R(7 + shake, 5, 5, 1, IN); R(8 + shake, 4, 3, 1, IN);
+  if (f >= 17) {
+    text(ctx, 'NEW WEAPON', cx, cy - 172, '#ffd94a', { align: 'center' });
+    text(ctx, T(WEAPONS[b.id].name).toUpperCase(), cx, cy - 158, '#ffffff', { align: 'center', scale: 2 });
+    text(ctx, 'Equipped and added to the workbench', cx, cy + 58, '#b4b4bf', { align: 'center' });
+  }
+  if (UI.t > BOX_FRAMES / BOX_FPS + .5) {
+    if (button(cx - 40, cy + 74, 80, 15, 'TAKE') || input.pressed.has('KeyE') || input.pressed.has('Space')) { input.pressed.delete('KeyE'); input.pressed.delete('Space'); UI.close(); }
+  }
+  input.clicked = false;
+}
 function screenBench() {
   dim(.6);
   const w = 440, h = 262, x = Math.round((VW - w) / 2), y = Math.max(2, Math.round((VH - h) / 2));
@@ -8043,72 +8416,433 @@ function screenBench() {
   if (UI.tab === 1) benchArmor(x, y, w);
   else {
     benchWeapon(x, y, w);
-    const sid = SAVE.starter, u = upg(sid);
-    const allMax = Object.entries(UPGRADES).every(([id, up]) => (sid === 'harbinger' && id === 'supp') || u[id] >= up.costs.length);
-    const top = starterTop(), si = STARTERS.indexOf(sid);
-    if (top > 0 && button(x + 6, y + h - 36, 160, 15, 'SWITCH: ' + WEAPONS[STARTERS[(si + 1) % (top + 1)]].name.toUpperCase(), { color: '#b8ecf0' })) {
-      SAVE.starter = STARTERS[(si + 1) % (top + 1)]; UI.inst = null; persist(); sfx('swap');
-      G.player.weapons[0] = makeStarter(); G.player.cur = 0;
+    const sid = SAVE.starter;
+    const allMax = isMaxed(sid);
+    const msg = (t, c) => wrapText(t, w - 190).slice(0, 2).forEach((l, i) => text(ctx, l, x + w - 8, y + h - 36 + i * 9, c, { align: 'right' }));
+    const use = id => { SAVE.starter = id; UI.inst = null; persist(); sfx('swap'); G.player.weapons[0] = makeStarter(); G.player.cur = 0; };
+    const list = SAVE.legacy ? STARTERS.slice(0, starterTop() + 1) : SAVE.chain;      // only the guns of your own path
+    const si = list.indexOf(sid);
+    if (list.length > 1 && button(x + 6, y + h - 36, 160, 15, 'SWITCH: ' + WEAPONS[list[(si + 1) % list.length]].name.toUpperCase(), { color: '#b8ecf0' })) use(list[(si + 1) % list.length]);
+    if (SAVE.legacy) {
+      const top = starterTop(), ti = STARTERS.indexOf(sid);
+      const needA = ti === top && top + 1 >= STARTER_A && !SAVE.unlocks.includes('enterA');
+      const next = ti === top && !needA ? STARTERS[top + 1] : null;
+      if (allMax && needA && STARTERS[top + 1]) msg('Locked: complete Down the Rabbit Hole', '#e8604c');
+      else if (allMax && next) {
+        if (button(x + w - 206, y + h - 36, 200, 15, 'NEXT WEAPON: ' + WEAPONS[next].name.toUpperCase(), { color: '#c6d86a' })) {
+          SAVE.top = STARTERS.indexOf(next); SAVE.weapons[next] = true; use(next); sfx('item'); checkAch();
+          if (next === 'harbinger') grantUnlock('laststarter');
+          FX.popup(G.player.x, G.player.y - 20, WEAPONS[next].name, '#ffd94a');
+        }
+      } else if (allMax && ti === top) msg('Fully upgraded. This is the final starting weapon.', '#c6d86a');
+    } else if (allMax && sid === pathEnd()) {
+      if (SAVE.parcel) msg('A parcel is waiting by the door.', '#c6d86a');
+      else if (TREE[sid] || (FINAL_OF[sid] && !SAVE.chain.includes(MAILS[FINAL_OF[sid]].give))) msg("Looks like you've got mail.", '#c6d86a');
+      else msg('Fully upgraded. This is the final starting weapon.', '#c6d86a');
     }
-    const needA = si === top && top + 1 >= STARTER_A && !SAVE.unlocks.includes('enterA');
-    const next = si === top && !needA ? STARTERS[top + 1] : null;
-    const msg = (s, c) => wrapText(s, w - 190).slice(0, 2).forEach((l, i) => text(ctx, l, x + w - 8, y + h - 36 + i * 9, c, { align: 'right' }));
-    if (allMax && needA && STARTERS[top + 1]) msg('Locked: complete Down the Rabbit Hole', '#e8604c');
-    else if (allMax && next) {
-      if (button(x + w - 206, y + h - 36, 200, 15, 'NEXT WEAPON: ' + WEAPONS[next].name.toUpperCase(), { color: '#c6d86a' })) {
-        SAVE.starter = next; SAVE.top = STARTERS.indexOf(next); SAVE.weapons[next] = true; UI.inst = null; persist(); sfx('item'); checkAch();
-        G.player.weapons[0] = makeStarter(); G.player.cur = 0;
-        FX.popup(G.player.x, G.player.y - 20, WEAPONS[next].name, '#ffd94a');
-      }
-    } else if (allMax && si === top) msg('Fully upgraded. This is the final starting weapon.', '#c6d86a');
-    else if (si < top) msg('Switch to your newest starting weapon to unlock the next one.', '#8b8a9c');
-    else if (next) msg('Max every upgrade to unlock the next starting weapon: ' + WEAPONS[next].name, '#8b8a9c');
   }
   if (button(x + w / 2 - 40, y + h - 18, 80, 14, 'CLOSE')) { UI.inst = null; UI.close(); }
 }
 
 // ---- computer
 let PH = false;
+const APPS = { enemies: 'Enemies.exe', weapons: 'Weapons.exe', lastrun: 'LastRun.exe', mail: 'Mail.webp', ach: 'Achievements.docs', artifacts: 'Artifacts.exe' };
+const pcLabel = id => id === 'mail' && LANG === 'ru' ? 'Почта.webp' : APPS[id];
+function pcIcon(id, x, y) {                              // 20x18 desktop icon: every program sits on the same kind of tile, with a light glyph
+  x = Math.round(x); y = Math.round(y);
+  const R = (dx, dy, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x + dx, y + dy, w, h); };
+  const [base, lit] = { enemies: ['#8a2c44', '#b8465c'], weapons: ['#2e5478', '#4a78a4'], lastrun: ['#2e6a4a', '#48906a'], mail: ['#1f7a80', '#36a0a4'], ach: ['#8a6420', '#b88c34'], artifacts: ['#5a3f98', '#7c5cc0'] }[id] || ['#45425a', '#66637a'];
+  R(1, 0, 18, 18, '#140c1c'); R(0, 1, 20, 16, '#140c1c'); R(1, 1, 18, 16, base); R(2, 1, 16, 2, lit);
+  const W = '#f6f6f2';
+  if (id === 'mail') { R(4, 5, 12, 9, W); for (let i = 0; i < 6; i++) { R(4 + i, 5 + i, 1, 1, base); R(15 - i, 5 + i, 1, 1, base); } }
+  else if (id === 'weapons') { R(3, 6, 14, 4, W); R(16, 7, 2, 1, W); R(5, 10, 4, 5, W); R(9, 10, 3, 1, W); R(11, 8, 4, 1, base); }
+  else if (id === 'enemies') { R(6, 4, 8, 7, W); R(5, 6, 10, 3, W); R(8, 11, 4, 3, W); R(7, 7, 2, 2, base); R(11, 7, 2, 2, base); R(9, 12, 1, 2, base); R(11, 12, 1, 2, base); }
+  else if (id === 'ach') { R(6, 4, 8, 6, W); R(3, 5, 3, 1, W); R(3, 5, 1, 3, W); R(4, 8, 2, 1, W); R(14, 5, 3, 1, W); R(16, 5, 1, 3, W); R(14, 8, 2, 1, W); R(9, 10, 2, 3, W); R(6, 13, 8, 2, W); }
+  else if (id === 'artifacts') { R(9, 4, 2, 2, W); R(7, 6, 6, 2, W); R(5, 8, 10, 2, W); R(7, 10, 6, 2, W); R(9, 12, 2, 2, W); R(8, 7, 2, 2, lit); }
+  else { R(4, 11, 3, 4, W); R(9, 8, 3, 7, W); R(14, 5, 3, 10, W); }
+}
+function pcWallpaper(x, y, w, h) {
+  const band = ['#1b2b52', '#243a68', '#2f4c7e', '#3d6090', '#56789e', '#7b8fa8'];
+  band.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(x, y + Math.floor(h * i / 8), w, Math.ceil(h / 4)); });
+  ctx.fillStyle = '#c8a890'; ctx.fillRect(x, y + Math.floor(h * .7), w, 2);
+  for (let i = 0, bx = 0; bx < w; i++) {                  // a quiet city skyline with the tower
+    const bw = 14 + (i * 7) % 13, bh = 18 + (i * 29) % 40;
+    ctx.fillStyle = '#17203a'; ctx.fillRect(x + bx, y + h - bh, Math.min(bw, w - bx), bh);
+    ctx.fillStyle = '#ffd94a'; for (let j = 0; j < 3; j++) if ((i + j * 3) % 4 === 0 && bx + 8 < w) ctx.fillRect(x + bx + 3 + j * 3, y + h - bh + 5 + j * 7, 1, 2);
+    bx += bw + 2;
+  }
+  ctx.fillStyle = '#101830'; ctx.fillRect(x + Math.floor(w * .62), y + Math.floor(h * .28), 26, Math.ceil(h * .72)); ctx.fillRect(x + Math.floor(w * .62) + 12, y + Math.floor(h * .2), 2, 20);
+}
+function openApp(id) {
+  UI.startMenu = false;
+  if (id === 'mail' && SAVE.legacy) { UI.pcError = true; sfx('empty'); return; }
+  UI.app = id; UI.detail = false; UI.sel = 0; UI.scroll = 0; UI.sp = UI.sc = 0; UI.letter = null; UI.folder = 'inbox'; sfx('beep');
+}
 function screenComputer(phone) {
   dim(.85);
   PH = !!phone;
-  const h = phone ? VH - 6 : Math.min(244, VH - 6), w = phone ? Math.round(h * 9 / 16) : Math.min(420, VW - 8), x = Math.round((VW - w) / 2), y = Math.round((VH - h) / 2);
+  const h = phone ? VH - 6 : Math.min(262, VH - 4), w = phone ? Math.round(h * 9 / 16) : Math.min(432, VW - 8), x = Math.round((VW - w) / 2), y = Math.round((VH - h) / 2);
   panel(ctx, x, y, w, h, phone ? { fill: '#0b0712', edge: '#8b8a9c' } : { fill: '#45425a', edge: '#b4b4bf' });
-  const sx = x + 6, sy = y + 6, sw = w - 12, sh = h - 12;
+  const sx = x + 6, sy = y + 6, sw = w - 12, sh = h - 12, th = 14, dh = sh - th, ty = sy + dh;      // th: taskbar
   if (phone) { ctx.fillStyle = '#2b2840'; ctx.fillRect(x + w / 2 - 14, y + 2, 28, 2); ctx.fillRect(x + w - 4, y + h / 2 - 8, 1, 16); }
+  else { ctx.fillStyle = '#84e04c'; ctx.fillRect(x + w - 10, y + h - 4, 3, 2); }
   ctx.fillStyle = '#10233a'; ctx.fillRect(sx, sy, sw, sh);
   if (UI.t < (phone ? .12 : .55)) {
     const lines = ['BLACKSPIRE/OS v2.7', 'checking memory ...... OK', 'mounting /intel ...... OK', 'loading desktop'];
     ctx.fillStyle = '#08140c'; ctx.fillRect(sx, sy, sw, sh);
     lines.slice(0, 1 + Math.floor(UI.t * 8)).forEach((l, i) => text(ctx, l, sx + 8, sy + 8 + i * 10, '#84b84c'));
-  } else if (!UI.app) {
-    ctx.fillStyle = '#152c48';
-    for (let i = 0; i < sw; i += 16) ctx.fillRect(sx + i, sy, 1, sh);
-    for (let i = 0; i < sh; i += 16) ctx.fillRect(sx, sy + i, sw, 1);
-    text(ctx, 'BLACKSPIRE', sx + sw / 2, sy + sh / 2 - 24, '#24507a', { align: 'center', scale: 3, shadow: false });
-    [['enemies', 'Enemies.exe'], ['weapons', 'Weapons.exe'], ['lastrun', 'LastRun.exe'], ['ach', 'Achievements.docs'], ['artifacts', 'Artifacts.exe']].filter(a => !(phone && a[0] === 'lastrun')).forEach(([id, label], i) => {
-      const ix = PH ? sx + 3 + (i % 2) * 88 : sx + 10 + (i > 2 ? 90 : 0), iy = PH ? sy + 14 + (i >> 1) * 52 : sy + 8 + (i % 3) * 46, hov = hoverAt(ix, iy, 84, 42);
-      if (hov) { ctx.fillStyle = 'rgba(99,182,214,0.25)'; ctx.fillRect(ix, iy, 84, 42); }
-      if (id === 'artifacts') { ctx.fillStyle = '#b4b4bf'; ctx.fillRect(ix + 32, iy + 1, 20, 18); ctx.fillStyle = '#10233a'; ctx.fillRect(ix + 33, iy + 6, 18, 12); ctx.fillStyle = '#24507a'; ctx.fillRect(ix + 33, iy + 2, 18, 3); ctx.fillStyle = '#e8604c'; ctx.fillRect(ix + 48, iy + 3, 2, 1); spr(ctx, 'it_hollow', ix + 42, iy + 12); } else spr(ctx, 'app_' + id, ix + 42, iy + 15);
-      text(ctx, label, ix + 42, iy + 31, '#f6f6f2', { align: 'center' });
-      if (id === 'ach' && SAVE.unlocks.length) { ctx.fillStyle = '#ffd94a'; ctx.fillRect(ix + 56, iy + 2, 14, 9); text(ctx, String(SAVE.unlocks.length), ix + 63, iy + 3, '#0b0712', { align: 'center', shadow: false }); }
-      if (hov && input.clicked) { input.clicked = false; UI.app = id; UI.detail = false; UI.sel = 0; UI.scroll = 0; UI.sp = UI.sc = 0; sfx('beep'); }
-    });
-    if (button(sx + sw - 70, sy + sh - 19, 66, 15, phone ? 'BACK' : 'SHUT DOWN')) UI.close();
   } else {
-    ctx.fillStyle = '#1e1b2e'; ctx.fillRect(sx + 2, sy + 2, sw - 4, sh - 4);
-    ctx.fillStyle = '#24507a'; ctx.fillRect(sx + 2, sy + 2, sw - 4, 13);
-    text(ctx, { enemies: 'Enemies.exe', weapons: 'Weapons.exe', lastrun: 'LastRun.exe', ach: 'Achievements.docs', artifacts: 'Artifacts.exe' }[UI.app], sx + 7, sy + 5);
-    if (button(sx + sw - 17, sy + 3, 13, 11, 'x', { color: '#e8604c' })) { if (PH && UI.detail && (UI.app === 'enemies' || UI.app === 'weapons')) UI.detail = false; else UI.app = null; }
-    const bx = sx + 6, by = sy + 19, bw = sw - 12, bh = sh - 24;
-    if (UI.app === 'enemies') appEnemies(bx, by, bw, bh);
-    if (UI.app === 'weapons') appWeapons(bx, by, bw, bh);
-    if (UI.app === 'lastrun') appLastRun(bx, by, bw, bh);
-    if (UI.app === 'ach') appAch(bx, by, bw, bh);
-    if (UI.app === 'artifacts') appArtifacts(bx, by, bw, bh);
+    pcWallpaper(sx, sy, sw, dh);
+    // clicks meant for the start menu or a dialog must not fall through to what is under them
+    const click = input.clicked, menuH = 17 * (Object.keys(APPS).length - (phone ? 2 : 0) + 1) + 6, inMenu = UI.startMenu && hoverAt(sx + 1, ty - menuH, 120, menuH);
+    if (UI.pcError || inMenu) input.clicked = false;
+    if (!UI.app) {
+      const ids = Object.keys(APPS).filter(id => !(phone && (id === 'lastrun' || id === 'mail')));
+      ids.forEach((id, i) => {
+        const col = PH ? i % 2 : i > 3 ? 1 : 0, row = PH ? i >> 1 : i > 3 ? i - 4 : i;
+        const ix = sx + (PH ? 3 + col * 88 : 8 + col * 96), iy = sy + (PH ? 14 + row * 48 : 6 + row * Math.min(46, Math.floor((dh - 8) / 4))), hov = hoverAt(ix, iy, 84, 40);
+        if (hov) { ctx.fillStyle = 'rgba(150,200,255,0.25)'; ctx.fillRect(ix, iy, 84, 40); ctx.strokeStyle = 'rgba(200,230,255,0.5)'; ctx.strokeRect(ix + .5, iy + .5, 83, 39); }
+        pcIcon(id, ix + 32, iy + 4);
+        text(ctx, pcLabel(id), ix + 42, iy + 28, '#ffffff', { align: 'center' });
+        const badge = id === 'mail' ? unreadMail() : id === 'ach' ? SAVE.unlocks.length : 0;
+        if (badge) { ctx.fillStyle = id === 'mail' ? '#e8382c' : '#ffd94a'; ctx.fillRect(ix + 48, iy + 1, 13, 10); text(ctx, String(badge), ix + 55, iy + 2, id === 'mail' ? '#ffffff' : '#0b0712', { align: 'center', shadow: false }); }
+        if (hov && input.clicked) { input.clicked = false; openApp(id); }
+      });
+    } else {
+      // a window: title bar with minimise, maximise and close
+      ctx.fillStyle = '#140c1c'; ctx.fillRect(sx + 1, sy + 1, sw - 2, dh - 2);
+      ctx.fillStyle = '#1e1b2e'; ctx.fillRect(sx + 2, sy + 2, sw - 4, dh - 4);
+      ctx.fillStyle = '#2c5d94'; ctx.fillRect(sx + 2, sy + 2, sw - 4, 13);
+      ctx.save(); ctx.translate(sx + 5, sy + 3); ctx.scale(.55, .55); pcIcon(UI.app, 0, 0); ctx.restore();
+      text(ctx, pcLabel(UI.app), sx + 19, sy + 5);
+      const back = () => { if (PH && UI.detail && (UI.app === 'enemies' || UI.app === 'weapons')) UI.detail = false; else UI.app = null; };
+      if (button(sx + sw - 45, sy + 3, 13, 11, '_')) UI.app = null;
+      panel(ctx, sx + sw - 31, sy + 3, 13, 11, { fill: '#1e1b2e', edge: '#66637a' }); ctx.strokeStyle = '#b4b4bf'; ctx.strokeRect(sx + sw - 27.5, sy + 5.5, 5, 5);
+      if (button(sx + sw - 17, sy + 3, 13, 11, 'x', { color: '#e8604c' })) back();
+      const bx = sx + 6, by = sy + 19, bw = sw - 12, bh = dh - 23;
+      if (UI.app === 'enemies') appEnemies(bx, by, bw, bh);
+      if (UI.app === 'weapons') appWeapons(bx, by, bw, bh);
+      if (UI.app === 'lastrun') appLastRun(bx, by, bw, bh);
+      if (UI.app === 'ach') appAch(bx, by, bw, bh);
+      if (UI.app === 'artifacts') appArtifacts(bx, by, bw, bh);
+      if (UI.app === 'mail') appMail(bx, by, bw, bh);
+      if (UI.screen !== 'computer' && UI.screen !== 'phone') return;          // an app closed the machine (weapon test)
+    }
+    if (UI.pcError || inMenu) input.clicked = click;
+    // taskbar: start button, the open window, tray and clock
+    ctx.fillStyle = '#1d2b48'; ctx.fillRect(sx, ty, sw, th); ctx.fillStyle = '#4a6a9a'; ctx.fillRect(sx, ty, sw, 1);
+    const sbw = phone ? 16 : 44, shov = hoverAt(sx + 1, ty + 1, sbw, th - 1);
+    ctx.fillStyle = UI.startMenu ? '#2f6b3a' : shov ? '#4aa558' : '#3a8a48'; ctx.fillRect(sx + 1, ty + 2, sbw, th - 3);
+    for (const [dx, dy, c] of [[0, 0, '#e8604c'], [4, 0, '#84e04c'], [0, 4, '#63b6d6'], [4, 4, '#ffd94a']]) { ctx.fillStyle = c; ctx.fillRect(sx + 5 + dx, ty + 4 + dy, 3, 3); }
+    if (!phone) text(ctx, 'Start', sx + 15, ty + 4, '#ffffff');
+    if (UI.app && !phone) { ctx.fillStyle = '#35517c'; ctx.fillRect(sx + sbw + 5, ty + 2, 110, th - 3); text(ctx, pcLabel(UI.app), sx + sbw + 9, ty + 4, '#ffffff'); }
+    const now = new Date(), clock = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    text(ctx, clock, sx + sw - 4, ty + 4, '#ffffff', { align: 'right' });
+    if (!phone) { if (unreadMail()) { ctx.fillStyle = '#f2f2ee'; ctx.fillRect(sx + sw - 46, ty + 4, 9, 7); ctx.fillStyle = '#e8382c'; ctx.fillRect(sx + sw - 39, ty + 2, 4, 4); } text(ctx, LANG === 'ru' ? 'RU' : 'EN', sx + sw - 58, ty + 4, '#c8d8f0', { align: 'right' }); }
+    if (shov && input.clicked) { input.clicked = false; UI.startMenu = !UI.startMenu; sfx('ui_click'); }
+    if (UI.startMenu) {
+      const my = ty - menuH;
+      panel(ctx, sx + 1, my, 120, menuH, { fill: '#24324f', edge: '#4a6a9a' });
+      Object.keys(APPS).filter(id => !(phone && (id === 'lastrun' || id === 'mail'))).forEach((id, i) => {
+        const ry = my + 3 + i * 17, hov = hoverAt(sx + 3, ry, 116, 16);
+        if (hov) { ctx.fillStyle = '#3d5a8c'; ctx.fillRect(sx + 3, ry, 116, 16); }
+        ctx.save(); ctx.translate(sx + 6, ry + 2); ctx.scale(.65, .65); pcIcon(id, 0, 0); ctx.restore();
+        text(ctx, pcLabel(id), sx + 24, ry + 5, '#ffffff');
+        if (hov && input.clicked) { input.clicked = false; openApp(id); }
+      });
+      if (button(sx + 4, my + menuH - 19, 114, 15, phone ? 'BACK' : 'SHUT DOWN', { color: '#e8604c' })) { UI.startMenu = false; UI.close(); return; }
+      if (input.clicked) { input.clicked = false; UI.startMenu = false; }
+    }
+    if (UI.pcError) {
+      const ew = Math.min(250, sw - 10), ex = sx + Math.round((sw - ew) / 2), ey = sy + Math.round(dh / 2) - 40;
+      panel(ctx, ex, ey, ew, 78, { fill: '#e8e4da', edge: '#2c5d94' });
+      ctx.fillStyle = '#2c5d94'; ctx.fillRect(ex + 2, ey + 2, ew - 4, 12); text(ctx, pcLabel('mail'), ex + 6, ey + 5, '#ffffff');
+      ctx.fillStyle = '#c8303a'; ctx.fillRect(ex + 10, ey + 22, 16, 16); text(ctx, 'x', ex + 18, ey + 26, '#ffffff', { align: 'center', shadow: false });
+      wrapText('Mail is not supported on this save file. Create a new one to start the mail progression.', ew - 44).forEach((l, i) => text(ctx, l, ex + 34, ey + 20 + i * 9, '#1e1b2e', { shadow: false }));
+      if (button(ex + ew / 2 - 25, ey + 59, 50, 14, 'OK')) UI.pcError = false;
+      input.clicked = false;
+    }
   }
-  ctx.fillStyle = 'rgba(0,0,0,0.13)';
+  ctx.fillStyle = 'rgba(0,0,0,0.10)';
   for (let i = sy; i < sy + sh; i += 2) ctx.fillRect(sx, i, sw, 1);
+}
+
+// ---- Mail.webp
+const agoText = t => { const s = Math.max(0, SAVE.play - t), ru = LANG === 'ru'; return s < 60 ? (ru ? 'только что' : 'just now') : s < 3600 ? Math.floor(s / 60) + (ru ? ' мин назад' : ' min ago') : Math.floor(s / 3600) + (ru ? ' ч назад' : ' h ago'); };
+function letterInfo(m) {
+  const L = LANG === 'ru' ? 1 : 0, junk = /^spam(\d+)$/.exec(m.k);
+  if (junk) { const j = SPAM[+junk[1] % SPAM.length]; return { spam: true, name: j[1][L], addr: j[0], sub: j[2][L], body: j[3][L] }; }
+  const d = MAILS[m.k], who = SENDERS[d.from];
+  return { d, from: d.from, name: who[L ? 'ru' : 'en'], addr: who.addr, sub: d.sub[L], body: d.body[L] };
+}
+function openLetter(m) {
+  UI.letter = m; UI.scroll = 0; sfx('beep');
+  if (!m.read) { m.read = true; persist(); }
+  const d = MAILS[m.k];
+  if (d && d.give && !SAVE.chain.includes(d.give) && SAVE.parcel !== d.give) { SAVE.parcel = d.give; persist(); }
+}
+// what the raider writes back, by the gun he asks for
+const REPLIES = {
+  bank: ['How do I unsubscribe from this junk mailing? Get lost.', 'Как отписаться от этой мусорной рассылки? Отвалите.'],
+  m18: ["Thanks, I'll take the automatic one. Looking forward to it.", 'Спасибо, предпочту автоматическое оружие. Буду ждать.'],
+  magnum: ["Thanks, I'd rather have the powerful one. One good shot is enough.", 'Спасибо, предпочту сильное оружие. Мне хватит одного хорошего выстрела.'],
+  deagle: ["Thank you, I'd prefer the one that shoots faster.", 'Спасибо, предпочту более высокую скорострельность.'],
+  pump: ['Thank you, I will go with buckshot this time.', 'Спасибо, в этот раз выберу дробь.'],
+  aug: ["I've grown to like automatic fire, so the automatic one, please.", 'Я всё-таки привык стрелять очередями, так что автоматическое, пожалуйста.'],
+  svd: ["I'll stick with single fire. Please send that one.", 'Останусь на одиночном огне. Отправьте его, пожалуйста.'],
+  sawedoff: ["The VERY strong one, please. I'll manage with fewer shells.", 'ОЧЕНЬ сильное, пожалуйста. С патронами как-нибудь справлюсь.'],
+  auto12: ["The automatic one, please. I'm tired of pumping.", 'Автоматическое, пожалуйста. Передёргивать затвор уже надоело.'],
+  uzi: ["Thank you, I'd prefer the higher rate of fire.", 'Спасибо, предпочту большую скорострельность.'],
+  mp5: ["Thank you, accuracy matters more to me now.", 'Спасибо, сейчас мне важнее точность.'],
+  vector: ["Fire rate, please. The faster the better.", 'Скорострельность, пожалуйста. Чем быстрее, тем лучше.'],
+  m4a1: ["I'll take the assault rifle. Thanks for staying in touch.", 'Возьму штурмовую винтовку. Спасибо, что на связи.'],
+  ak: ["The effective one, please. I need to clear rooms.", 'Эффективное, пожалуйста. Мне нужно зачищать комнаты.'],
+  lmg: ["Give me the hail of bullets. I'm not trying to be quiet.", 'Давайте град из пуль. Тихим быть я и не пытаюсь.'],
+};
+function replyScene(x, top, w, bh, L) {                  // the reply is typed out and sent: nothing can interrupt it
+  const rp = UI.reply, t = rp.t - .9, full = REPLIES[rp.id][L], typed = Math.floor(clamp((t - .5) * 30, 0, full.length));
+  const tType = .5 + full.length / 30 + .35, tClick = tType + .65, tGone = tClick + .65, to = SENDERS[MAILS[rp.m.k].from].addr;
+  const put = (s, tx, ty, c = '#1e2433', o = {}) => text(ctx, s, tx, ty, c, Object.assign({ shadow: false }, o));
+  if (typed > rp.n) { if (typed % 2 === 0) sfx('type'); rp.n = typed; }
+  if (t > tClick && !rp.step) { rp.step = 1; sfx('ui_click'); }
+  if (t > tGone && rp.step === 1) { rp.step = 2; sfx('beep'); }
+  mailBox(x, top, w, bh, '#dde2e9', 4);
+  if (t < tGone) {
+    const f = clamp((t - tClick - .1) / .55, 0, 1), pop = clamp(t / .2, 0, 1), k = (1 - .85 * f * f) * (.9 + .1 * pop);
+    ctx.save(); ctx.translate(x + w / 2 + f * f * w * .3, top + bh / 2 - f * f * bh * .7); ctx.scale(k, k); ctx.translate(-(x + w / 2), -(top + bh / 2));
+    const cx = x + 10, cy = top + 8, cw = w - 20, ch = bh - 16;
+    mailBox(cx, cy, cw, ch, '#ffffff', 4); mailBox(cx, cy, cw, 16, '#2a3142', 4);
+    put(L ? 'Новое сообщение' : 'New message', cx + 8, cy + 5, '#ffffff');
+    put((L ? 'Кому: ' : 'To: ') + to, cx + 8, cy + 23, '#6b7385');
+    put((L ? 'Тема: Re: ' : 'Subject: Re: ') + MAILS[rp.m.k].sub[L], cx + 8, cy + 37, '#6b7385');
+    ctx.fillStyle = '#e3e6ec'; ctx.fillRect(cx + 6, cy + 33, cw - 12, 1); ctx.fillRect(cx + 6, cy + 48, cw - 12, 1);
+    const lines = wrapText(full.slice(0, typed), cw - 24);
+    lines.forEach((l, i) => put(l, cx + 10, cy + 58 + i * 11));
+    if (t < tType && Math.floor(t * 3) % 2 === 0) { const last = lines[lines.length - 1] || ''; ctx.fillStyle = '#1e2433'; ctx.fillRect(cx + 10 + textW(last, 1) + 1, cy + 57 + Math.max(0, lines.length - 1) * 11, 1, 9); }
+    const bx = cx + 10, by = cy + ch - 24;
+    mailBox(bx, by, 80, 17, t > tClick ? '#12474c' : '#1f7a80', 3); put(L ? 'Отправить' : 'Send', bx + 40, by + 5, '#ffffff', { align: 'center' });
+    if (t > tType && t < tClick + .1) { const p = clamp((t - tType) / .5, 0, 1), e = p * p * (3 - 2 * p); spr(ctx, 'cursor', Math.round(lerp(cx + cw - 40, bx + 48, e)), Math.round(lerp(cy + 70, by + 9, e))); }
+    ctx.restore();
+  } else {
+    const a = clamp((t - tGone) / .25, 0, 1), mx = x + w / 2, my = top + bh / 2;
+    ctx.globalAlpha = a;
+    mailBox(mx - 80, my - 30, 160, 60, '#ffffff', 6); mailBox(mx - 9, my - 22, 18, 18, '#3f8f5f', 8);
+    ctx.fillStyle = '#ffffff'; for (let i = 0; i < 4; i++) ctx.fillRect(mx - 5 + i, my - 14 + i, 2, 2); for (let i = 0; i < 6; i++) ctx.fillRect(mx - 2 + i, my - 11 - i, 2, 2);
+    put(L ? 'Сообщение отправлено' : 'Message sent', mx, my + 6, '#1e2433', { align: 'center' });
+    put(rp.id === 'bank' ? (L ? 'Банк это переживёт' : 'The bank will get over it') : (L ? 'Посылка будет у двери' : 'The parcel will be at the door'), mx, my + 17, '#6b7385', { align: 'center' });
+    ctx.globalAlpha = 1;
+    const cx = mx + 66, cy = my - 26, hov = hoverAt(cx, cy, 11, 11);        // the cross: closes the panel, back to all messages
+    mailBox(cx, cy, 11, 11, hov ? '#d9414f' : '#c6ced4', 3);
+    ctx.fillStyle = hov ? '#ffffff' : '#2a3142'; for (let i = 0; i < 5; i++) { ctx.fillRect(cx + 3 + i, cy + 3 + i, 1, 1); ctx.fillRect(cx + 7 - i, cy + 3 + i, 1, 1); }
+    if (hov && rp.click && a >= 1) { rp.click = false; sfx('ui_click'); UI.reply = null; UI.letter = null; UI.folder = 'inbox'; UI.scroll = 0; }
+  }
+}
+
+// every letter opens with its own little picture
+const SENDER_TONE = { partner: '#3f8f5f', courier: '#c0712a', bank: '#2a5a9c', stranger: '#3a3448' };
+const HERO = {
+  crowd: ['#4a1018', '#8a2430', 'TOO LOUD', 'СЛИШКОМ ГРОМКО'], sneak: ['#101828', '#24344e', 'ADVICE', 'СОВЕТ'],
+  bank: ['#123256', '#24609a', 'OFFICIAL NOTICE', 'ОФИЦИАЛЬНОЕ УВЕДОМЛЕНИЕ'], stranger: ['#050408', '#1c1626', 'UNKNOWN SENDER', 'НЕИЗВЕСТНЫЙ ОТПРАВИТЕЛЬ'],
+  welcome: ['#141c3c', '#2c4274', 'FIRST CONTACT', 'ПЕРВЫЙ КОНТАКТ'], firstrun: ['#3a1420', '#6e2838', 'RESCUE', 'СПАСЕНИЕ'],
+  coins45: ['#4a3408', '#8a6414', 'PAYDAY', 'ДЕНЬГИ'], diesel: ['#4a2008', '#8c4410', 'THREAT REPORT', 'ДОСЬЕ НА ЦЕЛЬ'],
+  armor: ['#16303e', '#2c586e', 'GEAR', 'СНАРЯЖЕНИЕ'], viper: ['#2a1440', '#54287a', 'THREAT REPORT', 'ДОСЬЕ НА ЦЕЛЬ'],
+  alt: ['#08302c', '#145c54', 'HIDDEN WING', 'ПОТАЙНАЯ ЧАСТЬ'], boom: ['#6a1c08', '#d0601a', 'KABOOM', 'БАБАХ'],
+  director: ['#08060a', '#2a0610', 'CONNECTION LOST', 'СВЯЗЬ ПОТЕРЯНА'], offer: ['#3e2a14', '#7c582c', 'DELIVERY OFFER', 'ПРЕДЛОЖЕНИЕ ДОСТАВКИ'],
+  final: ['#0e0c10', '#2e2618', 'EXCLUSIVE', 'ЭКСКЛЮЗИВ'], spam: ['#7a1c78', '#1c6ab0', '!!! BONUS !!!', '!!! БОНУС !!!'],
+};
+function heroSprite(key, cx, cy, sc) {                           // an atlas sprite, centred and enlarged
+  const a = ATLAS[key]; if (!a) return;
+  ctx.save(); ctx.translate(Math.round(cx - (a[2] / 2 - a[4]) * sc), Math.round(cy - (a[3] / 2 - a[5]) * sc)); ctx.scale(sc, sc); spr(ctx, key, 0, 0); ctx.restore();
+}
+function mailHero(k, x, y, w, h, info, L) {
+  const kind = info.spam ? 'spam' : /^offer_/.test(k) ? 'offer' : /^final_/.test(k) ? 'final' : k, t = HERO[kind] || HERO.welcome;
+  const R = (dx, dy, rw, rh, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x + dx), Math.round(y + dy), rw, rh); };
+  mailBox(x, y, w, h, t[0], 4);
+  for (let i = 0; i < 6; i++) { ctx.globalAlpha = (i + 1) / 7; R(Math.floor(w * (.3 + i * .1167)), 0, Math.ceil(w * .1167) - (i === 5 ? 4 : 0), h, t[1]); }
+  ctx.globalAlpha = 1;
+  const ax = w - 46, mid = h / 2, time = G.time;
+  if (kind === 'welcome') { R(ax + 24, 7, 8, 8, '#f6f6d8'); R(ax - 6, 14, 18, h - 14, '#080c1c'); R(ax + 2, 4, 2, 10, '#080c1c'); R(ax - 30, 30, 22, h - 30, '#0c1228'); R(ax + 16, 36, 24, h - 36, '#0c1228');
+    for (let i = 0; i < 8; i++) R(ax - 3 + (i % 2) * 8, 19 + Math.floor(i / 2) * 7, 3, 3, Math.floor(time * 2 + i) % 5 ? '#ffd94a' : '#5a4a20'); }
+  else if (kind === 'firstrun') { heroSprite('c_thug_dead', x + ax, y + mid + 6, 2); R(ax + 26, 8, 4, 14, '#f6f6f2'); R(ax + 21, 13, 14, 4, '#f6f6f2'); }
+  else if (kind === 'coins45') { for (let i = 0; i < 7; i++) heroSprite('coin' + ((Math.floor(time * 6) + i) % 3), x + ax - 40 + i * 12, y + mid + 8 - (i % 3) * 9, 2); }
+  else if (kind === 'diesel' || kind === 'viper') { ctx.save(); ctx.beginPath(); ctx.rect(x, y + 2, w, h - 2); ctx.clip(); heroSprite('c_' + kind + '_f_i0', x + ax, y + 37, 2); ctx.restore(); if (kind === 'diesel') for (let i = 0; i < w - 8; i += 8) { R(4 + i, h - 3, 4, 3, '#ffd94a'); R(8 + i, h - 3, 4, 3, '#140c1c'); } }
+  else if (kind === 'crowd') { for (const [dx, dy] of [[-48, 6], [-20, 0], [10, 6]]) { heroSprite('c_thug_f_i0', x + ax + dx, y + mid + dy + 2, 1); heroSprite('ic_alert', x + ax + dx, y + mid + dy - 16 + Math.round(Math.sin(time * 6 + dx)), 1); }
+    for (let r = 0; r < 3; r++) R(ax + 30 + r * 5, mid - 6 - r * 4, 2, 12 + r * 8, '#ffd94a'); }
+  else if (kind === 'sneak') { heroSprite('c_thug_f_i0', x + ax + 8, y + mid + 4, 2); ctx.globalAlpha = .75; R(ax - 40, 18, 14, 14, '#05080f'); R(ax - 44, 32, 22, h - 32, '#05080f'); ctx.globalAlpha = 1; R(ax - 36, 23, 3, 2, '#9affe0'); R(ax - 30, 23, 3, 2, '#9affe0');
+    R(ax - 22, 34, 4, 3, '#8a5a32'); R(ax - 18, 34, 13, 2, '#e8e8f0'); }
+  else if (kind === 'bank') { for (let i = 0; i < 9; i++) R(ax - 29 + i * 3 , 16 - i, 58 - i * 6, 2, '#e8e8f0'); R(ax - 29, 18, 58, 4, '#c6ced4'); for (let i = 0; i < 5; i++) R(ax - 26 + i * 12, 23, 5, 18, '#f6f6f2'); R(ax - 30, 41, 60, 4, '#c6ced4'); R(ax - 33, 45, 66, 3, '#8b9bb4');
+    R(ax + 20, 6, 12, 10, '#d9414f'); R(ax + 25, 8, 2, 4, '#ffffff'); R(ax + 25, 13, 2, 2, '#ffffff'); }
+  else if (kind === 'stranger') { R(ax - 9, 9, 18, 18, '#000000'); R(ax - 12, 13, 24, 8, '#000000'); R(ax - 22, 29, 44, h - 29, '#000000'); R(ax - 13, 5, 26, 6, '#000000'); R(ax - 18, 11, 36, 3, '#000000');
+    const blink = Math.floor(time * 2) % 7 ? '#e8304c' : '#000000'; R(ax - 5, 18, 3, 2, blink); R(ax + 3, 18, 3, 2, blink); }
+  else if (kind === 'armor') heroSprite('it_vest', x + ax, y + mid, 3);
+  else if (kind === 'alt') { R(ax - 14, 6, 28, h - 6, '#04100e'); R(ax - 11, 9, 22, h - 9, '#1c4a44'); R(ax - 2, 9, 4, h - 9, '#9affe0'); R(ax + 4, 30, 2, 4, '#ffd94a'); }
+  else if (kind === 'boom') { for (let i = 0; i < 12; i++) { const an = i / 12 * TAU + time * .6, len = i % 2 ? 24 : 34; for (let q = 8; q < len; q += 3) R(ax + Math.cos(an) * q, mid + Math.sin(an) * q * .6, 3, 2, i % 2 ? '#ffd94a' : '#fff2c0'); } heroSprite('p_barrel_red', x + ax, y + mid + 2, 2); }
+  else if (kind === 'director') { for (let i = 0; i < 14; i++) R((i * 71 + Math.floor(time * 9) * 37) % (w - 40), (i * 19 + Math.floor(time * 7) * 11) % (h - 2), 10 + (i * 13) % 34, 1 + i % 2, i % 3 ? '#6a1020' : '#e8304c');
+    for (let i = 0; i < 18; i++) { R(ax - 9 + i, mid - 9 + i, 3, 2, '#e8304c'); R(ax + 8 - i, mid - 9 + i, 3, 2, '#e8304c'); } }
+  else if (kind === 'offer') { for (const [dx, q] of [[-38, -1], [4, 1]]) { heroSprite('p_wcrate_red', x + ax + dx, y + mid + 8, 2); text(ctx, '?', x + ax + dx, y + 8 + Math.round(Math.sin(time * 4 + q) * 2), '#ffd94a', { align: 'center', scale: 2 }); } }
+  else if (kind === 'final') { ctx.fillStyle = 'rgba(255,217,74,.18)'; ctx.beginPath(); ctx.moveTo(x + ax - 40, y); ctx.lineTo(x + ax - 24, y); ctx.lineTo(x + ax + 34, y + h); ctx.lineTo(x + ax - 58, y + h); ctx.fill();
+    heroSprite('w_' + info.d.give, x + ax - 18, y + mid + 2, 3); for (let i = 0; i < 6; i++) if (Math.floor(time * 4 + i * 1.7) % 3 === 0) R(ax - 60 + i * 19, 8 + (i * 17) % 34, 2, 2, '#fff2c0'); }
+  else for (let i = 0; i < 9; i++) R(ax - 50 + i * 10, 6 + Math.abs(Math.round(Math.sin(time * 3 + i) * 30)), 4, 4, ['#ffd94a', '#84e04c', '#f6f6f2'][i % 3]);
+  text(ctx, t[L ? 3 : 2], x + 8, y + 8, kind === 'director' ? '#e8304c' : '#ffd94a');
+  const max = w - 110, big = textW(info.sub, 2) <= max, sub = big ? [info.sub] : wrapText(info.sub, max).slice(0, 2);
+  sub.forEach((l, i) => text(ctx, l, x + 8, y + (big ? 25 : 22 + i * 11), '#ffffff', { scale: big ? 2 : 1 }));
+}
+
+// the mail client: a light, airy look of its own, with clear separators
+function mailBox(x, y, w, h, col, cut = 2) {                     // a rectangle with softened corners
+  ctx.fillStyle = col;
+  for (let i = 0; i < cut; i++) { ctx.fillRect(x + cut - i, y + i, w - 2 * (cut - i), 1); ctx.fillRect(x + cut - i, y + h - 1 - i, w - 2 * (cut - i), 1); }
+  ctx.fillRect(x, y + cut, w, h - 2 * cut);
+}
+function mailIcon(kind, x, y, col) {                             // tiny 9x9 line icons
+  const R = (a, b, c = 1, d = 1) => { ctx.fillStyle = col; ctx.fillRect(x + a, y + b, c, d); };
+  if (kind === 'inbox') { R(0, 1, 9); R(0, 1, 1, 7); R(8, 1, 1, 7); R(0, 7, 9); R(0, 5, 3); R(6, 5, 3); R(3, 6, 3); }
+  else if (kind === 'unread') { R(0, 1, 7); R(0, 1, 1, 6); R(0, 6, 9); R(8, 4, 1, 3); R(1, 2); R(2, 3); R(3, 4); R(4, 3); R(6, 0, 3, 3); }
+  else if (kind === 'starred') { R(4, 0, 1, 2); R(3, 2, 3); R(0, 3, 9); R(2, 4, 5); R(2, 5, 5); R(2, 6, 2, 2); R(5, 6, 2, 2); }
+  else if (kind === 'partner') { R(3, 0, 3, 3); R(2, 4, 5); R(1, 5, 7, 3); }
+  else if (kind === 'courier') { R(1, 2, 7); R(1, 2, 1, 6); R(7, 2, 1, 6); R(1, 7, 7); R(4, 2, 1, 3); R(2, 0, 5); }
+  else if (kind === 'spam') { R(4, 0, 1, 2); R(3, 2, 3, 2); R(2, 4, 5, 2); R(1, 6, 7, 2); R(4, 3, 1, 2); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 4, y + 3, 1, 2); ctx.fillRect(x + 4, y + 6, 1, 1); }
+  else if (kind === 'back') { R(1, 4, 8); R(2, 3, 1, 3); R(3, 2, 1, 5); R(4, 1); R(4, 7); }
+}
+function mailBtn(x, y, w, h, label, opt = {}) {
+  const hov = !opt.off && hoverAt(x, y, w, h);
+  mailBox(x, y, w, h, opt.fill ? (hov ? '#175f66' : '#1f7a80') : hov ? '#d6e6e6' : '#c6ced4', 3);
+  if (!opt.fill) mailBox(x + 1, y + 1, w - 2, h - 2, hov ? '#e6f2f2' : '#ffffff', 2);
+  const col = opt.fill ? '#ffffff' : opt.off ? '#b6bcc6' : '#2a3142';
+  if (opt.icon) mailIcon(opt.icon, x + Math.floor((w - 9) / 2), y + Math.floor((h - 9) / 2), col);
+  else text(ctx, label, x + w / 2, y + Math.floor((h - 7) / 2), col, { align: 'center', shadow: false });
+  if (hov && input.clicked) { input.clicked = false; sfx('ui_click'); return true; }
+  return false;
+}
+function mailStar(l, x, y) {
+  const hov = hoverAt(x - 2, y - 2, 13, 13);
+  mailIcon('starred', x, y, l.star ? '#e8a410' : hov ? '#8a92a0' : '#cdd2da');
+  if (hov && input.clicked) { input.clicked = false; l.star = !l.star; sfx('ui_click'); persist(); }
+}
+function appMail(x, y, w, h) {
+  const L = LANG === 'ru' ? 1 : 0, m = UI.letter;
+  const ink = '#1e2433', soft = '#6b7385', line = '#e3e6ec', accent = '#1f7a80';
+  const put = (t, tx, ty, c = ink, o = {}) => text(ctx, t, tx, ty, c, Object.assign({ shadow: false }, o));
+  const bold = (t, tx, ty, c = ink) => put(t, tx, ty, c);   // no smeared fake bold: it fills in the Cyrillic letters. Weight comes from colour
+  const trim = (t, px) => { const n = Math.floor(px / 6); return t.length > n ? t.slice(0, Math.max(1, n - 2)) + '..' : t; };
+  ctx.fillStyle = '#eef1f5'; ctx.fillRect(x - 4, y - 4, w + 8, h + 8);
+  const isSpam = l => /^spam/.test(l.k), of = l => isSpam(l) ? '' : MAILS[l.k].from;
+  const FOLDERS = [['inbox', ['Inbox', 'Входящие'], l => !isSpam(l)], ['unread', ['Unread', 'Новые'], l => !isSpam(l) && !l.read], ['starred', ['Starred', 'Важные'], l => !!l.star],
+    ['partner', ['Partner', 'Напарник'], l => of(l) === 'partner'], ['courier', ['Courier', 'Доставщик'], l => of(l) === 'courier'], ['spam', ['Spam', 'Спам'], isSpam]]
+    .filter(f => f[0] !== 'courier' || SAVE.mail.some(f[2]));        // the courier gets a folder only after writing
+  const cur = FOLDERS.find(f => f[0] === UI.folder) || FOLDERS[0];
+  const list = SAVE.mail.filter(cur[2]).slice().reverse();
+  const face = (i, cx, cy, d) => { mailBox(cx, cy, d, d, i.spam ? '#8d93a1' : SENDER_TONE[i.from], Math.floor(d / 3)); put(i.name.slice(0, 1), cx + d / 2 + .5, cy + Math.floor((d - 7) / 2), '#ffffff', { align: 'center' }); };
+
+  // header: logo, app name, account
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 4, y - 4, w + 8, 20); ctx.fillStyle = line; ctx.fillRect(x - 4, y + 16, w + 8, 1);
+  mailBox(x, y - 1, 16, 14, accent, 3); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 3, y + 3, 10, 7); ctx.fillStyle = accent; for (let k = 0; k < 4; k++) { ctx.fillRect(x + 4 + k, y + 4 + k, 1, 1); ctx.fillRect(x + 11 - k, y + 4 + k, 1, 1); }
+  bold(L ? 'Почта' : 'Mail', x + 21, y + 3);
+  put('raider@blackspire.com', x + w - 18, y + 3, soft, { align: 'right' });
+  mailBox(x + w - 13, y - 1, 14, 14, '#6a4fb3', 5); put(L ? 'Ш' : 'R', x + w - 5.5, y + 3, '#ffffff', { align: 'center' });
+  const top = y + 20, bh = h - 20;
+
+  if (m) {                                                       // one letter, on a sheet of its own
+    if (UI.reply && UI.reply.m === m && UI.reply.t > .9) { replyScene(x, top, w, bh, L); return; }
+    const i = letterInfo(m), d = i.d, at = list.indexOf(m);
+    const close = () => { UI.letter = null; UI.scroll = 0; };
+    mailBox(x, top, w, bh, '#ffffff', 4);
+    if (mailBtn(x + 4, top + 3, 18, 14, '', { icon: 'back' })) { close(); return; }
+    if (mailBtn(x + 26, top + 3, L ? 92 : 78, 14, L ? 'Не прочитано' : 'Mark unread')) { m.read = false; persist(); close(); return; }
+    mailStar(m, x + 26 + (L ? 98 : 84), top + 5);
+    if (at >= 0) {
+      put((at + 1) + (L ? ' из ' : ' of ') + list.length, x + w - 46, top + 7, soft, { align: 'right' });
+      if (mailBtn(x + w - 40, top + 3, 16, 14, '<', { off: at <= 0 })) { openLetter(list[at - 1]); return; }
+      if (mailBtn(x + w - 21, top + 3, 16, 14, '>', { off: at >= list.length - 1 })) { openLetter(list[at + 1]); return; }
+    }
+    ctx.fillStyle = line; ctx.fillRect(x, top + 20, w, 1);
+    const offer = d && d.pick, open = offer && !m.ans && (m.k === 'bank' || !SAVE.parcel && pathEnd() === m.k.slice(6));
+    const foot = offer ? 24 : 3, view = bh - 21 - foot, y0 = top + 21;
+    const paras = i.body.split(i.body.includes('\n') ? /\n/ : /(?<=[.!?])\s+(?=[A-ZА-ЯЁ])/).reduce((o, t, k) => { if (k % 2 && !i.body.includes('\n')) o[o.length - 1] += ' ' + t; else o.push(t); return o; }, []).map(p => wrapText(p, w - 44));
+    const textH = paras.reduce((n, p) => n + p.length * 10 + 7, 0);
+    const total = 4 + 58 + 39 + textH + 32 + (d && d.give ? 36 : 0), most = Math.max(0, total - view);
+    if (input.wheel) UI.scroll += input.wheel * 20;
+    UI.scroll = clamp(UI.scroll, 0, most);
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y0, w, view); ctx.clip();
+    let cy = y0 + 4 - UI.scroll;
+    mailHero(m.k, x + 6, cy, w - 12, 52, i, L); cy += 58;
+    face(i, x + 12, cy, 20);
+    bold(i.name, x + 38, cy + 1); put(agoText(m.t), x + w - 18, cy + 1, soft, { align: 'right' });
+    put('<' + i.addr + '>', x + 38, cy + 11, soft);
+    put(L ? 'кому: мне <raider@blackspire.com>' : 'to: me <raider@blackspire.com>', x + 38, cy + 21, soft);
+    ctx.fillStyle = line; ctx.fillRect(x + 12, cy + 31, w - 24, 1); cy += 39;
+    const tone = i.spam ? '#8d93a1' : m.k === 'director' ? '#c02038' : SENDER_TONE[i.from];
+    paras.forEach(p => {
+      ctx.fillStyle = tone; ctx.fillRect(x + 14, cy - 1, 2, p.length * 10 - 1);
+      p.forEach(t => { put(t, x + 22, cy, '#2c3346'); cy += 10; });
+      cy += 7;
+    });
+    ctx.fillStyle = line; for (let k = x + 12; k < x + w - 12; k += 6) ctx.fillRect(k, cy, 3, 1);
+    put('- ' + i.name, x + 22, cy + 9, tone);
+    put(i.spam ? (L ? 'Рекламная рассылка' : 'Promotional mailing') : i.from === 'bank' ? (L ? 'Современный банк. Ваши деньги - наша забота.' : 'Modern Bank. Your money is our concern.') : i.from === 'stranger' ? (L ? 'Отправитель неизвестен' : 'Sender unknown') : i.from === 'courier' ? (L ? '100% легальная доставка. Наверное.' : '100% legal delivery. Probably.') : m.k === 'director' ? (L ? 'Абонент вас заблокировал' : 'This sender has blocked you') : (L ? 'Присматриваю за тобой' : 'Keeping an eye on you'), x + 22, cy + 19, soft);
+    cy += 32;
+    if (d && d.give) {                                          // attachment card
+      mailBox(x + 14, cy, 264, 30, '#c6ced4', 3); mailBox(x + 15, cy + 1, 262, 28, '#f6f7f9', 2); mailBox(x + 18, cy + 4, 56, 22, '#2a3142', 2);
+      spr(ctx, 'w_' + d.give, x + 39, cy + 16);
+      put(trim(WEAPONS[d.give].name, 190), x + 80, cy + 7); put(L ? 'Отправлено - коробка у двери' : 'Shipped - parcel at the door', x + 80, cy + 18, soft);
+    }
+    ctx.restore();
+    if (most) {                                                 // scroll bar
+      const th = Math.max(14, Math.floor(view * view / total));
+      mailBox(x + w - 5, y0 + 1, 3, view - 2, '#eef1f5', 1); mailBox(x + w - 5, y0 + 1 + Math.round((view - 2 - th) * UI.scroll / most), 3, th, '#9aa4b2', 1);
+      if (UI.scroll < most) { if (mailBtn(x + w - 22, y0 + view - 16, 14, 13, 'v')) UI.scroll += 40; }
+      else if (mailBtn(x + w - 22, y0 + view - 16, 14, 13, '^')) UI.scroll = 0;
+    }
+    if (foot > 3) { ctx.fillStyle = line; ctx.fillRect(x + 6, top + bh - foot, w - 12, 1); }
+    if (open) d.pick.forEach((id, k) => {
+      const bw = d.pick.length > 1 ? Math.floor((w - 32) / 2) : w - 24;
+      if (!UI.reply && mailBtn(x + 12 + k * (bw + 8), top + bh - 20, bw, 17, d.btn[k][L], { fill: k === 0 })) { m.ans = id; if (id !== 'bank') SAVE.parcel = id; persist(); UI.reply = { m, id, t: 0, n: 0, step: 0 }; }
+    });
+    else if (offer && m.ans && !UI.reply) put(m.ans === 'bank' ? (L ? 'Вы ответили на это письмо' : 'You replied to this message') : (L ? 'Ваш ответ: ' : 'Your answer: ') + d.btn[d.pick.indexOf(m.ans)][L], x + 22, top + bh - 15, accent);
+    if (UI.reply && UI.reply.m === m) {                         // first beat: the pointer goes to Reply and presses it
+      const t = UI.reply.t, bx = x + w / 2 - 50, by = top + bh - 20, p = clamp((t - .15) / .5, 0, 1), e = p * p * (3 - 2 * p);
+      mailBox(bx, by, 100, 17, t > .7 ? '#12474c' : '#1f7a80', 3); put(L ? 'Ответить' : 'Reply', bx + 50, by + 5, '#ffffff', { align: 'center' });
+      spr(ctx, 'cursor', Math.round(lerp(x + w - 40, bx + 58, e)), Math.round(lerp(top + 60, by + 9, e)));
+    }
+    return;
+  }
+
+  // folders
+  const side = 88;
+  FOLDERS.forEach(([id, name, f], k) => {
+    const ry = top + k * 17, on = cur[0] === id, hov = hoverAt(x - 2, ry, side - 2, 15), n = SAVE.mail.filter(l => f(l) && !l.read).length;
+    if (on || hov) mailBox(x - 2, ry, side - 2, 15, on ? '#c9e4e4' : '#dfe4ea', 6);
+    mailIcon(id, x + 3, ry + 3, on ? '#124e53' : '#4a5266');
+    (on ? bold : put)(name[L], x + 15, ry + 4, on ? '#124e53' : '#3a4256');
+    if (n && id !== 'unread' && id !== 'starred') put(String(n), x + side - 8, ry + 4, on ? '#124e53' : soft, { align: 'right' });
+    if (hov && input.clicked) { input.clicked = false; UI.folder = id; UI.scroll = 0; sfx('ui_click'); }
+  });
+
+  // the list: sender, subject and time only
+  const lx = x + side, lw = w - side, rh = 19, rows = Math.floor((bh - 20) / rh);
+  mailBox(lx, top, lw, bh, '#ffffff', 4);
+  if (input.wheel) UI.scroll += input.wheel;
+  const most = Math.max(0, list.length - rows);
+  UI.scroll = clamp(UI.scroll, 0, most);
+  const unread = list.filter(l => !l.read).length;
+  if (mailBtn(lx + 4, top + 3, L ? 98 : 86, 14, L ? 'Прочитать всё' : 'Mark all read', { off: !unread })) { list.forEach(l => l.read = true); persist(); }
+  if (list.length) put((UI.scroll + 1) + '-' + Math.min(list.length, UI.scroll + rows) + (L ? ' из ' : ' of ') + list.length, lx + lw - (most ? 42 : 6), top + 7, soft, { align: 'right' });
+  if (most) { if (mailBtn(lx + lw - 37, top + 3, 16, 14, '^', { off: !UI.scroll })) UI.scroll--; if (mailBtn(lx + lw - 19, top + 3, 16, 14, 'v', { off: UI.scroll >= most })) UI.scroll++; }
+  ctx.fillStyle = line; ctx.fillRect(lx, top + 20, lw, 1);
+  if (!list.length) put(L ? 'Здесь пока пусто' : 'Nothing here yet', lx + lw / 2, top + 50, soft, { align: 'center' });
+  list.slice(UI.scroll, UI.scroll + rows).forEach((l, k) => {
+    const i = letterInfo(l), ry = top + 21 + k * rh, hov = hoverAt(lx + 18, ry, lw - 18, rh - 1), when = agoText(l.t);
+    ctx.fillStyle = hov ? '#e2f0f0' : l.read ? '#f4f6f9' : '#ffffff'; ctx.fillRect(lx, ry, lw, rh - 1);
+    ctx.fillStyle = line; ctx.fillRect(lx, ry + rh - 1, lw, 1);
+    if (!l.read) { ctx.fillStyle = accent; ctx.fillRect(lx, ry, 2, rh - 1); }
+    mailStar(l, lx + 6, ry + 4);
+    face(i, lx + 19, ry + 2, 14);
+    const w2 = textW(when, 1), sx = lx + 110;
+    (l.read ? put : bold)(trim(i.name, 68), lx + 37, ry + 6, l.read ? '#3a4256' : ink);
+    (l.read ? put : bold)(trim(i.sub, lx + lw - w2 - 12 - sx), sx, ry + 6, l.read ? soft : ink);
+    put(when, lx + lw - 5, ry + 6, l.read ? soft : accent, { align: 'right' });
+    if (hov && input.clicked) { input.clicked = false; openLetter(l); }
+  });
 }
 
 
@@ -8433,7 +9167,7 @@ function endWeaponTest() {
 }
 
 function appWeapons(x, y, w, h) {
-  const ids = Object.keys(WEAPONS).filter(id => id !== 'fists');
+  const ids = Object.keys(WEAPONS).filter(id => id !== 'fists' && !WEAPONS[id].hidden);
   const seen = id => !!SAVE.weapons[id];
   if (PH && !UI.detail) { listColumn(x, y, w - 6, h, ids, id => [seen(id) ? WEAPONS[id].name : '??????', seen(id)]); return; }
   if (!PH) listColumn(x, y, 112, h, ids, id => [seen(id) ? WEAPONS[id].name : '??????', seen(id)]);
@@ -8463,7 +9197,7 @@ function appWeapons(x, y, w, h) {
     textBlock(ctx, s.desc, dx, y + 140, dw, '#dcdce0');
   }
   const ay = PH ? y + 170 : y + h - 48;
-  if (ay >= y + 158) {
+  if (ay >= y + 152) {
     text(ctx, 'ATTACHMENTS (factory fitted only)', dx, ay, '#c6d86a');
     if (PH) { let yy = ay + 10; Object.values(ATTACH).forEach(a => { yy += textBlock(ctx, a.name + ': ' + a.desc, dx, yy, dw, '#8b8a9c') + 2; }); } else Object.values(ATTACH).forEach((a, i) => text(ctx, a.name + ': ' + a.desc, dx, ay + 10 + i * 8, '#8b8a9c'));
   }
@@ -8549,17 +9283,33 @@ function deathScene(t, ease) {
     ctx.fillRect(Math.round(p.x + Math.sin(i * 2.3 + m * 2) * (5 + i)), Math.round(p.y - 4 - m * (24 + i * 3)), i % 3 ? 1 : 2, i % 3 ? 1 : 2);
   }
 }
+const EX_WORDS = ['You still have a chance.', 'Death is far from your limit.', 'Blow them up and kill them.', 'If not a massacre, then what?', 'You can save yourself too.'];
+function exGlitch(t) {
+  const r = SAVE.lastRun;
+  if (!r.word) r.word = EX_WORDS[Math.floor(Math.random() * EX_WORDS.length)];
+  if (t >= 2) { deadPick('base'); }
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, VW, VH);
+  const k = Math.floor(t * 18), h = n => { const v = Math.sin((k + 1) * 91.7 + n * 47.3) * 43758.5; return v - Math.floor(v); };
+  for (let i = 0; i < 26; i++) { ctx.fillStyle = ['#3a0c1c', '#0c2a3a', '#1c1830', '#4a1020'][i % 4]; ctx.fillRect(Math.round(h(i) * VW - 40), Math.round(h(i + 30) * VH), Math.round(20 + h(i + 60) * 140), 1 + Math.round(h(i + 90) * 3)); }
+  const jx = h(1) > .6 ? Math.round((h(2) - .5) * 14) : 0, y = Math.round(VH / 2 - 8), sc = textW(T(r.word), 2) > VW - 16 ? 1 : 2;
+  const line = (dx, dy, col) => text(ctx, r.word, VW / 2 + jx + dx, y + dy, col, { align: 'center', scale: sc, shadow: false });
+  line(-2 - (h(3) > .8 ? 5 : 0), 0, '#e8304c'); line(2 + (h(4) > .8 ? 5 : 0), 1, '#35c8e0'); line(0, 0, '#f6f6f2');
+  for (let i = 0; i < 3; i++) if (h(i + 7) > .45) { const sy = y - 4 + Math.round(h(i + 11) * 22), sh = 2 + Math.round(h(i + 13) * 3); ctx.drawImage(ctx.canvas, 0, sy * ctx.canvas.height / VH, ctx.canvas.width, sh * ctx.canvas.height / VH, Math.round((h(i + 17) - .5) * 30), sy, VW, sh); }
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; for (let yy = 0; yy < VH; yy += 2) ctx.fillRect(0, yy, VW, 1);
+}
 function screenDead() {
   const ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
+  const ex = !!(SAVE.lastRun && SAVE.lastRun.branch === 'EX');
   if (UI.t < DEATH_SCENE) {
-    if (UI.t > .6 && (input.clicked || input.pressed.has('Space') || input.pressed.has('KeyE'))) { input.clicked = false; UI.t = DEATH_SCENE + 1.8; return; }
+    if (!ex && UI.t > .6 && (input.clicked || input.pressed.has('Space') || input.pressed.has('KeyE'))) { input.clicked = false; UI.t = DEATH_SCENE + 1.8; return; }
     deathScene(UI.t, ease); return;
   }
   const t = UI.t - DEATH_SCENE + .7;               // the clock of the title card
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, VW, VH);
   const a = ease((t - .7) / 1.5);
   if (a <= 0) return;
-  const b = bigTitle('YOU DIED'), sc = Math.min((VW * .92) / b.w, (VH * .42) / 8);
+  if (ex && t >= 3.7) { exGlitch(t - 3.7); return; }
+  const b = bigTitle(ex ? 'YOU DIED' : 'YOU GAVE UP'), sc = Math.min((VW * .92) / b.w, (VH * .42) / 8);
   const grow = 1 + .16 * Math.pow(1 - clamp((t - .7) / 2.2, 0, 1), 3), cy = Math.round(VH * .29);
   const put = (img, k, ox, oy, al) => { ctx.globalAlpha = al; const w = b.w * k, h = 10 * k; ctx.drawImage(img, (VW - w) / 2 + ox, cy - h * .4 + oy, w, h); };
   // red haze behind the words
@@ -8573,6 +9323,7 @@ function screenDead() {
   ctx.globalAlpha = 1;
   const line = ease((t - 1.3) / 1) * VW * .42, ly = cy + Math.round(sc * 5.6);
   ctx.fillStyle = '#82203c'; ctx.fillRect(Math.round(VW / 2 - line), ly, Math.round(line * 2), 2);
+  if (ex) return;                                  // nothing to read, nothing to press
   const r = SAVE.lastRun, ia = ease((t - 1.6) / .8);
   if (ia > 0) {
     ctx.globalAlpha = ia;
@@ -8592,8 +9343,8 @@ function screenDead() {
     if (button(x + (bw + gap) * 2, y, bw, 20, 'MAIN MENU')) deadPick('title');
   }
   ctx.globalAlpha = 1;
-  if (input.raw.has(bindOf('restart')) && t > 2.4) deadPick('again');
-  if (input.pressed.has('Space') && t > 2.4) deadPick('base');
+  if (!ex && input.raw.has(bindOf('restart')) && t > 2.4) deadPick('again');
+  if (!ex && input.pressed.has('Space') && t > 2.4) deadPick('base');
 }
 
 function screenVictory() {
@@ -8608,7 +9359,7 @@ function screenVictory() {
 function drawUI() {
   if (!UI.screen) return;
   if (!UI.stack) UI.stack = [];
-  const fn = { title: screenTitle, options: screenOptions, controls: screenControls, howto: screenHowto, pause: screenPause, shop: screenShop, ward: screenWard, bench: screenBench, computer: () => screenComputer(false), phone: () => screenComputer(true), unlock: screenUnlock, dead: screenDead, victory: screenVictory }[UI.screen];
+  const fn = { title: screenTitle, options: screenOptions, controls: screenControls, howto: screenHowto, pause: screenPause, shop: screenShop, ward: screenWard, bench: screenBench, unbox: screenUnbox, computer: () => screenComputer(false), phone: () => screenComputer(true), unlock: screenUnlock, dead: screenDead, victory: screenVictory }[UI.screen];
   fn();
 }
 
@@ -8657,7 +9408,7 @@ const SNAP_SKIP = new Set(['def', 'lightRef', 'path', 'searchPts', 'icon', 'tile
 // delayed events: only the ones that carry a kind + ser() can be saved; each kind has a rebuilder that turns the saved data back into a callback
 const TIMER_REST = {
   keg:    d => () => { G.kegDepth = d.depth; explode(d.x, d.y, 34, 'p', { byPlayer: true }); G.kegDepth = 0; },
-  barrel: d => () => { const p = G.level.props[d.pi]; if (p) detonate(p, d.bp); },
+  barrel: d => () => { const p = G.level.props[d.pi]; if (p) detonate(p, d.bp, d.es); },
   sfx:    d => () => sfx(d.n, d.o),
 };
 function snapTimers() {
@@ -8847,6 +9598,7 @@ function continueRun() {
 }
 
 function loadFloor(n, arena) {
+  if (G.run && G.run.stats) G.run.floorTd = G.run.stats.takedowns;    // takedowns made before this floor
   const run = G.run;
   run.floor = n;
   const seed = run.seed + n * 7919 + (run.branch === 'A' ? 0xA11CE : run.branch === 'EX' ? 0xE0E0E : 0);
@@ -9353,6 +10105,11 @@ function openCrate(p) {
   for (const id of pool) weights[id] = p.red ? 1 : heavy.includes(id) ? .35 + G.run.floor * .2 : 1.2 - G.run.floor * .09;
   const roll = () => {
     let id = rng.weighted(weights); const att = [];
+    if (!brX() && !G.tut && SAVE.unlocks.includes('laststarter') && rng.chance(.01)) {
+      const own = SAVE.legacy ? ['harbinger'] : SAVE.chain;
+      const other = own.includes('tac50') ? 'harbw' : 'tac50';
+      return makeWeapon(other);
+    }
     if (id === 'sniper' && !p.red && !brX() && SAVE.unlocks.includes('shieldsnipe')) id = rng.pick(['sniper', ...SNP_NEW]);
     if (brX()) return makeWeapon(id);
     if (id === 'ak') {   // each unlocked alternative takes a third of the AKM drops (both: 67% together)
@@ -9367,7 +10124,7 @@ function openCrate(p) {
   for (const dx of Array.from({ length: nCr }, (_, k) => (k - (nCr - 1) / 2) * 20)) {
     const w = roll();
     G.pickups.push({ type: 'weapon', x: p.x + p.w / 2 + dx, y: p.y + p.h + 6, w, t: 0 });
-    SAVE.weapons[w.id] = true;
+    SAVE.weapons[w.id === 'harbw' ? 'harbinger' : w.id] = true;
   }
   p.kind = 'wcrate_open';
   crateOpens(p, G.pickups.slice(-nCr));
@@ -9389,9 +10146,15 @@ function onPlayerDeath() {
 }
 
 function finishRun(win) {
+  const wasBlocked = SAVE.blocked;
+  if (!SAVE.legacy) { sendMail('firstrun'); if (G.run && G.run.stats.bosses.some(n => /director/i.test(n))) sendMail('director'); sendSpam(); }
   const run = G.run;
   if (!run || run.done) return;
   run.done = true;
+  if (!SAVE.legacy) {
+    if (!win && G.player.dead && run.stats.takedowns === (run.floorTd || 0)) sendMail('sneak');
+    if (wasBlocked && (run.floor >= 1 || run.branch === 'A') && (SAVE.after = (SAVE.after || 0) + 1) >= 3) sendMail('stranger');   // three runs past floor 1 after the goodbye
+  }
   const weapons = Object.keys(run.weaponsUsed);
   SAVE.coins += run.coins;
   SAVE.lastRun = { branch: run.branch || null, win, cause: run.cause || 'Unknown', floor: run.floor, time: run.time, coins: run.coins, stats: run.stats, items: Object.keys(run.items), weapons, unlocks: run.newUnlocks };
@@ -9424,6 +10187,7 @@ function goBase() {
   G.dummy = { x: G.level.dummy.x + 8, y: G.level.dummy.y + 10, hits: [], dps: 0, shake: 0, hitY: [-4, -10, -16] };
   Audio2.playLoop('music_base');
   centerCamera(true);
+  if (!SAVE.legacy) { sendMail('welcome'); if (unreadMail()) { G.mailPing = .6; G.toasts = []; toast('New mail', '#ffd94a'); } }
   persist();
   if (!SAVE.run && SAVE.pendingUnlocks.length && !G.bot) { UI.open('unlock'); sfx('unlock'); }
 }
@@ -10083,7 +10847,7 @@ function drawScope(ad) {
   const kick = q >= 0 && q < .5 ? (q < .04 ? q / .04 : Math.exp(-(q - .04) * 11) * Math.cos((q - .04) * 24)) : 0;   // jumps up, drops back past the mark, settles
   const sway = ad > .9 ? 1 : 0;
   const recoil = curWeapon().id === 'aug' ? .6 : 1;   // the AUG's sight jumps 40% less
-  const cx = Math.round(input.mx + Math.sin(G.time * 1.1) * 1.6 * sway + kick * 7 * recoil), cy = Math.round(input.my + Math.sin(G.time * 2.2) * 1.1 * sway - kick * 34 * recoil), R = Math.round(VH * (.5 - .17 * ad)), a = Math.min(1, ad * 1.25);
+  const cx = Math.round(input.mx + Math.sin(G.time * 1.1) * 1.6 * sway), cy = Math.round(input.my + Math.sin(G.time * 2.2) * 1.1 * sway - kick * 34 * recoil), R = Math.round(VH * (.5 - .17 * ad)), a = Math.min(1, ad * 1.25);
   ctx.fillStyle = 'rgba(4,3,8,' + (.9 * a).toFixed(3) + ')';
   for (let y = 0; y < VH; y++) {
     const dy = y - cy, hw = Math.abs(dy) < R ? Math.floor(Math.sqrt(R * R - dy * dy)) : -1;
@@ -10104,12 +10868,10 @@ function drawScope(ad) {
 function centerCamera(snap, dt) {
   const L = G.level, P = G.player, W = L.W * TILE, H = L.H * TILE;
   let tx = P.x, ty = P.y - 6;
-  if (!P.dead && !UI.screen && !G.bot) { const ad = has('webbing') ? 0 : G.player.ads || 0;
-    if (isScoped(curWeapon().id) && ad > .001) {   // scoping keeps the spot under the cursor; only mouse travel made while scoped pushes the view further
-      const z = viewZ(), keep = ad + (1 - ad) / z, a0 = G.player.adsFrom || { x: input.mx, y: input.my }, far = .45 * ad / BASE_ZOOM, inv = 1 / (BASE_ZOOM * fovK());
-      tx += (input.mx - VW / 2) * (.28 / BASE_ZOOM + inv - keep) + (input.mx - a0.x) * far; ty += (input.my - VH / 2) * (.34 / BASE_ZOOM + inv - keep) + (input.my - a0.y) * far;
-    } else { tx += (input.mx - VW / 2) * (.28 + .12 * ad) / BASE_ZOOM; ty += (input.my - VH / 2) * (.34 + .08 * ad) / BASE_ZOOM; } }
-  if (G.lastKill && !P.dead && !(P.ads > .02 && isScoped(curWeapon().id))) { tx = lerp(tx, G.lastKill.x, .55); ty = lerp(ty, G.lastKill.y, .55); }
+  const free = !P.dead && !UI.screen && !G.bot && !G.cut && !G.ent && !G.bdeath && !(G.exCut && G.exCut.cam) && !(G.introCam && G.bossIntro > 0);
+  const ad = free && !has('webbing') ? G.player.ads || 0 : 0;
+  if (free) { tx += (input.mx - VW / 2) * .28 / BASE_ZOOM; ty += (input.my - VH / 2) * .34 / BASE_ZOOM; }
+  if (G.lastKill && !P.dead && !ad) { tx = lerp(tx, G.lastKill.x, .55); ty = lerp(ty, G.lastKill.y, .55); }
   if (G.cut) { tx = G.cut.cx; ty = G.cut.cy; }
   else if (G.exCut && G.exCut.cam) { tx = G.exCut.cam.x; ty = G.exCut.cam.y; }
   else if (G.ent) { tx = G.ent.cam.x; ty = G.ent.cam.y; }
@@ -10117,11 +10879,18 @@ function centerCamera(snap, dt) {
   else if (G.introCam && G.bossIntro > 0) { const b = G.enemies.find(e => e.boss); if (b) { tx = (P.x + b.x) / 2; ty = (P.y + b.y) / 2 - 6; } }
   tx -= VW / 2; ty -= VH / 2;
   // the closer camera only shows the middle of the canvas, so the camera may travel that much past the map edge
-  const zz = viewZ(), mgx = VW * (1 - 1 / zz) / 2, mgy = VH * (1 - 1 / zz) / 2;
+  const zz = ad ? BASE_ZOOM * fovK() : viewZ(), mgx = VW * (1 - 1 / zz) / 2, mgy = VH * (1 - 1 / zz) / 2;
   let lo = -mgx, hi = W - VW + mgx; tx = lo > hi ? (lo + hi) / 2 : clamp(tx, lo, hi);
   lo = -8 - mgy; hi = H - VH + 8 + mgy; ty = lo > hi ? (lo + hi) / 2 : clamp(ty, lo, hi);
-  if (snap) { G.cam.x = tx; G.cam.y = ty; }
-  else { const k = dt ? 1 - Math.pow(isScoped(curWeapon().id) && G.player.ads > .02 ? .5 : .84, dt * 60) : .16; G.cam.x = lerp(G.cam.x, tx, k); G.cam.y = lerp(G.cam.y, ty, k); }   // same feel at any refresh rate
+  // the base camera is the hip view; aiming is worked out from it, so the spot under the cursor is the same with and without the sight
+  const from = G.camBase || G.cam;
+  let bx = tx, by = ty;
+  if (!snap) { const k = dt ? 1 - Math.pow(.84, dt * 60) : .16; bx = lerp(from.x, tx, k); by = lerp(from.y, ty, k); }   // same feel at any refresh rate
+  if (!ad) { G.camBase = null; G.cam.x = bx; G.cam.y = by; return; }
+  G.camBase = { x: bx, y: by };
+  const z = viewZ(), a = viewAnchor(), mx = input.mx - VW / 2, my = input.my - VH / 2;
+  G.cam.x = bx + VW / 2 + mx / zz - a.x - (input.mx - a.x) / z;
+  G.cam.y = by + VH / 2 + my / zz - a.y - (input.my - a.y) / z;
 }
 
 function revealRooms() {
@@ -10166,6 +10935,7 @@ function update(dt) {
     } else updatePlayer(dt);
   }
   if (G.level !== L || UI.screen) return;           // interaction changed scene
+  mailPoll(dt); parcelBlock();
   G.playerLit = lightAt(P.x, P.y) > 0;
   for (const e of G.enemies) updateEnemy(e, dt);
   separateEnemies();
@@ -10237,7 +11007,7 @@ function render() {
     if (G.mode === 'base' && !UI.screen) {
       text(ctx, 'THE HIDEOUT', VW / 2, 6, '#b4b4bf', { align: 'center' });
       if (G.wtest) text(ctx, 'Weapon test: use the computer to finish.', VW / 2, 18, '#c6d86a', { align: 'center' });
-      if (!SAVE.stats.runs && !G.wtest) text(ctx, 'Test your pistol on the dummy, then take the door upstairs.', VW / 2, VH - 58, '#b8ecf0', { align: 'center' });
+      if (!SAVE.stats.runs && !G.wtest && !unreadMail()) text(ctx, 'Test your pistol on the dummy, then take the door upstairs.', VW / 2, VH - 58, '#b8ecf0', { align: 'center' });
     }
   }
   drawUI();
@@ -10266,9 +11036,15 @@ function frame(t) {
   lastT = t;
   UI.t += real;
   musicTick();
+  if (UI.reply) {                                              // no Esc, no clicks, no scrolling until it is sent
+    if (UI.screen === 'computer') UI.reply.t += real;
+    UI.reply.click = input.clicked;                            // only the cross of the last panel listens to it
+    input.pressed.clear(); input.clicked = input.rclicked = false; input.wheel = 0;
+  }
+  if (input.pressed.has('Escape') && UI.screen === 'computer' && UI.app === 'mail' && UI.letter) { UI.letter = null; UI.scroll = 0; sfx('ui_click'); input.pressed.delete('Escape'); }   // Esc in an open letter = the back arrow
   if (input.pressed.has('Escape') || input.pressed.has('KeyP')) {
     if ((UI.screen === 'computer' || UI.screen === 'phone') && UI.app) UI.app = null;
-    else if (UI.screen && !['title', 'dead', 'victory', 'unlock'].includes(UI.screen)) UI.close();
+    else if (UI.screen && !['title', 'dead', 'victory', 'unlock', 'unbox'].includes(UI.screen)) UI.close();
     else if (!UI.screen && !G.ride && (G.mode === 'play' || G.mode === 'base') && !G.player.dead) UI.open('pause');
     input.pressed.delete('Escape'); input.pressed.delete('KeyP');
   } else if (UI.screen && input.pressed.has('KeyE') && ['bench', 'computer', 'shop', 'ward'].includes(UI.screen)) { UI.close(); input.pressed.delete('KeyE'); }
