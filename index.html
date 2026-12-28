@@ -1130,7 +1130,7 @@ applyPageLang();
 
 const RU = {
   // weapons
-  'P9 Sidearm': 'Пистолет P9', 'Pistol': 'Пистолет', 'Rifle': 'Винтовка', 'Nothing': 'Ничего', 'AWM': 'АВМ', 'rds': 'пт', 'Find a gun. Or choke someone and take theirs.': 'Найди оружие. Или придуши кого-нибудь и забери его.', 'Your own sidearm. Six rounds, no surprises.': 'Ваш личный пистолет. Шесть патронов, без сюрпризов.',
+  'P9 Sidearm': 'Пистолет P9', 'Pistol': 'Пистолет', 'Rifle': 'Винтовка', 'Nothing': 'Ничего', 'AWM': 'АВМ', 'rds': 'пт', 'Find a gun. Or choke someone and take theirs.': 'Найди оружие. Или придуши кого-нибудь и забери его.', 'Your own sidearm. Eight rounds, no surprises.': 'Ваш личный пистолет. Восемь патронов, без сюрпризов.',
   'M29 Magnum': 'M29 Магнум', 'Revolver': 'Револьвер', 'Heavy rounds that punch through one body.': 'Тяжелые пули, пробивающие одно тело насквозь.',
   'M18 Auto': 'M18 Авто', 'Machine pistol': 'Автопистолет', 'Empties itself in just over a second.': 'Опустошает магазин чуть больше чем за секунду.',
   'SMG': 'Пист.-пулемет', 'Controllable, accurate, forgiving.': 'Послушный, точный, прощает ошибки.', 'Uzi': 'Узи', 'A bullet hose. Get close.': 'Поливает пулями. Подойдите ближе.',
@@ -1928,10 +1928,10 @@ function musicTick() {
 
 // ---------------------------------------------------------------- game data
 const WEAPONS = {
-  p9:     { name: 'P9 Sidearm', cls: 'Pistol', mag: 6, reload: 1.5, delay: .15, auto: false, dmg: 12, spread: .012, speed: 1600, noise: 188, snd: 'gun_pistol', pellets: 1, pierce: 0, desc: 'Your own sidearm. Six rounds, no surprises.' },
+  p9:     { name: 'P9 Sidearm', cls: 'Pistol', mag: 8, reload: 1.35, delay: .15, auto: false, dmg: 12, spread: .012, speed: 1600, noise: 188, snd: 'gun_pistol', pellets: 1, pierce: 0, desc: 'Your own sidearm. Eight rounds, no surprises.' },
   magnum: { name: 'M29 Magnum', cls: 'Revolver', mag: 6, reload: 1.9, delay: .36, auto: false, dmg: 34, spread: .008, speed: 1750, noise: 340, snd: 'gun_magnum', pellets: 1, pierce: 1, desc: 'Heavy rounds that punch through one body.' },
   m18:    { name: 'M18 Auto', cls: 'Machine pistol', mag: 18, reload: 1.35, delay: .07, auto: true, dmg: 8, spread: .07, speed: 1500, noise: 230, snd: 'gun_smg', pellets: 1, pierce: 0, desc: 'Empties itself in just over a second.' },
-  mp5:    { name: 'MP5A3', cls: 'SMG', mag: 30, reload: 1.7, delay: .085, auto: true, dmg: 9, spread: .032, speed: 1600, noise: 240, snd: 'gun_smg', pellets: 1, pierce: 0, desc: 'Controllable, accurate, forgiving.' },
+  mp5:    { name: 'MP5A3', cls: 'SMG', mag: 30, reload: 1.7, delay: .085, auto: true, dmg: 10, spread: .032, speed: 1600, noise: 240, snd: 'gun_smg', pellets: 1, pierce: 0, desc: 'Controllable, accurate, forgiving.' },
   uzi:    { name: 'Uzi', cls: 'SMG', mag: 32, reload: 1.6, delay: .06, auto: true, dmg: 8, spread: .09, speed: 1450, noise: 250, snd: 'gun_smg', pellets: 1, pierce: 0, desc: 'A bullet hose. Get close.' },
   pump:   { name: 'M870 Pump', cls: 'Shotgun', mag: 6, reload: .45, shells: true, delay: .72, auto: false, dmg: 7, spread: .15, speed: 1350, noise: 330, snd: 'gun_shotgun', pellets: 8, pierce: 0, desc: 'Loads one shell at a time.' },
   auto12: { name: 'AA-12', cls: 'Auto shotgun', mag: 10, reload: 2.4, delay: .27, auto: true, dmg: 6, spread: .19, speed: 1300, noise: 340, snd: 'gun_shotgun', pellets: 7, pierce: 0, desc: 'Room-clearing drum-fed shotgun.' },
