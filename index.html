@@ -27,7 +27,7 @@
      - when the last number reaches 50:     it becomes 0 and the second number +1
    Change GAME_VERSION below in the same edit as the update itself.
    ===================================================================== */
-const GAME_VERSION = 'v1.4.12';
+const GAME_VERSION = 'v1.4.13';
 
 (() => {
 'use strict';
@@ -492,15 +492,14 @@ function extendAtlas(img) {
     g.clearRect(q[0], q[1], w, h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (on(x, y)) px(q, x, y, 1, 1, GC[art[y][x]]); else if (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1)) px(q, x, y, 1, 1, '#140c1c');
   };
-  gunOwn('deagle', ['..y..............y..', 'YYYYYYYYYYYYYYYYYYYY', 'yyyyyyyyyyyyyyyyyyyy', 'yydydydyyyyyyyyyyy..', '.yyyyyyyyyyyyyyy....', '.dkkkkd..d..........', '.kkkk...d...........', 'kkkkkdd.............', 'kkkk................', 'kkkk................'], [3, 6], [16, -4], [0, 2]);
-  gunOwn('vector', ['......W..........W......', '.....cccccccccccccc.....', 'ddddcbbbbbbbbbbbbbbbmmmm', 'd...cbbbbbbbbbbbbbbb....', 'd..d..kkbbbbbbbbbbc.....', 'd.d...kk.d.bbbbbbc......', 'dd...kk...d.kkcccc......', '.....kk.....kkccc.......', '.............kk.........', '.............kk.........'], [7, 6], [17, -4], [7, 3]);
-  gunOwn('scorpion', ['..ddddddddddd.....', '.d...........d....', '.mmmmmmmmmmmmmm...', '.mmmmmmmmmmmmmmddd', '.ccccccccccccc....', '..kk.d..ccc.......', '..kk.d...bb.......', '.kkk......bb......', '.kk........bb.....'], [3, 6], [15, -3], [8, 1]);
-  gunOwn('sawedoff', ['...........W............', '........dd.ccccccccccccc', '.......ddddmmmmmmmmmmmmm', '......dddddddddddddddddd', '.....vhhddcccccccccccccc', '....vhhv.dmmmmmmmmmmmmmm', '...vhhv..d.wwwwwww......', '..vhhv....d.vvvvv.......', '.vhhv...................', '.vvv....................'], [5, 6], [19, -3], [8, 1]);
-  gunOwn('lever', ['.............d......................d.', '..........ccccccccmmmmmmmmmmmmmmmmmmmm', '.hhhh..vvvyyyyyyyywwwwwwwwwwccccccccc.', '.vhhhhhhhhyyyyyyyywwwwwwwwwwd.........', '.vvhhhhhv.mm.d....vvvvvvvvvv..........', '.vvhhv....m...m.......................', '.vvv......mmmmm.......................', '..v...................................'], [10, 4], [28, -3], [6, 0]);
-  gunOwn('spas', ['...ddddddddddddd..................', '..d............d..............d...', '..d....cccccccccbcbcbcbcbcbcccccc.', '..dd..bbbbbbbbbbbbbbbbbbbbbbbbbbbb', '......bbbbbbbbbbbmmmmmmmmmmmmmm...', '......kk.d.bbbbbbkWkWkWkWkWk......', '.....kk...d......kkkkkkkkkkk......', '....kk............................', '....kk............................'], [7, 5], [27, -2], [8, 1]);
-  gunOwn('fal', ['..............dddd..........d.........', '.............d....d.........d.........', '.oo.....mmmmmmmmmmmmmm......d.........', '.oooooooccccccccccccccoooooommmmmmmddd', '.oooooo.mmmmmmmmmmmmmmpopopopmmm......', '.oppo....kk.d.cccc....................', '.pp.....kk..d..cccc...................', '.......kk.......ccc...................'], [9, 4], [29, -1], [6, 2]);
-  gunOwn('harbinger', ['..........gggggggggg...............', '.bbbbb...bbbbbbbbbbbbbbbbbb........', '.bgggbbbbbbbccccccccccccbbbbbbbbmm.', '.bbbbbbbbbbbgggggggggggggbbb.gg..gg', '.bbbbb..kk.d.bbbbbbbbbbbbbbbbbbbmm.', '.bb....kk..d..bbg.bb...............', '......kk......bbg.bb...............', '..............bbb..................'], [9, 4], [26, -1], [5, 3]);
-  gunOwn('crossbow', ['...............vv.....', '.............Wvv......', '...........W..vv......', '.........W....vv......', '.......W.....vvv......', '.hhh.dWdddddddvvdd....', 'hhhhhhWmmmmmmmvvWWWrr.', 'vvvvv.dWdddddddvvdd...', 'vvv..d..W.....vvv.....', '.........W....vv......', '...........W..vv......', '.............Wvv......', '...............vv.....'], [7, 6], [14, 0], [0, 0]);
+  gunOwn('deagle', ['YYYYYYYYYYYYYYY', 'yyyyyyyyyyyyyyy', 'yydydyyyyyyyy..', '.dkkkd.d.......', '.kkk..d........', '.kkkdd.........', 'kkk............', 'kkk............'], [3, 4], [11, -3], [0, 2]);
+  gunOwn('vector', ['....mmmmmmmmmmmmm...', 'dddmbbbbbbbbbbbbmmmm', 'd..mbbbbbbbbbbbb....', 'd.d..kk.dbbbbbb.....', 'dd...kk..d.kkbb.....', '....kk.....kk.......', '...........kk.......'], [6, 4], [14, -3], [6, 2]);
+  gunOwn('scorpion', ['dddddddd.....', '.mmmmmmmmm...', '.ddddddddddmm', '.kkkkkkkk....', '.kk.d.cc.....', '.kk....cc....', 'kk......cc...'], [2, 4], [11, -2], [6, 1]);
+  gunOwn('sawedoff', ['.....mmmmmmmmmmmmmm', '.....ddddddddddddd.', '...vhhmmmmmmmmmmmmm', '..vhhhddwwwwwww....', '.vhhv.d..vvvvv.....', 'vhhv...............', 'vvv................'], [3, 4], [16, -3], [7, 1]);
+  gunOwn('lever', ['..........dddmmmmmmmmmmmmmmmmm', '.....vvvmmmmmmwwwwwwwwddddddd.', 'hhhhhhhhvmmmmmvvvvvvvv........', 'vhhhhvv.m.d...................', 'vvvv....mmm...................'], [9, 3], [21, -3], [5, 0]);
+  gunOwn('spas', ['..ddddddddd...................', '..d......ccccbcbcbcbcbcccccc..', '..dd.bbbbbbbbbbbbbbbbbbbbbbbbb', '.....bbbbbbbbmmmmmmmmmmmm.....', '.....kk.d.bbbkdkdkdkdkdk......', '....kk........................', '...kk.........................'], [6, 4], [24, -2], [7, 1]);
+  gunOwn('fal', ['.............dddd......d......', '..oo...mmmmmmmmmmm.....d......', '.ooooooccccccccccooooommmmmmdd', '.oooo..mmmmmmmmmmmopopmm......', '.oo....kk.d.ccc...............', '.......kk....ccc..............', '..............cc..............'], [8, 4], [22, -2], [5, 2]);
+  gunOwn('crossbow', ['...........vv.....', '.........Wvv......', '.......W..vv......', '.hh..dWdddvvdd....', 'hhhhhWmmmmvvWWWrr.', 'vv...dWdddvvdd....', '.......W..vv......', '.........Wvv......', '...........vv.....'], [5, 4], [11, 0], [0, 0]);
   // red weapon crates and the cage
   hueOne('p_wcrate', 'p_wcrate_red', -40, 4, .02); hueOne('p_wcrate_open', 'p_wcrate_red_open', -40, 4, .02);
   sp = put('p_cage', 34, 30, 1, 14);
@@ -2001,18 +2000,18 @@ function musicTick() {
 // ---------------------------------------------------------------- game data
 const WEAPONS = {
   p9:     { name: 'P9 Sidearm', cls: 'Pistol', mag: 8, reload: 1.35, delay: .15, auto: false, dmg: 12, spread: .012, speed: 1600, noise: 188, snd: 'gun_pistol', pellets: 1, pierce: 0, desc: 'Your own sidearm. Eight rounds, no surprises.' },
-  magnum: { name: 'S&W M29', cls: 'Revolver', mag: 6, reload: 1.9, delay: .36, auto: false, dmg: 34, spread: .008, speed: 1750, noise: 340, snd: 'gun_magnum', pellets: 1, pierce: 1, desc: 'Heavy rounds that punch through one body.' },
-  m18:    { name: 'Glock 18', cls: 'Machine pistol', mag: 18, reload: 1.35, delay: .07, auto: true, dmg: 8, spread: .07, speed: 1500, noise: 230, snd: 'gun_smg', pellets: 1, pierce: 0, desc: 'Empties itself in just over a second.' },
+  magnum: { name: 'M29 Magnum', cls: 'Revolver', mag: 6, reload: 1.9, delay: .36, auto: false, dmg: 34, spread: .008, speed: 1750, noise: 340, snd: 'gun_magnum', pellets: 1, pierce: 1, desc: 'Heavy rounds that punch through one body.' },
+  m18:    { name: 'M18 Auto', cls: 'Machine pistol', mag: 18, reload: 1.35, delay: .07, auto: true, dmg: 8, spread: .07, speed: 1500, noise: 230, snd: 'gun_smg', pellets: 1, pierce: 0, desc: 'Empties itself in just over a second.' },
   mp5:    { name: 'MP5A3', cls: 'SMG', mag: 30, reload: 1.7, delay: .085, auto: true, dmg: 10, spread: .032, speed: 1600, noise: 240, snd: 'gun_smg', pellets: 1, pierce: 0, desc: 'Controllable, accurate, forgiving.' },
   uzi:    { name: 'Uzi', cls: 'SMG', mag: 32, reload: 1.6, delay: .06, auto: true, dmg: 8, spread: .09, speed: 1450, noise: 250, snd: 'gun_smg', pellets: 1, pierce: 0, desc: 'A bullet hose. Get close.' },
-  pump:   { name: 'Remington 870', cls: 'Shotgun', mag: 6, reload: .45, shells: true, delay: .72, auto: false, dmg: 7, spread: .15, speed: 1350, noise: 330, snd: 'gun_shotgun', pellets: 8, pierce: 0, desc: 'Loads one shell at a time.' },
+  pump:   { name: 'M870 Pump', cls: 'Shotgun', mag: 6, reload: .45, shells: true, delay: .72, auto: false, dmg: 7, spread: .15, speed: 1350, noise: 330, snd: 'gun_shotgun', pellets: 8, pierce: 0, desc: 'Loads one shell at a time.' },
   auto12: { name: 'AA-12', cls: 'Auto shotgun', mag: 10, reload: 2.4, delay: .27, auto: true, dmg: 6, spread: .19, speed: 1300, noise: 340, snd: 'gun_shotgun', pellets: 7, pierce: 0, desc: 'Room-clearing drum-fed shotgun.' },
   ar15:   { name: 'AR-15', cls: 'Assault rifle', mag: 30, reload: 2.0, delay: .11, auto: true, dmg: 13, spread: .022, speed: 2000, noise: 330, snd: 'gun_rifle', pellets: 1, pierce: 0, desc: 'Fast, flat and accurate.' },
   ak:     { name: 'AKM', cls: 'Assault rifle', mag: 30, reload: 2.2, delay: .12, auto: true, dmg: 17, spread: .05, speed: 1800, noise: 360, snd: 'gun_rifle', pellets: 1, pierce: 0, desc: 'Hits harder than the AR, scatters more.' },
   dmr:    { name: 'M14 DMR', cls: 'Marksman rifle', mag: 10, reload: 2.1, delay: .28, auto: false, dmg: 30, spread: .004, speed: 2300, noise: 360, snd: 'gun_sniper', pellets: 1, pierce: 1, desc: 'Semi-automatic precision. Pierces once.' },
   sniper: { name: 'AWM', cls: 'Sniper rifle', mag: 5, reload: 2.8, delay: 1.0, auto: false, dmg: 90, spread: 0, speed: 2800, noise: 420, snd: 'gun_sniper', pellets: 1, pierce: 0, desc: 'Shoots through cover, not walls. Loud.' , snp: true, thru: true, bolt: true },
   m4a1:   { name: 'M4A1', cls: 'Assault rifle', mag: 30, reload: 2.7, delay: 1 / 11.2, auto: true, dmg: 15, spread: .036, speed: 1900, noise: 336, snd: 'gun_rifle', pellets: 1, pierce: 0, kick: 2, desc: 'Fast and accurate carbine.' },
-  aug:    { name: 'Steyr AUG', cls: 'Assault rifle', mag: 30, reload: 3.1, delay: .1, auto: true, dmg: 20, spread: .17, adsSpread: .014, scope: true, speed: 2000, noise: 304, snd: 'gun_rifle', pellets: 1, pierce: 0, kick: 2, desc: 'Scoped bullpup. Wild from the hip, precise through the scope.' },
+  aug:    { name: 'AUG', cls: 'Assault rifle', mag: 30, reload: 3.1, delay: .1, auto: true, dmg: 20, spread: .17, adsSpread: .014, scope: true, speed: 2000, noise: 304, snd: 'gun_rifle', pellets: 1, pierce: 0, kick: 2, desc: 'Scoped bullpup. Wild from the hip, precise through the scope.' },
   svd:    { name: 'SVD Dragunov', cls: 'Sniper rifle', mag: 10, reload: 2.6, delay: .5, auto: false, dmg: 50, spread: .004, speed: 2400, noise: 360, snd: 'gun_sniper', pellets: 1, pierce: 0, snp: true, desc: 'Semi-auto marksman rifle. Fast follow-up shots.' },
   vss:    { name: 'VSS Vintorez', cls: 'Sniper rifle', mag: 10, reload: 2.2, delay: .32, auto: false, dmg: 34, spread: .006, speed: 1900, noise: 230, supp: true, snd: 'gun_supp', pellets: 1, pierce: 0, snp: true, desc: 'Built-in suppressor. Nearly silent.' },
   m24:    { name: 'M24 SWS', cls: 'Sniper rifle', mag: 5, reload: 2.4, delay: .8, auto: false, dmg: 75, spread: 0, speed: 2900, noise: 400, snd: 'gun_sniper', pellets: 1, pierce: 0, snp: true, thru: true, bolt: true, desc: 'Bolt-action. Quick to cycle. Shoots through cover.' },
@@ -2026,12 +2025,12 @@ for (const [id, k] of Object.entries({ p9: 2.6, magnum: 5.5, m18: 1.2, mp5: 1.1,
 Object.assign(WEAPONS, {
   fists:    { name: 'Bare hands', cls: 'Nothing', mag: 0, reload: 1, delay: .5, auto: false, dmg: 0, spread: 0, speed: 1000, noise: 0, snd: 'empty', pellets: 1, pierce: 0, kick: 0, desc: 'Find a gun. Or choke someone and take theirs.' },
   deagle:   { name: 'Desert Eagle', cls: 'Heavy pistol', mag: 7, reload: 1.8, delay: .3, auto: false, dmg: 30, spread: .01, speed: 1800, noise: 350, snd: 'gun_magnum', pellets: 1, pierce: 1, kick: 5, desc: 'Gold-plated hand cannon. Pierces a body.' },
-  vector:   { name: 'KRISS Vector', cls: 'SMG', mag: 25, reload: 1.5, delay: .05, auto: true, dmg: 7, spread: .045, speed: 1500, noise: 230, snd: 'gun_smg', pellets: 1, pierce: 0, kick: .7, desc: 'Absurd fire rate, almost no kick.' },
-  scorpion: { name: 'Skorpion vz.61', cls: 'Machine pistol', mag: 20, reload: 1.2, delay: .075, auto: true, dmg: 10, spread: .06, speed: 1500, noise: 200, snd: 'gun_smg', pellets: 1, pierce: 0, kick: 1.1, desc: 'Compact, quick to reload, a courier\'s favourite.' },
+  vector:   { name: 'Vector', cls: 'SMG', mag: 25, reload: 1.5, delay: .05, auto: true, dmg: 7, spread: .045, speed: 1500, noise: 230, snd: 'gun_smg', pellets: 1, pierce: 0, kick: .7, desc: 'Absurd fire rate, almost no kick.' },
+  scorpion: { name: 'Skorpion', cls: 'Machine pistol', mag: 20, reload: 1.2, delay: .075, auto: true, dmg: 10, spread: .06, speed: 1500, noise: 200, snd: 'gun_smg', pellets: 1, pierce: 0, kick: 1.1, desc: 'Compact, quick to reload, a courier\'s favourite.' },
   sawedoff: { name: 'Sawed-Off', cls: 'Shotgun', mag: 2, reload: .9, shells: true, delay: .28, auto: false, dmg: 9, spread: .26, speed: 1300, noise: 360, snd: 'gun_shotgun', pellets: 10, pierce: 0, kick: 7, desc: 'Two barrels, ten pellets each.' },
-  lever:    { name: 'Winchester 1892', cls: 'Rifle', mag: 9, reload: .55, shells: true, delay: .42, auto: false, dmg: 26, spread: .008, speed: 2000, noise: 330, snd: 'gun_rifle', pellets: 1, pierce: 1, kick: 3.5, desc: 'Slow to cycle, hits hard.' },
+  lever:    { name: 'Winchester', cls: 'Rifle', mag: 9, reload: .55, shells: true, delay: .42, auto: false, dmg: 26, spread: .008, speed: 2000, noise: 330, snd: 'gun_rifle', pellets: 1, pierce: 1, kick: 3.5, desc: 'Slow to cycle, hits hard.' },
   crossbow: { name: 'Crossbow', cls: 'Crossbow', mag: 1, reload: 1.7, delay: .9, auto: false, dmg: 60, spread: .004, speed: 1300, noise: 150, supp: true, snd: 'gun_supp', pellets: 1, pierce: 1, kick: 1.5, desc: 'Whisper-quiet and deadly. One bolt, then reload.' },
-  spas:     { name: 'Franchi SPAS-12', cls: 'Shotgun', mag: 8, reload: 2.1, delay: .4, auto: false, dmg: 6, spread: .12, speed: 1350, noise: 340, snd: 'gun_shotgun', pellets: 9, pierce: 0, kick: 6, desc: 'A semi-automatic combat shotgun. Eight shells, no pump.' },
+  spas:     { name: 'SPAS-12', cls: 'Shotgun', mag: 8, reload: 2.1, delay: .4, auto: false, dmg: 6, spread: .12, speed: 1350, noise: 340, snd: 'gun_shotgun', pellets: 9, pierce: 0, kick: 6, desc: 'A semi-automatic combat shotgun. Eight shells, no pump.' },
   harbinger:{ name: 'Harbinger', cls: 'Prototype rifle', mag: 30, reload: 2.1, delay: .085, auto: true, dmg: 15.5, spread: .018, speed: 2300, noise: 430, snd: 'gun_rifle', pellets: 1, pierce: 1, kick: 2.2, desc: 'Prototype from the Spire vaults. Full auto, pierces a body.' },
   fal:      { name: 'FN FAL', cls: 'Battle rifle', mag: 20, reload: 2.3, delay: .14, auto: true, dmg: 22, spread: .04, speed: 2000, noise: 370, snd: 'gun_rifle', pellets: 1, pierce: 0, heavy: true, kick: 3, desc: 'Hits like a truck. Heavy, and slows you a little.' },
 });
