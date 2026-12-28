@@ -679,6 +679,24 @@ function extendAtlas(img) {
         }
         for (const sx of [7 + k, 15, 23 - k]) { const top = (() => { for (let y = Hh - 1; y >= 0; y--) if (f(sx, y) < 1) return y; return 6; })(); px(q, sx, top + 1, 1, Math.min(Hh - 1 - top, 3 + (sx % 3)), '#5a5248'); } }
     }
+    { const [sx, sy, w, h, ax, ay] = ATLAS.p_locker;
+      const worn = v => { const q = put('p_locker_ruin_v' + v, w, h, ax, ay);
+        g.drawImage(c, sx, sy, w, h, q[0], q[1], w, h);
+        const id = g.getImageData(q[0], q[1], w, h), d = id.data;
+        for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const m = (d[i] + d[i + 1] + d[i + 2]) / 3; d[i] = d[i] * .5 + m * .3; d[i + 1] = d[i + 1] * .5 + m * .28; d[i + 2] = d[i + 2] * .45 + m * .26; }
+        g.putImageData(id, q[0], q[1]);
+        return { q, R: (x, y, rw, rh, col) => { g.fillStyle = col; g.fillRect(q[0] + x, q[1] + y, rw, rh); } };
+      };
+      // v1: burnt out, both doors gone, bare shelves
+      { const { R } = worn(1); R(3, 7, w - 6, h - 12, '#0b0710'); for (const y of [13, 20]) R(3, y, w - 6, 1, '#4a3a32'); R(4, 18, 3, 2, '#3a2c28'); R(8, 12, 4, 1, '#5a4a42');
+        for (const [x, y] of [[3, 6], [6, 5], [w - 5, 7], [2, 9], [w - 4, 11], [5, h - 6], [9, h - 5]]) R(x, y, 2, 2, '#140c10'); R(4, h - 4, 6, 1, '#6a5a50'); }
+      // v2: rusted through, door ajar and buckled
+      { const { R } = worn(2); for (const [x, y, rw, rh] of [[3, 8, 3, 4], [w - 6, 15, 4, 3], [4, h - 9, 5, 3], [w - 7, 7, 2, 2]]) { R(x, y, rw, rh, '#8a4a24'); R(x + 1, y + rh, 1, 3, '#6a3418'); }
+        for (let y = 8; y < h - 5; y++) R(Math.floor(w / 2) + Math.floor((y - 8) / 6), y, 2, 1, '#0b0710'); R(Math.floor(w / 2) - 3, 14, 3, 1, '#c8c8d0'); R(4, 10, 4, 1, '#3a2c28'); }
+      // v3: shot up and dented, a shirt sleeve hanging out
+      { const { R } = worn(3); for (const [x, y] of [[4, 8], [9, 11], [6, 16], [w - 5, 9], [w - 6, 19], [5, 22]]) { R(x, y, 2, 2, '#0b0710'); R(x - 1, y - 1, 1, 1, '#c8c8d0'); }
+        R(w - 7, 14, 5, 6, '#3a3f4a'); R(w - 6, 15, 4, 1, '#8b8a9c'); R(3, h - 10, 5, 3, '#8e2430'); R(2, h - 8, 3, 5, '#8e2430'); R(2, h - 3, 3, 1, '#c23a3a'); }
+    }
     { const q = put('p_exbutton', 16, 24, 0, 8);            // a white pedestal with a big red button on it
       px(q, 3, 22, 10, 2, '#7d7d84'); px(q, 2, 23, 12, 1, '#5d5d64');
       px(q, 4, 11, 8, 11, '#f2f2ee'); px(q, 11, 11, 1, 11, '#c9c9c4'); px(q, 4, 11, 1, 11, '#ffffff');
@@ -911,7 +929,7 @@ function extendAtlas(img) {
       R(2, 21, 12, 3, O); R(3, 22, 10, 1, '#8b8a9c');
       R(3, 10, 10, 12, O); R(4, 11, 8, 11, '#e4e2ea'); R(4, 11, 2, 11, '#ffffff'); R(10, 11, 2, 11, '#b4b4bf');
       R(1, 7, 14, 5, O); R(2, 8, 12, 3, '#f6f6f2'); R(2, 10, 12, 1, '#b4b4bf');
-      R(4, 1, 8, 7, O); R(3, 3, 10, 4, O); R(5, 2, 6, 2, '#d2232a'); R(4, 4, 8, 3, '#d2232a'); R(4, 6, 8, 1, '#8a1218'); R(5, 3, 2, 2, '#ff8a8a');
+      R(6, 4, 4, 4, O); R(5, 5, 6, 3, O); R(7, 5, 2, 1, '#d2232a'); R(6, 6, 4, 1, '#d2232a'); R(6, 7, 4, 1, '#8a1218'); R(7, 5, 1, 1, '#ff8a8a');
     });
   }
   for (const k of Object.keys(ATLAS)) {                   // flat icons get the dark outline and light-from-top-left of the rest
@@ -1435,6 +1453,10 @@ Object.assign(RU,{'M4A1':'M4A1','AUG':'АУГ','Fast and accurate carbine.':'Б�
 'Deep Holster':'Глубокая кобура','You now have three weapon slots.':'Теперь у вас три слота для оружия.','Weapon 3':'Оружие 3'});
 Object.assign(RU,{'Drag body':'Тащить тело','Body hidden':'Тело спрятано','No Body, No Crime':'Нет тела — нет дела','Hide every corpse on a floor.':'Спрячьте все трупы на этаже.','Numb Nerves':'Притупившиеся нервы','Enemies ignore corpses.':'Враги игнорируют трупы.'});
 Object.assign(RU,{'DOWN':'ПОВЕРЖЕН'});
+if (!RU['NEW RUN']) RU['NEW RUN'] = 'НОВЫЙ ЗАБЕГ';
+if (!RU['MAIN MENU']) RU['MAIN MENU'] = 'ГЛАВНОЕ МЕНЮ';
+if (!RU['RETURN TO BASE']) RU['RETURN TO BASE'] = 'ВЕРНУТЬСЯ НА БАЗУ';
+Object.assign(RU,{'TEST':'ТЕСТ','Testing: ':'Тест: ','Return weapon':'Вернуть оружие','Weapon test: use the computer to finish.':'Тест оружия: вернитесь к компьютеру.'});
 Object.assign(RU,{'SVD Dragunov':'СВД «Драгунов»','VSS Vintorez':'ВСС «Винторез»','M24 SWS':'M24 SWS','Barrett M82A1':'Barrett M82A1','SV-98':'СВ-98',
 'Semi-auto marksman rifle. Fast follow-up shots.':'Самозарядная снайперская винтовка. Быстрые повторные выстрелы.','Built-in suppressor. Nearly silent.':'Встроенный глушитель. Почти бесшумна.','Bolt-action. Quick to cycle. Shoots through cover.':'Затворная. Быстро перезаряжает затвор. Пробивает укрытия.','.50 BMG. Goes through cover and a target. Deafening.':'.50 BMG. Пробивает укрытия и цель насквозь. Оглушительна.','Fast bolt, match barrel. Shoots through cover.':'Быстрый затвор, матчевый ствол. Пробивает укрытия.',
 'Shield Breaker':'Щитолом','Pierce a shield with a sniper shot.':'Пробейте щит снайперским выстрелом.','New: SVD, VSS, M24, M82A1':'Новое: СВД, ВСС, M24, M82A1','Handcuffs; SV-98 in red crates':'Наручники; СВ-98 в красных ящиках'});
@@ -3172,7 +3194,7 @@ function ruinFloor(L, F, rng, start) {
   }
   for (const p of L.props) {
     if (p.dead) continue;
-    if (p.kind === 'locker') { if (rng.chance(.9)) { p.ruined = true; p.sprite = p.idle = 'p_locker_ruin'; } continue; }
+    if (p.kind === 'locker') { if (rng.chance(.9)) { p.ruined = true; const v = (tx0 => tx0 % 4)(Math.floor(p.x / TILE) * 7 + Math.floor(p.y / TILE) * 3); p.sprite = p.idle = 'p_locker_ruin' + (v ? '_v' + v : ''); } continue; }
     if (!WRECK_SKIP.has(p.kind) && !p.def.flat && !p.def.explosive && p.def.block !== 'none' && p.def.h <= 2 && rng.chance(.45)) {
       const open = !/_[ewn]$/.test(p.sprite || '') && [[-3, p.h / 2], [p.w + 3, p.h / 2], [p.w / 2, -3], [p.w / 2, p.h + 3]].every(([ox, oy]) => !L.solidAt(p.x + ox, p.y + oy));
       if (open) p.wreck = { a: (rng() - .5) * .34, dx: 0, dy: rng.int(0, 1) };       // only free-standing pieces tip over; anything by a wall stays put
@@ -4432,12 +4454,14 @@ function tryFire() {
   if (!G.tut && G.level.hang) {                    // a shot made while the cursor is over a hanging load brings it down, unless a wall is in the way
     const aw = aimWorld();
     for (const h of G.level.hang) {
-      if (h.fall || h.done || Math.abs(aw.x - h.x) > 13 || aw.y < h.y - 46 || aw.y > h.y - 12) continue;
+      const top = h.kind === 'pallet' ? h.y - 45 : h.y - 46;   // exactly the drawn object, not its chain or shadow
+      if (h.fall || h.done || Math.abs(aw.x - h.x) > 11 || aw.y < top || aw.y > h.y - 34) continue;
       if (G.level.raycast(P.x, P.y, h.x, h.y - 20, i => G.level.stop[i] === 1)) continue;
       h.fall = .001; FX.spark(h.x, h.y - 20); sfx('hit_metal', { x: h.x, y: h.y, vol: .9 });
     }
   }
   P.fireCd = s.delay; P.clickBuf = 0; P.shotT = .08; P.coldT = Math.min(P.coldT, 0);
+  if (isScoped(w.id) && P.ads > .5) G.scopeKick = G.time;
   if (WEAPONS[w.id].bolt && P.ads > .3) { P.ads = Math.max(0, P.ads - .45); G.timers.push({ t: .5, k: 'sfx', ser: () => ({ n: 'swap', o: { rate: .65, vol: .7 } }), fn: () => sfx('swap', { rate: .65, vol: .7 }) }); }
   if (has('quietarrow') && s.supp && Math.random() < .2) { w.ammo = Math.min(s.mag, w.ammo + 1); }
   if (has('refund') && w.starter && Math.random() < 1 - Math.pow(1 - .275, cnt('refund'))) { w.ammo = Math.min(s.mag, w.ammo + 5); sfx('casing1', { vol: .6, rate: 1.3 }); }
@@ -4697,6 +4721,10 @@ function interactTarget() {
   const P = G.player, L = G.level;
   if (P.dead) return null;
   if (P.hidden) return { type: 'unhide', label: 'Leave locker' };
+  if (G.mode === 'base' && G.wtest) {
+    const c = G.level.computer, nx = clamp(P.x, c.x, c.x + c.w), ny = clamp(P.y, c.y, c.y + c.h);
+    return dist(P.x, P.y, nx, ny) < 24 ? { type: 'computer', label: 'Return weapon', x: c.x + 16, y: c.y - 18 } : null;
+  }
   const td = G.mode === 'base' ? null : takedownTarget();
   if (td) return { type: 'takedown', e: td, label: 'Takedown', x: td.x, y: td.y - 24 };
   let best = null, bd = 24;
@@ -4773,7 +4801,7 @@ function interact() {
     case 'shop': openShop(t.p); break;
     case 'ward': openWard(t.p); break;
     case 'bench': UI.open('bench'); break;
-    case 'computer': UI.open('computer'); break;
+    case 'computer': if (G.wtest) { endWeaponTest(); sfx('beep'); } else UI.open('computer'); break;
     case 'exit': beginRide(startRun, '-1', '1'); break;
     case 'elevator': if (G.cleared) useElevator(); else { sfx('empty'); toast(enemiesLeft() + ' hostiles remain on this floor', '#e8604c'); } break;
   }
@@ -5033,7 +5061,7 @@ function canSeePlayer(e) {
   if (P.dead || (P.hidden && !P.hidden.seen)) return false;
   const d = dist(e.x, e.y, P.x, P.y);
   if (d > sightRange(e)) return false;
-  const fov = (e.def.fov || 200) * Math.PI / 360 * Math.max(.2, 1 - .05 * clothN(3)) * (has('blindspot') && e.state !== 'combat' ? Math.pow(.8, cnt('blindspot')) : 1);
+  const fov = (e.def.fov || 200) * wary(e) * Math.PI / 360 * Math.max(.2, 1 - .05 * clothN(3)) * (has('blindspot') && e.state !== 'combat' ? Math.pow(.8, cnt('blindspot')) : 1);
   const off = Math.abs(angDiff(e.face, Math.atan2(P.y - e.y, P.x - e.x)));
   const touching = d < 15 && !P.sneaking;
   if (off > (e.state === 'combat' ? Math.max(fov, 1.6) : fov) && !touching) return false;
@@ -5480,14 +5508,16 @@ function goOnGuard(e) {
   e.home = { x: e.x, y: e.y }; e.baseFace = e.wantFace = a; e.patrol = null; e.pid = 0; e.lookT = 1.5;
   setIcon(e, 'ic_alert', 1.2); bark(e, 'huh', .8); FX.pop(e.x, e.y - 24, '#e8604c', 12, 8);
 }
+const wary = e => e.sawBody !== undefined && G.time - e.sawBody >= 0 && G.time - e.sawBody < 25 ? 1.21 : 1;
 function checkCorpses(e) {
   if (has('exa5')) return;
   if (!has('numbness')) for (const c of G.corpses) {
     if (c.seen.has(e)) continue;
     const d = dist(e.x, e.y, c.x, c.y);
-    if (d > e.def.range * .8 || Math.abs(angDiff(e.face, Math.atan2(c.y - e.y, c.x - e.x))) > e.def.fov * Math.PI / 360 * Math.max(.2, 1 - .05 * clothN(3))) continue;
+    if (d > e.def.range * .8 || Math.abs(angDiff(e.face, Math.atan2(c.y - e.y, c.x - e.x))) > e.def.fov * wary(e) * Math.PI / 360 * Math.max(.2, 1 - .05 * clothN(3))) continue;
     if (!G.level.canSee(e.x, e.y, c.x, c.y)) continue;
     c.seen.add(e);
+    e.sawBody = G.time;
     if (e.state === 'search') continue;                    // busy hunting you: a body tells them nothing new
     e.alerted = true; e.lastSeen = { x: c.x, y: c.y }; e.bodyAt = { x: c.x, y: c.y }; e.bodyT = 0; e.state = 'investigate'; e.meter = .6; e.path = null;
     setIcon(e, 'ic_quest', 1.4); bark(e, 'huh', .6);
@@ -6354,7 +6384,11 @@ function updateBossDeath(dt) {
   at(3, 1.15, () => { sfx('door_kick', { fixed: true, vol: .7, rate: .7 }); FX.smoke(d.x, d.y + 3, 6, 14, .7); });
   at(4, 2.3, () => { d.body.hidden = false; d.body.t = .07; });
   at(5, 2.42, () => { sfx('explosion', { fixed: true, vol: .8, rate: .7 }); FX.rings.push({ x: d.x, y: d.y, r: 110, t: 0 }); FX.smoke(d.x, d.y, 16, 30, 1.1); FX.debris(d.x, d.y, 'splinter', 16); FX.burst(d.x, d.y, ['#d8c8a8', '#a89070', '#6b6784'], 40, { v: 150, up: 90, life: 1 }); if (SAVE.settings.shake) G.shake = .45; });
-  if (d.t > 3.6) { d.body.hidden = false; G.bdeath = null; }
+  if (d.t > 3.6) {
+    d.body.hidden = false; G.bdeath = null;
+    if (d.reward) { toast('CHOOSE ONE REWARD, THEN TAKE THE ELEVATOR', '#ffd94a'); sfx('item');
+      for (const k of G.pickups) if (k.group === 'boss' || k.type === 'shield') { FX.pop(k.x, k.y - 4, '#ffd94a', 20, 10); FX.burst(k.x, k.y - 4, ['#ffd94a', '#fff4de'], 10, { v: 40, up: 40, g: -30, life: .6 }); } }
+  }
 }
 function bossDied(e) {
   const id = e.type;
@@ -6382,7 +6416,7 @@ function bossDied(e) {
   const L = G.level;
   pool.forEach((item, i) => G.pickups.push({ type: 'item', id: item, x: (17 + (i - 1) * 3) * TILE, y: 12 * TILE, t: 0, group: 'boss', mid: i === 1 }));
   G.pickups.push({ type: 'shield', x: 17 * TILE, y: 15 * TILE, t: 0 });
-  toast('CHOOSE ONE REWARD, THEN TAKE THE ELEVATOR', '#ffd94a');
+  if (G.bdeath) G.bdeath.reward = true; else toast('CHOOSE ONE REWARD, THEN TAKE THE ELEVATOR', '#ffd94a');
 }
 
 // ---------------------------------------------------------------- world rendering
@@ -6625,7 +6659,7 @@ function drawCones(cx, cy) {
     if (e.x + range < cx || e.y + range < cy || e.x - range > cx + VW || e.y - range > cy + VH) continue;
     if (!isRevealed(e.x, e.y)) continue;
     if (e.state === 'combat' && !P.sneaking) continue;
-    const half = e.def.fov * Math.PI / 360 * Math.max(.2, 1 - .05 * clothN(3)), n = 20;
+    const half = e.def.fov * wary(e) * Math.PI / 360 * Math.max(.2, 1 - .05 * clothN(3)), n = 20;
     const pts = [];
     for (let i = 0; i <= n; i++) {
       const a = e.face - half + half * 2 * i / n;
@@ -6929,7 +6963,7 @@ function renderWorld() {
   }]);
   for (const k of G.pickups) if (on(k.x, k.y)) {
     const bob = Math.round(Math.sin(G.time * 4 + k.x) * 1.5);
-    if (G.bdeath && k.type === 'item') continue;      // the spoils wait until the boss is down
+    if (G.bdeath) continue;                           // the spoils wait until the boss is down
     list.push([k.type === 'item' ? k.y + 14 : k.y, () => {
       if (k.type === 'coin') spr(ctx, 'coin' + [0, 1, 2, 1][Math.floor(k.t * 9) % 4], k.x, k.y - 2);
       else if (k.type === 'medkit' || k.type === 'shield') { const nm = k.type === 'shield' ? 'pk_shield' : 'medkit'; drawGlowBehind(nm, k.x, k.y - 3 + bob); spr(ctx, nm, k.x, k.y - 3 + bob); }
@@ -7769,7 +7803,8 @@ function screenWard() {
 
 // ---- workbench
 const p5 = v => Math.round(v / 1.3 / 5) * 5;                     // every price: /1.3, rounded to the nearest 0 or 5
-const upgCost = (id, lv) => p5(UPGRADES[id].costs[lv] * STARTER_COST[STARTERS.indexOf(SAVE.starter)]);
+const upgCost = (id, lv) => { const v = p5(UPGRADES[id].costs[lv] * STARTER_COST[STARTERS.indexOf(SAVE.starter)]);
+  return SAVE.starter === 'p9' && id !== 'mag' ? Math.round(v * .85 / 5) * 5 : v; };
 // where each part sits on the gun (slot boxes around the mat point at these)
 const BENCH_SLOTS = {
   power:  { label: 'CHAMBER', bx: 14,  by: 30 },
@@ -8307,6 +8342,22 @@ function appEnemies(x, y, w, h) {
   if (ty < y + h - 18) textBlock(ctx, FACTIONS[info.faction].desc, dx, ty, dw, '#8b8a9c');
 }
 
+// Weapons.exe "test": borrow any known gun at the base. Until you sit back down at the PC the computer is the only thing that works.
+function startWeaponTest(id) {
+  const P = G.player;
+  G.wtest = { id, ui: { sel: UI.sel, scroll: UI.scroll, detail: UI.detail, sp: UI.sp, sc: UI.sc } };
+  cancelReload(); P.weapons = [makeWeapon(id), null]; P.cur = 0; P.swapT = .3; P.fireCd = 0;
+  UI.set(null); input.down = false; sfx('swap');
+  toast(T('Testing: ') + T(WEAPONS[id].name), '#c6d86a');
+}
+function endWeaponTest() {
+  const P = G.player, back = G.wtest.ui;
+  G.wtest = null;
+  cancelReload(); P.weapons = [makeStarter(), null]; P.cur = 0; P.swapT = .3; P.fireCd = 0;
+  UI.set('computer');
+  Object.assign(UI, back, { app: 'weapons', t: 1 });   // t past the boot screen: the PC was never switched off
+}
+
 function appWeapons(x, y, w, h) {
   const ids = Object.keys(WEAPONS).filter(id => id !== 'fists');
   const seen = id => !!SAVE.weapons[id];
@@ -8319,6 +8370,7 @@ function appWeapons(x, y, w, h) {
     textBlock(ctx, 'No data. Pick this weapon up to add it to the database.', dx, y + 58, dw, '#8b8a9c');
   } else {
     bigSpr('w_' + id, dx + dw / 2, y + 25 + ATLAS['w_' + id][3] * 1.5, 3);
+    if (!PH && G.mode === 'base' && UI.screen === 'computer' && button(dx + dw - 66, y + 34, 64, 14, 'TEST', { color: '#c6d86a' })) { startWeaponTest(id); return; }
     text(ctx, s.name, dx, y + 56, '#ffd94a'); text(ctx, s.cls, dx + dw, y + 56, '#8b8a9c', { align: 'right' });
     const bar = (i, label, v, max, val) => {
       const ry = y + 70 + i * 11;
@@ -8376,25 +8428,69 @@ function appLastRun(x, y, w, h) {
 }
 
 // ---- end of run
+const DEAD_PICKS = { again: () => { goBase(); startRun(); UI.set(null); }, base: () => goBase(), title: () => goTitle() };
+function deadPick(id) { if (!G.blink) { G.blink = { t: performance.now(), fn: DEAD_PICKS[id] }; sfx('item'); } }
+// drawn over everything: up to white, do the choice, and back
+function drawBlink() {
+  const b = G.blink; if (!b) return;
+  const t = (performance.now() - b.t) / 1000;
+  if (t >= .18 && b.fn) { const fn = b.fn; b.fn = null; fn(); }
+  if (t >= .55) { G.blink = null; return; }
+  ctx.fillStyle = 'rgba(255,255,255,' + clamp(t < .18 ? t / .18 : (.55 - t) / .37, 0, 1).toFixed(3) + ')'; ctx.fillRect(0, 0, VW, VH);
+}
+// the title is drawn once at 1x and scaled up, so it can settle smoothly into place
+const bigWord = {};
+function bigTitle(str) {
+  const key = str + LANG;
+  if (!bigWord[key]) {
+    const s = T(str), w = textW(s, 1) + 2, mk = col => { const [c, g] = makeCanvas(w, 10); text(g, str, 0, 0, col, { shadow: false }); return c; };
+    const face = mk('#e8604c'), fg = face.getContext('2d');
+    fg.globalCompositeOperation = 'source-atop';
+    fg.fillStyle = '#ff9a7a'; fg.fillRect(0, 0, w, 2); fg.fillStyle = '#c03848'; fg.fillRect(0, 4, w, 2); fg.fillStyle = '#82203c'; fg.fillRect(0, 6, w, 4);
+    bigWord[key] = { face, glow: mk('#8a1c34'), dark: mk('#140c1c'), w };
+  }
+  return bigWord[key];
+}
 function screenDead() {
-  const k = clamp(UI.t / 1.2, 0, 1);
-  dim(.88 * k);
-  if (UI.t < .5) return;
-  text(ctx, 'YOU DIED', VW / 2, VH * .22, '#e8604c', { align: 'center', scale: 4 });
-  const r = SAVE.lastRun;
-  text(ctx, r.cause, VW / 2, VH * .22 + 40, '#f6f6f2', { align: 'center' });
-  text(ctx, areaDef(r.floor, r.branch).name + '   ' + r.stats.kills + ' kills   ' + fmtTime(r.time), VW / 2, VH * .22 + 54, '#8b8a9c', { align: 'center' });
-  spr(ctx, 'coin0', VW / 2 - 40, VH * .22 + 72); text(ctx, '+' + r.coins + ' banked', VW / 2 - 33, VH * .22 + 69, '#ffd94a');
-  if (r.unlocks.length) text(ctx, 'NEW UNLOCKS: ' + r.unlocks.length, VW / 2, VH * .22 + 84, '#c6d86a', { align: 'center' });
-  const holding = input.raw.has(bindOf('restart'));
-  UI.hold = holding ? (UI.hold || 0) + clamp(UI.t - (UI.holdAt || UI.t), 0, .05) : 0; UI.holdAt = UI.t;
-  text(ctx, T('Hold') + ' ' + keyName(bindOf('restart')) + ': ' + T('new run'), VW / 2, VH - 58, '#ffd94a', { align: 'center' });
-  if (holding) { ctx.fillStyle = '#ffd94a'; ctx.fillRect(VW / 2 - 50, VH - 49, Math.round(100 * clamp(UI.hold / .6, 0, 1)), 3); }
-  if (UI.hold >= .6) { UI.hold = 0; goBase(); startRun(); UI.set(null); return; }
-  if (holding) UI.t = Math.min(UI.t, 5.4);
-  const left = Math.max(0, 5.5 - UI.t);
-  text(ctx, 'Waking up at base in ' + Math.ceil(left) + '...', VW / 2, VH - 40, '#b4b4bf', { align: 'center' });
-  if (left <= 0 || (UI.t > 1.4 && !holding && (input.clicked || input.pressed.has('Space')))) goBase();
+  const t = UI.t, ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
+  ctx.fillStyle = 'rgba(0,0,0,' + ease(t / 1.2).toFixed(3) + ')'; ctx.fillRect(0, 0, VW, VH);
+  const a = ease((t - .7) / 1.5);
+  if (a <= 0) return;
+  const b = bigTitle('YOU DIED'), sc = Math.min((VW * .92) / b.w, (VH * .42) / 8);
+  const grow = 1 + .16 * Math.pow(1 - clamp((t - .7) / 2.2, 0, 1), 3), cy = Math.round(VH * .29);
+  const put = (img, k, ox, oy, al) => { ctx.globalAlpha = al; const w = b.w * k, h = 10 * k; ctx.drawImage(img, (VW - w) / 2 + ox, cy - h * .4 + oy, w, h); };
+  // red haze behind the words
+  const g = ctx.createRadialGradient(VW / 2, cy, 0, VW / 2, cy, VW * .55);
+  g.addColorStop(0, 'rgba(130,24,48,' + (.5 * a * (1 + .08 * Math.sin(t * 2))).toFixed(3) + ')'); g.addColorStop(1, 'rgba(130,24,48,0)');
+  ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+  ctx.imageSmoothingEnabled = false;
+  for (const [ox, oy] of [[-3, 0], [3, 0], [0, -3], [0, 3]]) put(b.glow, sc * grow, ox, oy, a * .45);
+  put(b.dark, sc * grow, sc * .5, sc * .6, a);
+  put(b.face, sc * grow, 0, 0, a);
+  ctx.globalAlpha = 1;
+  const line = ease((t - 1.3) / 1) * VW * .42, ly = cy + Math.round(sc * 5.6);
+  ctx.fillStyle = '#82203c'; ctx.fillRect(Math.round(VW / 2 - line), ly, Math.round(line * 2), 2);
+  const r = SAVE.lastRun, ia = ease((t - 1.6) / .8);
+  if (ia > 0) {
+    ctx.globalAlpha = ia;
+    const yy = ly + 12;
+    text(ctx, r.cause, VW / 2, yy, '#f6f6f2', { align: 'center', scale: 2 });
+    text(ctx, areaDef(r.floor, r.branch).name + '   ' + r.stats.kills + ' kills   ' + fmtTime(r.time), VW / 2, yy + 24, '#8b8a9c', { align: 'center' });
+    spr(ctx, 'coin0', VW / 2 - 40, yy + 41); text(ctx, '+' + r.coins + ' banked', VW / 2 - 33, yy + 38, '#ffd94a');
+    if (r.unlocks.length) text(ctx, 'NEW UNLOCKS: ' + r.unlocks.length, VW / 2, yy + 52, '#c6d86a', { align: 'center' });
+  }
+  const ba = ease((t - 2) / .6);
+  if (ba > 0) {
+    ctx.globalAlpha = ba;
+    const bw = 136, gap = 8, x = Math.round(VW / 2 - bw * 1.5 - gap), y = VH - 34;
+    if (ba < 1) input.clicked = false;
+    if (button(x, y, bw, 20, 'NEW RUN')) deadPick('again');
+    if (button(x + bw + gap, y, bw, 20, 'RETURN TO BASE')) deadPick('base');
+    if (button(x + (bw + gap) * 2, y, bw, 20, 'MAIN MENU')) deadPick('title');
+  }
+  ctx.globalAlpha = 1;
+  if (input.raw.has(bindOf('restart')) && t > 2.4) deadPick('again');
+  if (input.pressed.has('Space') && t > 2.4) deadPick('base');
 }
 
 function screenVictory() {
@@ -9137,7 +9233,7 @@ function takeItem(id) {
   toast(ITEMS[id].name + ': ' + ITEMS[id].desc, '#ffd94a');
 }
 
-const hiddenLoot = k => k.showAt > G.time && k.showAt - G.time < 1;   // still inside its crate
+const hiddenLoot = k => !!G.bdeath || (k.showAt > G.time && k.showAt - G.time < 1);   // still inside its crate
 function crateOpens(p, loot) {
   const red = !!p.red, base = red ? 'a_crate_red_' : 'a_crate_';
   p.sprite = base + '7'; p.animUntil = G.time + .56; addAnim(base, 8, p.x, p.y, .07);
@@ -9172,7 +9268,7 @@ function openCrate(p) {
   }
   p.kind = 'wcrate_open';
   crateOpens(p, G.pickups.slice(-nCr));
-  if (G.run.floor > 0 && !G.tut && !G.spotted && !G.level.props.some(q => q.kind === 'wcrate')) grantUnlock('ghostcrates');
+  if ((G.run.floor > 0 || G.run.branch === 'A') && !G.tut && !G.spotted && !G.level.props.some(q => q.kind === 'wcrate')) grantUnlock('ghostcrates');
   if (p.red) bumpProg('redcrates', 1);
   if (has('contraband')) dropCoins(p.x + p.w / 2, p.y + p.h + 8, 6 * cnt('contraband'));
   p.open = true;                                              // an opened crate can be walked through
@@ -9186,7 +9282,7 @@ function onPlayerDeath() {
   G.slowmo = 1.1;
   SAVE.run = null; persist();
   Audio2.stopLoop();
-  G.timers.push({ t: 1.5, fn: () => { if (G.player.dead) { finishRun(false); UI.set('dead'); } } });
+  G.timers.push({ t: .15, fn: () => { if (G.player.dead) { finishRun(false); UI.set('dead'); } } });
 }
 
 function finishRun(win) {
@@ -9216,7 +9312,7 @@ function clearScenes() {
 function goBase() {
   clearScenes();
   if (G.tut) resetEntities();
-  G.ride = null; G.run = null; G.tut = null; G.mode = 'base';
+  G.ride = null; G.run = null; G.tut = null; G.wtest = null; G.mode = 'base';
   G.level = G.baseLevel = genBase();
   G.player = makePlayer();
   UI.set(null);
@@ -9232,7 +9328,7 @@ function goTitle() {
   saveSnapshot();                                  // Save and Quit keeps the exact moment
   clearScenes();
   if (G.tut) resetEntities();
-  G.mode = 'title'; G.ride = null; G.run = null; G.tut = null;
+  G.mode = 'title'; G.ride = null; G.run = null; G.tut = null; G.wtest = null;
   UI.set('title');
   Audio2.playLoop('amb_title');
 }
@@ -9878,7 +9974,10 @@ function dummyHit(d, x, y) {
 
 // AWM: looking through the scope - dark round field around the point of aim, duplex crosshair with mil-dots
 function drawScope(ad) {
-  const cx = Math.round(input.mx), cy = Math.round(input.my), R = Math.round(VH * (.5 - .17 * ad)), a = Math.min(1, ad * 1.25);
+  const q = G.time - (G.scopeKick === undefined ? -9 : G.scopeKick);
+  const kick = q >= 0 && q < .5 ? (q < .04 ? q / .04 : Math.exp(-(q - .04) * 11) * Math.cos((q - .04) * 24)) : 0;   // jumps up, drops back past the mark, settles
+  const sway = ad > .9 ? 1 : 0;
+  const cx = Math.round(input.mx + Math.sin(G.time * 1.1) * 1.6 * sway + kick * 7), cy = Math.round(input.my + Math.sin(G.time * 2.2) * 1.1 * sway - kick * 34), R = Math.round(VH * (.5 - .17 * ad)), a = Math.min(1, ad * 1.25);
   ctx.fillStyle = 'rgba(4,3,8,' + (.9 * a).toFixed(3) + ')';
   for (let y = 0; y < VH; y++) {
     const dy = y - cy, hw = Math.abs(dy) < R ? Math.floor(Math.sqrt(R * R - dy * dy)) : -1;
@@ -9891,7 +9990,9 @@ function drawScope(ad) {
   bar(cx - L, cy, L - 5, 1); bar(cx + 6, cy, L - 5, 1); bar(cx, cy - L, 1, L - 5); bar(cx, cy + 6, 1, L - 5);       // fine centre lines
   bar(cx - L, cy - 1, L - T, 3); bar(cx + T, cy - 1, L - T, 3); bar(cx - 1, cy - L, 3, L - T); bar(cx - 1, cy + T, 3, L - T);   // heavy outer posts
   for (let i = 1; i <= 4; i++) { const o = i * 9 + 4; for (const [dx, dy] of [[o, 0], [-o, 0], [0, o], [0, -o]]) if (Math.abs(o) < T) bar(cx + dx - (dy ? 1 : 0), cy + dy - (dx ? 1 : 0), dy ? 3 : 1, dx ? 3 : 1); }
-  ctx.fillStyle = 'rgba(232,96,76,' + k.toFixed(2) + ')'; ctx.fillRect(cx, cy, 1, 1);
+  ctx.fillStyle = 'rgba(232,96,76,' + (k * (.65 + .35 * Math.sin(G.time * 4))).toFixed(2) + ')'; ctx.fillRect(cx, cy, 1, 1);
+  const ga = G.time * .5;                                             // light creeping round the lens
+  for (let i = 0; i < 26; i++) { const a2 = ga + i * .028, al = Math.sin(i / 25 * Math.PI) * .45 * k; ctx.fillStyle = 'rgba(190,230,255,' + al.toFixed(2) + ')'; ctx.fillRect(Math.round(cx + Math.cos(a2) * (R - 3)), Math.round(cy + Math.sin(a2) * (R - 3)), 2, 2); }
 }
 
 function centerCamera(snap, dt) {
@@ -9943,8 +10044,7 @@ function update(dt) {
   G.timers = G.timers.filter(t => !t.done);
   if (G.exCut) { updateExCut(dt); return; }
   updateBossDeath(dt);
-  if (G.bossIntro > 0) { G.bossIntro -= dt; G.zoom = 1 + .22 * clamp(Math.min((2.4 - G.bossIntro) / .7, G.bossIntro / .5), 0, 1); } else G.introCam = false;
-  if (G.ent) G.zoom = 1 + .14 * clamp(Math.min(G.ent.t / 1.5, 1), 0, 1);
+  if (G.bossIntro > 0) G.bossIntro -= dt; else G.introCam = false;
   G.floorCard -= dt;
   if (G.lastKill && (G.lastKill.t -= dt) <= 0) G.lastKill = null;
   if (G.shaft && !G.cut) { G.shaft.a -= dt * .6; if (G.shaft.a <= 0) G.shaft = null; }
@@ -10028,10 +10128,12 @@ function render() {
     drawHUD();
     if (G.mode === 'base' && !UI.screen) {
       text(ctx, 'THE HIDEOUT', VW / 2, 6, '#b4b4bf', { align: 'center' });
-      if (!SAVE.stats.runs) text(ctx, 'Test your pistol on the dummy, then take the door upstairs.', VW / 2, VH - 58, '#b8ecf0', { align: 'center' });
+      if (G.wtest) text(ctx, 'Weapon test: use the computer to finish.', VW / 2, 18, '#c6d86a', { align: 'center' });
+      if (!SAVE.stats.runs && !G.wtest) text(ctx, 'Test your pistol on the dummy, then take the door upstairs.', VW / 2, VH - 58, '#b8ecf0', { align: 'center' });
     }
   }
   drawUI();
+  drawBlink();
   drawItemTip();
   drawCursor();
 }
