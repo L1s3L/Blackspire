@@ -4748,7 +4748,7 @@ function tryFire() {
   if (P.quickShot) { opt.dmgMul *= 2; P.quickShot = false; }
   fireBullets(P.x, P.y, aimNudge(P, w, s), s, 'p', opt);
   if (has('twin') && Math.random() < Math.min(.6, .18 * cnt('twin'))) fireBullets(P.x, P.y, P.aim + (Math.random() - .5) * .07, s, 'p', Object.assign({}, opt, { extraSpread: .02 }));
-  sfx(s.snd, { vol: s.supp ? .75 : 1 });
+  shotSfx(w, s);
   if (w.id === 'deagle' && !s.supp) {   // hand cannon: a low boom under the shot, a bright flash and a screen jolt
     sfx('explosion', { vol: .3, rate: 1.9 });
     const f = muzzleOf(w.id, P.x, P.y, P.aim); FX.flash(f.x, f.y - 5, 95, '#ffd27a', .09);
@@ -6027,11 +6027,20 @@ function startBossCut() {
   if (Audio2.ac) for (const [name, , d, f0, o] of CUT_VOICES) Audio2.speech(name, d * CUT_SLOW, Object.assign({ f0 }, o));
 }
 
+// suppressed sniper rifles keep their character: your own (starter) one barely sounds muffled, a found one still thumps like a rifle
+function shotSfx(w, s) {
+  if (!s.supp) return sfx(s.snd, { vol: 1 });
+  if (WEAPONS[w.id].cls !== 'Sniper rifle') return sfx(s.snd, { vol: .75 });
+  if (w.starter) return sfx('gun_sniper', { vol: .85, rate: .97 });
+  sfx(s.snd, { vol: .75 });
+  sfx('gun_sniper', { vol: .5, rate: .75, muffle: true });
+}
+
 function cutShot(c, kill) {
   const P = G.player, n = c.npc, w = curWeapon(), s = wstat(w, true);
   const ang = Math.atan2(n.y - P.y, n.x - P.x);
   P.aim = ang; P.kickT = 1; P.shotT = .08;
-  sfx(s.snd, { vol: s.supp ? .75 : 1 });
+  shotSfx(w, s);
   const m = muzzleOf(w.id, P.x, P.y, ang, s.supp);
   FX.anims.push({ f: [s.supp ? 'flash_supp' : 'flash' + (Math.random() * 3 | 0)], t: 0, dur: .075, x: m.x, y: m.y - 5, ang, rot: true, glow: true });
   FX.flash(m.x, m.y, 115, '#ffd27a', .1);
@@ -7060,7 +7069,7 @@ function drawGun(id, wid, att, x, y, aim, flash, anim = {}) {
   const sw = anim.swap === undefined ? 1 : 1 - (1 - anim.swap) * (1 - anim.swap);       // weapon swap: the gun swings up from low
   const tilt = (rl === undefined ? 0 : Math.sin(Math.min(1, rl) * Math.PI) * .55 * (flip ? -1 : 1)) + (1 - sw) * 1.1 * (flip ? -1 : 1);
   const face = aim + tilt, c = Math.cos(face), s = Math.sin(face);
-  const k0 = anim.kick || 0, ad = anim.ads || 0, gx = x + c * (6 - k0 * 4.5 + ad * 3.5), gy = y - 5 - ad * (isScoped(wid) ? 2.6 : 1.8) + s * (4 - k0 * 3.5 + ad * 2.5) + (1 - sw) * 4;      // the gun jumps back into the hands
+  const k0 = anim.kick || 0, ad = anim.ads || 0, gx = x + c * (6 - k0 * 4.5 + ad), gy = y - 5 - ad * (isScoped(wid) ? 2.6 : 1.8) + s * (4 - k0 * 3.5 + ad) + (1 - sw) * 4;      // the gun jumps back into the hands
   const meta = ATLAS['w_' + wid][6] || {};
   const at = ([ox, oy]) => { const yy = flip ? -oy : oy; return [gx + c * ox - s * yy, gy + s * ox + c * yy]; };
   sprRot(ctx, 'w_' + wid, gx, gy, face, flip, flash);
