@@ -27,7 +27,7 @@
      - when the last number reaches 50:     it becomes 0 and the second number +1
    Change GAME_VERSION below in the same edit as the update itself.
    ===================================================================== */
-const GAME_VERSION = 'v1.14.35';
+const GAME_VERSION = 'v1.15.33';
 
 (() => {
 'use strict';
@@ -176,6 +176,10 @@ function extendAtlas(img) {
     art('ach_infight', R => {                          // two rounds crossing
       for (let i = 0; i < 12; i++) { R(1 + i, 1 + i, 4, 4, '#140c1c'); R(11 - i, 1 + i, 4, 4, '#140c1c'); }
       for (let i = 0; i < 10; i++) { R(3 + i, 3 + i, 2, 2, i < 3 ? '#ffd94a' : '#8b8a9c'); R(11 - i, 3 + i, 2, 2, i < 3 ? '#ffd94a' : '#c8c8d0'); }
+    });
+    art('ach_laststarter', R => {                      // a crown over the last round
+      R(2, 1, 12, 7, '#140c1c'); R(3, 2, 2, 5, '#ffd94a'); R(7, 2, 2, 5, '#ffd94a'); R(11, 2, 2, 5, '#ffd94a'); R(3, 5, 10, 2, '#ffd94a');
+      R(5, 8, 6, 8, '#140c1c'); R(6, 9, 4, 3, '#c8c8d0'); R(6, 12, 4, 3, '#c89a3a'); R(6, 9, 1, 6, '#fff4de');
     });
   }
   icon('it_heartstop', ['................', '..aaaa....aaaa..', '.abbhba..abbbba.', '.abhbbbaabbbbba.', '.abbbbbbbbbbbba.', '.abbbbbbbbbbbba.', '.abbbbbbbbbbbba.', '..abbbbbbbbbba..', '...abbbbbbbba...', '....abbbbbba....', '.....abbbba.....', '......abba......', '.......aa.......', '................', '................', '................'],
@@ -1585,7 +1589,6 @@ Object.assign(RU,{'Aim: HOLD':'Прицеливание: держать','Aim: C
 Object.assign(RU,{'Music':'Музыка'});
 Object.assign(RU,{'Controller blocked here. Open the file in Chrome.':'Геймпад здесь заблокирован. Открой файл в Chrome.','No controller found. Press any button on it.':'Геймпад не найден. Нажми на нём любую кнопку.','Controller:':'Геймпад:'});
 Object.assign(RU,{'Select':'Выбрать','Back':'Назад','Tabs':'Вкладки','Scroll':'Прокрутка'});
-Object.assign(RU,{'The computer is off in Madness mode.':'В режиме безумия компьютер не работает.'});
 Object.assign(RU,{'SVD Dragunov':'СВД «Драгунов»','VSS Vintorez':'ВСС «Винторез»','M24 SWS':'M24 SWS','Barrett M82A1':'Barrett M82A1','SV-98':'СВ-98',
 'Semi-auto marksman rifle. Fast follow-up shots.':'Самозарядная снайперская винтовка. Быстрые повторные выстрелы.','Built-in suppressor. Nearly silent.':'Встроенный глушитель. Почти бесшумна.','Bolt-action. Quick to cycle. Shoots through cover.':'Затворная. Быстро перезаряжает затвор. Пробивает укрытия.','.50 BMG. Goes through cover and a target. Deafening.':'.50 BMG. Пробивает укрытия и цель насквозь. Оглушительна.','Fast bolt, match barrel. Shoots through cover.':'Быстрый затвор, матчевый ствол. Пробивает укрытия.',
 'Shield Breaker':'Щитолом','Pierce a shield with a sniper shot.':'Пробейте щит снайперским выстрелом.','New: SVD, VSS, M24, M82A1':'Новое: СВД, ВСС, M24, M82A1','Handcuffs; SV-98 in red crates':'Наручники; СВ-98 в красных ящиках'});
@@ -2645,8 +2648,6 @@ const TREE = { p9: ['m18', 'magnum'], magnum: ['deagle', 'pump'], deagle: ['aug'
 const FINAL_OF = { aug: 'final_h', auto12: 'final_h', vector: 'final_h', m4a1: 'final_h', svd: 'final_t', sawedoff: 'final_t', ak: 'final_t', lmg: 'final_t' };
 const isMaxed = sid => { const u = upg(sid); return upList(sid).every(([k, up]) => u[k] >= up.costs.length); };
 const pathEnd = () => SAVE.chain[SAVE.chain.length - 1];
-// once one of the two last starting weapons is yours, the other starts turning up in weapon crates (1%)
-const hasLastStarter = () => SAVE.legacy ? SAVE.top >= STARTERS.indexOf('harbinger') : SAVE.chain.some(id => id === 'harbinger' || id === 'tac50');
 const STARTERS = ['p9', 'm18', 'mp5', 'ar15', 'fal', 'harbinger'];       // the last two need the Down the Rabbit Hole achievement
 const STARTER_A = 4;       // max one out, and a Next Weapon button swaps in the next
 const STARTER_COST = [1, 1.4, 1.8, 2.3, 2.7, 3.1];
@@ -2660,6 +2661,7 @@ const UNLOCKS = {
   warden:   { name: 'Jailbreak', desc: 'Defeat the Warden.', gives: 'M249 SAW; Overpressure and Sonar', weapons: ['lmg'], items: ['overpressure', 'sonar'] },
   director: { name: 'Top Floor', desc: 'Defeat the Director.', gives: 'Second Wind', items: ['ricoheal'] },
   infight: { name: 'Friendly Fire', desc: 'Make an enemy kill another enemy.', gives: 'Artifact: Crossfire', items: ['friendlyfire'] },
+  laststarter: { name: 'End of the Line', desc: 'Unlock the last starting weapon.', gives: 'The other last weapon: 1% in weapon crates' },
   kills:    { name: 'Body Count', desc: 'Get 100 kills in total.', gives: 'Last Word', items: ['lastround'], goal: 100, stat: 'kills' },
   takedown: { name: 'Quiet Work', desc: 'Perform 10 takedowns in total.', gives: 'Cold Blood', items: ['coldblood'], goal: 10, stat: 'takedowns' },
   bending:  { name: 'Three Birds', desc: 'Kill 3 enemies with a single shot.', gives: 'Bending Lead', items: ['bending'], goal: 3, stat: 'multikill' },
@@ -2920,7 +2922,6 @@ function eraseSlot(n) {
 }
 const unreadMail = () => SAVE.legacy ? 0 : SAVE.mail.filter(m => !m.read && !/^spam/.test(m.k)).length;
 function sendMail(k) {
-  if (MAD) return;
   if (MAD || SAVE.legacy || SAVE.mailSent[k] || G.tut) return;
   const m = MAILS[k];
   if (m && m.from === 'partner' && SAVE.blocked) return;          // after his goodbye he never writes again
@@ -2952,6 +2953,7 @@ function mailPoll(dt) {
 function takeWeapon(id) {                         // unpacked: the gun joins the workbench and goes straight into the hands
   SAVE.chain.push(id); SAVE.weapons[id] = true; SAVE.starter = id; SAVE.parcel = null;
   if (G.mode === 'base') { G.player.weapons = [makeStarter(), null]; G.player.cur = 0; }
+  if (id === 'harbinger' || id === 'tac50') grantUnlock('laststarter');
   persist(); sfx('item'); checkAch();
 }
 // upgrades of one starting weapon
@@ -5535,7 +5537,7 @@ function interact() {
     case 'ward': openWard(t.p); break;
     case 'bench': if (MAD) { sfx('empty'); toast('No upgrades in Madness mode.', '#e8604c'); } else UI.open('bench'); break;
     case 'parcel': UI.open('unbox'); UI.box = { id: SAVE.parcel, f: -1 }; takeWeapon(UI.box.id); break;
-    case 'computer': if (G.wtest) { endWeaponTest(); sfx('beep'); } else if (MAD) { sfx('empty'); toast('The computer is off in Madness mode.', '#e8604c'); } else UI.open('computer'); break;
+    case 'computer': if (G.wtest) { endWeaponTest(); sfx('beep'); } else UI.open('computer'); break;
     case 'exit': beginRide(startRun, '-1', '1'); break;
     case 'elevator': if (G.cleared && needsBadBlood()) { sfx('empty'); toast('The lift will not move without Bad Blood', '#e8604c'); } else if (G.cleared) useElevator(); else { sfx('empty'); toast(enemiesLeft() + ' hostiles remain on this floor', '#e8604c'); } break;
   }
@@ -9185,6 +9187,7 @@ function screenBench() {
       else if (allMax && next) {
         if (button(x + w - 206, y + h - 36, 200, 15, 'NEXT WEAPON: ' + WEAPONS[next].name.toUpperCase(), { color: '#c6d86a' })) {
           SAVE.top = STARTERS.indexOf(next); SAVE.weapons[next] = true; use(next); sfx('item'); checkAch();
+          if (next === 'harbinger') grantUnlock('laststarter');
           FX.popup(G.player.x, G.player.y - 20, WEAPONS[next].name, '#ffd94a');
         }
       } else if (allMax && ti === top) msg('Fully upgraded. This is the final starting weapon.', '#c6d86a');
@@ -11036,7 +11039,7 @@ function openCrate(p) {
   const roll = () => {
     if (MAD) { const r = rng(); if (r < .02) return makeWeapon(r < .01 ? 'harbw' : 'tac50'); }   // 1% each for the two legends
     let id = rng.weighted(weights); const att = [];
-    if (!MAD && !brX() && !G.tut && hasLastStarter() && rng.chance(.01)) {
+    if (!MAD && !brX() && !G.tut && SAVE.unlocks.includes('laststarter') && rng.chance(.01)) {
       const own = SAVE.legacy ? ['harbinger'] : SAVE.chain;
       const other = own.includes('tac50') ? 'harbw' : 'tac50';
       return makeWeapon(other);
