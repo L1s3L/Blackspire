@@ -27,7 +27,7 @@
      - when the last number reaches 50:     it becomes 0 and the second number +1
    Change GAME_VERSION below in the same edit as the update itself.
    ===================================================================== */
-const GAME_VERSION = 'v1.14.32';
+const GAME_VERSION = 'v1.15.33';
 
 (() => {
 'use strict';
@@ -1587,6 +1587,8 @@ Object.assign(RU,{'FLOOR CLEARED. Find the elevator.':'ЭТАЖ ЗАЧИЩЕН. 
 Object.assign(RU,{'Drag body':'Тащить тело','Hide in locker':'Спрятаться в шкафчик','Aim down sights':'Прицеливание','Shoot (key)':'Огонь (клавиша)','Hold to drag: ON':'Тащить: держать','Hold to drag: OFF':'Тащить: клик','That key is already in use.':'Эта клавиша уже занята.','KEYBOARD':'КЛАВИАТУРА','GAMEPAD':'ГЕЙМПАД','Aim assist: ON':'Помощь в прицеливании: ВКЛ','Aim assist: OFF':'Помощь в прицеливании: ВЫКЛ','Press a button. MENU cancels.':'Нажмите кнопку. MENU отменяет.','Left stick moves, right stick aims.':'Левый стик: ходьба. Правый стик: прицел.','Left stick':'Левый стик','Right stick':'Правый стик'});
 Object.assign(RU,{'Aim: HOLD':'Прицеливание: держать','Aim: CLICK TO TOGGLE':'Прицеливание: клик вкл/выкл'});
 Object.assign(RU,{'Music':'Музыка'});
+Object.assign(RU,{'Controller blocked here. Open the file in Chrome.':'Геймпад здесь заблокирован. Открой файл в Chrome.','No controller found. Press any button on it.':'Геймпад не найден. Нажми на нём любую кнопку.','Controller:':'Геймпад:'});
+Object.assign(RU,{'Select':'Выбрать','Back':'Назад','Tabs':'Вкладки','Scroll':'Прокрутка'});
 Object.assign(RU,{'SVD Dragunov':'СВД «Драгунов»','VSS Vintorez':'ВСС «Винторез»','M24 SWS':'M24 SWS','Barrett M82A1':'Barrett M82A1','SV-98':'СВ-98',
 'Semi-auto marksman rifle. Fast follow-up shots.':'Самозарядная снайперская винтовка. Быстрые повторные выстрелы.','Built-in suppressor. Nearly silent.':'Встроенный глушитель. Почти бесшумна.','Bolt-action. Quick to cycle. Shoots through cover.':'Затворная. Быстро перезаряжает затвор. Пробивает укрытия.','.50 BMG. Goes through cover and a target. Deafening.':'.50 BMG. Пробивает укрытия и цель насквозь. Оглушительна.','Fast bolt, match barrel. Shoots through cover.':'Быстрый затвор, матчевый ствол. Пробивает укрытия.',
 'Shield Breaker':'Щитолом','Pierce a shield with a sniper shot.':'Пробейте щит снайперским выстрелом.','New: SVD, VSS, M24, M82A1':'Новое: СВД, ВСС, M24, M82A1','Handcuffs; SV-98 in red crates':'Наручники; СВ-98 в красных ящиках'});
@@ -1933,7 +1935,9 @@ function endInputFrame() {
 
 // ---------------------------------------------------------------- gamepad
 // The pad writes into the same `input` the mouse and keyboard use, so the whole game and every menu work with it.
-const PAD = { on: false, ps: false, prev: [], held: new Set(), ang: 0, rects: [], seen: [], down: false, rdown: false };
+// Edge on Xbox turns the pad into a mouse pointer unless the page asks for the raw controller
+try { if ('gamepadInputEmulation' in navigator) navigator.gamepadInputEmulation = 'gamepad'; } catch (e) {}
+const PAD = { mem: {}, on: false, ps: false, prev: [], held: new Set(), ang: 0, rects: [], seen: [], down: false, rdown: false };
 const PAD_ACTIONS = [['interact', 'Interact', 0], ['dash', 'Dash', 1], ['reload', 'Reload', 2], ['swap', 'Switch weapon', 3], ['sneak', 'Sneak', 4], ['takedown', 'Takedown', 5],
   ['aim', 'Aim down sights', 6], ['fire', 'Shoot', 7], ['map', 'Map', 8], ['slot1', 'Weapon 1', 14], ['slot2', 'Weapon 2', 12], ['slot3', 'Weapon 3', 15], ['drag', 'Drag body', -1], ['hide', 'Hide in locker', -1]];
 const PAD_CANON = { interact: 'KeyE', dash: 'Space', reload: 'KeyR', swap: 'KeyQ', sneak: 'ShiftLeft', takedown: 'KeyF', map: 'Tab', slot1: 'Digit1', slot2: 'Digit2', slot3: 'Digit3', drag: 'Drag', hide: 'Hide' };
@@ -1982,13 +1986,20 @@ function padPoll(dt) {
   let list = [];
   // inside a frame without the gamepad permission this call throws: then there is simply no pad, and the game runs on
   if (!PAD.blocked) try { if (navigator.getGamepads) list = navigator.getGamepads(); } catch (e) { PAD.blocked = true; }
-  let gp = null; for (const g of list) if (g && g.connected) { gp = g; break; }
-  PAD.seen = PAD.rects; PAD.rects = [];
+  // a PC can list other things first (a wheel, a headset, a virtual pad): follow whichever one is actually being used
+  const pads = [...list].filter(g => g && g.connected).sort((a, b) => (b.mapping === 'standard') - (a.mapping === 'standard'));
+  const live = g => g.buttons.some(b => b.pressed || b.value > .35) || (g.mapping === 'standard' && [0, 1, 2, 3].some(i => Math.abs(g.axes[i] || 0) > .5));
+  let gp = pads.find(g => g.index === PAD.index);
+  if (!gp || !live(gp)) { const other = pads.find(live); if (other && other !== gp) { gp = other; PAD.prev = []; PAD.on = PAD.on && !!PAD.held.size; } }
+  gp = gp || pads[0] || null;
+  if (gp) { if (gp.index !== PAD.index) PAD.ps = /054c|dualsense|dualshock|playstation|wireless controller/i.test(gp.id); PAD.index = gp.index; }
+  PAD.name = gp ? gp.id.replace(/\s*\(.*$/, '').slice(0, 30) || 'gamepad' : null;
+  PAD.seen = PAD.rects; PAD.rects = []; PAD.scrolls = PAD.canScroll; PAD.canScroll = false; PAD.layer = 0;
   if (!gp) { if (PAD.on) { for (const k of [...PAD.held]) padKey(k, false); input.down = input.rdown = false; PAD.on = false; } return; }
-  const btn = gp.buttons.map(b => b.pressed || b.value > .35), ax = i => gp.axes[i] || 0;
+  let btn = gp.buttons.map(b => b.pressed || b.value > .35), ax = i => gp.axes[i] || 0;
   const lx = ax(0), ly = ax(1), rx = ax(2), ry = ax(3), lm = Math.hypot(lx, ly), rm = Math.hypot(rx, ry);
   const edge = i => btn[i] && !PAD.prev[i];
-  if (!PAD.on && (btn.some((v, i) => v && !PAD.prev[i]) || lm > .5 || rm > .5)) { PAD.on = true; PAD.ps = /054c|dualsense|dualshock|playstation|wireless controller/i.test(gp.id); }
+  if (!PAD.on && (btn.some((v, i) => v && !PAD.prev[i]) || lm > .5 || rm > .5)) { PAD.on = true; PAD.fresh = true; PAD.ps = /054c|dualsense|dualshock|playstation|wireless controller/i.test(gp.id); }
   if (!PAD.on) { PAD.prev = btn; return; }
   if (window.onFirstGesture && btn.some(Boolean)) window.onFirstGesture();
   if (UI.rebindPad) {
@@ -2000,6 +2011,9 @@ function padPoll(dt) {
   const scene = !UI.screen && (G.cut || G.ent || G.exCut);
   if (edge(9)) input.pressed.add('Escape');
   if (playing && !scene) {
+    if (PAD.inMenu) { PAD.inMenu = false; PAD.lock = btn.slice(); if (PAD.down) { input.down = PAD.down = false; } }
+    const raw = btn;
+    if (PAD.lock) btn = raw.map((v, i) => { if (!v) PAD.lock[i] = false; return v && !PAD.lock[i]; });
     padKey('KeyA', lx < -.35); padKey('KeyD', lx > .35); padKey('KeyW', ly < -.35); padKey('KeyS', ly > .35);
     for (const [id] of PAD_ACTIONS) if (PAD_CANON[id]) { const k = PAD_CANON[id]; padKey(k, !!btn[padBind(id)]); }
     const f = !!btn[padBind('fire')], a = !!btn[padBind('aim')];
@@ -2007,34 +2021,111 @@ function padPoll(dt) {
     if (f !== PAD.down) { input.down = f; PAD.down = f; }
     if (a !== PAD.rdown) { input.rdown = a; if (a) input.rclicked = true; PAD.rdown = a; }
     padAim(rx, ry, rm, lx, ly, lm);
+    btn = raw;
   } else {
     for (const k of [...PAD.held]) padKey(k, false);
-    if (PAD.down || PAD.rdown) { input.down = input.rdown = PAD.down = PAD.rdown = false; }
-    // menus: either stick moves the pointer, the d-pad jumps from button to button, A clicks, B goes back
-    const sx = lm > .22 ? lx : rm > .22 ? rx : 0, sy = lm > .22 ? ly : rm > .22 ? ry : 0;
-    if (sx || sy) { input.mx = clamp(input.mx + sx * Math.abs(sx) * 260 * dt, 0, VW - 1); input.my = clamp(input.my + sy * Math.abs(sy) * 260 * dt, 0, VH - 1); }
-    for (const [i, dx, dy] of [[12, 0, -1], [13, 0, 1], [14, -1, 0], [15, 1, 0]]) if (edge(i)) padJump(dx, dy);
+    if (PAD.rdown || (PAD.down && !PAD.inMenu)) { input.down = input.rdown = PAD.down = PAD.rdown = false; }
+    PAD.inMenu = true;
     if (scene) { if (edge(0) || edge(9)) { input.pressed.delete('Escape'); input.pressed.add('Space'); } }
-    else {
-      if (edge(0)) { input.clicked = true; input.down = true; }
-      if (!btn[0] && PAD.prev[0]) release(0);
-      if (edge(1) && UI.screen) input.pressed.add('Escape');
-      if (edge(2) && UI.screen === 'dead') input.raw.add(bindOf('restart'));
-      if (!btn[2] && PAD.prev[2]) input.raw.delete(bindOf('restart'));
-      if (edge(4)) input.wheel -= 2;
-      if (edge(5)) input.wheel += 2;
-    }
+    else padMenu(dt, btn, edge, lx, ly, rx, ry, rm);
   }
+  PAD.fresh = false;
   PAD.prev = btn;
 }
-function padJump(dx, dy) {
+// Menus follow the Xbox guidelines (XAG 112/113): one highlighted item that the d-pad or left stick moves, A picks, B backs out,
+// bumpers change tabs, triggers scroll. The highlight drives the pointer, so every click handler works unchanged.
+function navT(x, y, w, h, o) { PAD.rects.push([x, y, w, h, Object.assign({ layer: PAD.layer || 0 }, o)]); }
+const navScroll = () => { PAD.canScroll = true; };
+const navTop = list => { const top = list.reduce((m, r) => Math.max(m, r[4].layer), 0); return list.filter(r => r[4].layer === top); };
+const navMid = r => ({ x: clamp(r[0] + r[2] / 2, 0, VW - 1), y: clamp(r[1] + r[3] / 2, 0, VH - 1) });
+function navCurrent(items) {
+  if (!items.length) return null;
+  if (!PAD.at) PAD.at = navMid(items.slice().sort((a, b) => (!!a[4].low - !!b[4].low) || ((b[4].def | 0) - (a[4].def | 0)) || a[1] - b[1] || a[0] - b[0])[0]);
+  const q = PAD.at, gap = r => Math.hypot(Math.max(r[0] - q.x, 0, q.x - r[0] - r[2]), Math.max(r[1] - q.y, 0, q.y - r[1] - r[3]));
+  return items.slice().sort((a, b) => gap(a) - gap(b) || Math.hypot(navMid(a).x - q.x, navMid(a).y - q.y) - Math.hypot(navMid(b).x - q.x, navMid(b).y - q.y))[0];
+}
+function navMove(items, cur, dx, dy) {
+  const o = cur[4], c = navMid(cur), off = (r, k, n) => Math.max(0, r[k] - cur[k] - cur[n], cur[k] - r[k] - r[n]);
+  if (dx && o.adj) { o.adj(dx); sfx('ui_move'); return; }
   let best = null, bs = 1e9;
-  for (const [x, y, w, h] of PAD.seen) {
-    const ox = x + w / 2 - input.mx, oy = y + h / 2 - input.my, along = ox * dx + oy * dy, across = Math.abs(ox * dy - oy * dx);
-    if (along > 2 && along + across * 2.5 < bs) { bs = along + across * 2.5; best = [x + w / 2, y + h / 2]; }
+  for (const r of items) {
+    if (r === cur || (dy && r[4].aside && !o.aside)) continue;           // a row's star is reached sideways, never on the way up or down
+    const m = navMid(r), along = (m.x - c.x) * dx + (m.y - c.y) * dy, side = dx ? off(r, 1, 3) : off(r, 0, 2);
+    if (along <= Math.min(dx ? r[2] : r[3], dx ? cur[2] : cur[3]) / 2) continue;
+    const score = along + side * 3 + Math.abs(dx ? m.y - c.y : m.x - c.x) * .3;
+    if (score < bs) { bs = score; best = r; }
   }
-  if (best) { input.mx = best[0]; input.my = best[1]; sfx('ui_move'); }
-  else { input.mx = clamp(input.mx + dx * 20, 0, VW - 1); input.my = clamp(input.my + dy * 20, 0, VH - 1); }
+  if (dy && o.scroll && (!best || best[4].list !== o.list) && o.scroll(dy)) { sfx('ui_move'); return; }   // the list moves under the highlight
+  if (!best) {
+    if (dy && PAD.scrolls) { input.wheel += dy; return; }
+    if (o.grid) return;                                             // grids stop at the edge, plain menus wrap round
+    let far = 0;
+    for (const r of items) { const m = navMid(r), back = (c.x - m.x) * dx + (c.y - m.y) * dy; if (r !== cur && back > far && !(dx ? off(r, 1, 3) : off(r, 0, 2))) { far = back; best = r; } }
+  }
+  if (best) { PAD.at = navMid(best); sfx('ui_move'); }
+}
+function navRepeat(slot, v, dt) {                                   // once on the press, then steadily while held
+  const r = PAD[slot] || (PAD[slot] = { v: 0, t: 0 });
+  if (v !== r.v) { r.v = v; r.t = .38; return v; }
+  if (!v || (r.t -= dt) > 0) return 0;
+  r.t = .11; return v;
+}
+function padMenu(dt, btn, edge, lx, ly, rx, ry, rm) {
+  const stick = Math.max(Math.abs(lx), Math.abs(ly)) > .55 ? (Math.abs(lx) > Math.abs(ly) ? (lx < 0 ? 3 : 4) : (ly < 0 ? 1 : 2)) : 0;
+  const dir = navRepeat('rep', btn[12] ? 1 : btn[13] ? 2 : btn[14] ? 3 : btn[15] ? 4 : stick, dt);
+  const io = document.getElementById('saveio');
+  if (io) {                                                         // the save code box is a page element, not part of the canvas
+    const bs = [...io.querySelectorAll('button')];
+    PAD.io = ((PAD.io || 0) + (dir === 2 || dir === 4 ? 1 : dir ? bs.length - 1 : 0)) % bs.length;
+    bs.forEach((b, i) => b.style.outline = i === PAD.io ? '3px solid #ffd94a' : '');
+    if (edge(1)) closeSaveIO(); else if (edge(0) && !PAD.fresh) bs[PAD.io].click();
+    return;
+  }
+  const key = [UI.screen, UI.app, UI.letter ? 1 : 0, UI.detail ? 1 : 0, UI.startMenu ? 1 : 0, UI.pcError ? 1 : 0, UI.tab, UI.padTab, G.mode].join('|');
+  const settled = key === PAD.lastKey;                              // a new screen is drawn once before anything on it can be picked
+  if (!settled) { if (PAD.lastKey) PAD.mem[PAD.lastKey] = PAD.at; PAD.lastKey = key; PAD.at = PAD.mem[key] || null; PAD.free = false; }
+  const items = settled ? navTop(PAD.seen) : [];
+  if (rm > .3) { PAD.free = true; input.mx = clamp(input.mx + rx * Math.abs(rx) * 260 * dt, 0, VW - 1); input.my = clamp(input.my + ry * Math.abs(ry) * 260 * dt, 0, VH - 1); }   // right stick: a free pointer, just in case
+  let cur = navCurrent(items);
+  if (dir && cur) { PAD.free = false; navMove(items, cur, dir === 3 ? -1 : dir === 4 ? 1 : 0, dir === 1 ? -1 : dir === 2 ? 1 : 0); cur = navCurrent(items); }
+  if (cur && !PAD.free) { const m = navMid(cur); input.mx = m.x; input.my = m.y; }
+  const page = navRepeat('pg', btn[6] ? -1 : btn[7] ? 1 : 0, dt);
+  if (page) input.wheel += page * 2;
+  if (PAD.fresh) return;                                            // the press that wakes the controller only shows the highlight
+  const bump = edge(4) ? -1 : edge(5) ? 1 : 0;
+  if (bump) {
+    const tabs = items.filter(r => r[4].tab), at = tabs.findIndex(r => r[4].sel);
+    if (tabs.length > 1) { const m = navMid(tabs[(at + bump + tabs.length) % tabs.length]); input.mx = m.x; input.my = m.y; input.clicked = true; PAD.at = null; }
+    else input.wheel += bump * 2;
+  }
+  if (edge(0) && !(cur && cur[4].adj && !PAD.free)) { input.clicked = true; input.down = true; }
+  if (!btn[0] && PAD.prev[0]) release(0);
+  if (edge(1) && UI.screen) {
+    if (UI.rebind) UI.rebind = null; else if (UI.pcError) UI.pcError = false; else if (UI.startMenu) UI.startMenu = false; else input.pressed.add('Escape');
+  }
+  if (edge(2) && UI.screen === 'dead') input.raw.add(bindOf('restart'));
+  if (!btn[2] && PAD.prev[2]) input.raw.delete(bindOf('restart'));
+}
+const navShown = () => PAD.on && !PAD.free && (UI.screen || (G.mode !== 'play' && G.mode !== 'base'));
+// the highlight round the chosen item, and the line that always says how to act and how to get back
+function drawPadFocus() {
+  if (!PAD.on || !UI.screen || document.getElementById('saveio')) return;
+  const items = navTop(PAD.rects), hit = items.filter(r => hoverAt(r[0], r[1], r[2], r[3])).sort((a, b) => a[2] * a[3] - b[2] * b[3])[0];
+  if (hit && !PAD.free) {
+    const [x, y, w, h] = hit.map(Math.round), box = (g, c) => { ctx.fillStyle = c; ctx.fillRect(x - g, y - g, w + g * 2, 1); ctx.fillRect(x - g, y + h + g - 1, w + g * 2, 1); ctx.fillRect(x - g, y - g, 1, h + g * 2); ctx.fillRect(x + w + g - 1, y - g, 1, h + g * 2); };
+    const c = Math.floor(performance.now() / 300) % 2 ? '#ffd94a' : '#fff4c0';
+    box(3, '#0b0712'); box(2, c); box(1, c);
+  }
+  if (['dead', 'unlock', 'unbox', 'victory'].includes(UI.screen)) return;
+  const hints = [[[0], 'Select']];
+  if (UI.screen !== 'title') hints.push([[1], 'Back']);
+  if (items.filter(r => r[4].tab).length > 1) hints.push([[4, 5], 'Tabs']);
+  if (PAD.scrolls) hints.push([[6, 7], 'Scroll']);
+  const wide = ([ids, l]) => ids.reduce((n, i) => n + glyphW(i) + 1, 0) + textW(T(l)) + 9;
+  const total = hints.reduce((n, h) => n + wide(h), 0);
+  let x = VW - total - 2;
+  ctx.fillStyle = 'rgba(11,7,18,.92)'; ctx.fillRect(x - 5, VH - 12, total + 4, 12);
+  for (const [ids, l] of hints) { for (const i of ids) x += padGlyph(x, VH - 11, i) + 1; text(ctx, T(l), x + 2, VH - 9, '#f6f6f2'); x += textW(T(l)) + 9; }
 }
 // the right stick points the crosshair around the player. With aim assist on, a shot that is nearly on an enemy is pulled onto him
 function padAim(rx, ry, rm, lx, ly, lm) {
@@ -8474,7 +8565,7 @@ function drawHint() {
 function drawCursor() {
   if (G.exCut && G.exCut.mode === 'final' && !UI.screen) return;
   if (UI.reply && UI.screen === 'computer' && UI.reply.step < 2) return;   // the scene moves its own pointer
-  if (UI.screen || (G.mode !== 'play' && G.mode !== 'base')) { spr(ctx, 'cursor', input.mx, input.my); return; }
+  if (UI.screen || (G.mode !== 'play' && G.mode !== 'base')) { if (!navShown()) spr(ctx, 'cursor', input.mx, input.my); return; }
   const td = G.mode === 'play' && takedownTarget();
   const P = G.player;
   const over = G.enemies.some(e => !e.dead && e.inView && dist(aimWorld().x, aimWorld().y, e.x, e.y - 5) < 9 / (G.zoom || 1));
@@ -8509,7 +8600,7 @@ const UI = {
 };
 
 function button(x, y, w, h, label, opt = {}) {
-  if (!opt.disabled) PAD.rects.push([x, y, w, h]);
+  if (!opt.disabled) navT(x, y, w, h, { low: opt.low, def: opt.def, tab: opt.tab, sel: opt.selected });
   const hov = !opt.disabled && hoverAt(x, y, w, h);
   if (hov && UI.hover !== label + x + y) { UI.hover = label + x + y; sfx('ui_move'); }
   panel(ctx, x, y, w, h, { fill: hov ? '#52286a' : opt.selected ? '#2b1740' : '#1e1b2e', edge: hov ? '#f09ad8' : opt.selected ? '#c85ec0' : '#66637a' });
@@ -8561,7 +8652,7 @@ function screenTitle() {
       if (UI.confirm === key) { eraseSlot(n); UI.confirm = null; toast('Save data erased'); } else UI.confirm = key;
     }
   }
-  if (button(VW - 62, 3, 58, 14, LANG === 'ru' ? 'English' : 'Русский')) toggleLang();
+  if (button(VW - 62, 3, 58, 14, LANG === 'ru' ? 'English' : 'Русский', { low: true })) toggleLang();
   text(ctx, GAME_VERSION, 4, VH - 10, '#8b8a9c');
   if (!saveOk) text(ctx, 'Saving is blocked in this browser: progress will not persist', VW / 2, VH - 12, '#e8604c', { align: 'center' });
 }
@@ -8572,7 +8663,7 @@ function screenOptions() {
   const w = 260, h = 264, x = (VW - w) / 2, y = Math.max(2, (VH - h) / 2);
   panel(ctx, x, y, w, h);
   text(ctx, 'OPTIONS', VW / 2, y + 8, '#ffd94a', { align: 'center' });
-  if (button(x + w - 56, y + 4, 50, 14, LANG === 'ru' ? 'English' : 'Русский')) toggleLang();
+  if (button(x + w - 56, y + 4, 50, 14, LANG === 'ru' ? 'English' : 'Русский', { low: true })) toggleLang();
   const s = SAVE.settings;
   const row = (i, label, value, minus, plus) => {
     const ry = y + 21 + i * 16;
@@ -8605,6 +8696,7 @@ function screenOptions() {
   ctx.fillStyle = '#55526c'; ctx.fillRect(fx, fy + 16, fw, 4);
   ctx.fillStyle = '#ffd94a'; ctx.fillRect(fx, fy + 16, Math.round(fw * (s.fov || 0)), 4);
   const kx = fx + Math.round(fw * (s.fov || 0)); ctx.fillStyle = '#f6f6f2'; ctx.fillRect(kx - 2, fy + 12, 5, 12);
+  navT(fx - 4, fy + 8, fw + 8, 20, { adj: d => { s.fov = clamp((Math.round((s.fov || 0) * 20) + d * 2) / 20, 0, 1); persist(); } });
   if (input.clicked && hoverAt(fx - 4, fy + 8, fw + 8, 20)) UI.fovDrag = true;
   if (UI.fovDrag) { const v = clamp(Math.round((input.mx - fx) / fw * 20) / 20, 0, 1); if (v !== s.fov) { s.fov = v; persist(); } }
   if (!input.down) UI.fovDrag = false;
@@ -8626,8 +8718,8 @@ function screenControls() {
   const w = Math.min(400, VW - 8), h = 250, x = (VW - w) / 2, y = Math.max(2, (VH - h) / 2), cw = (w - 16) / 2;
   panel(ctx, x, y, w, h);
   text(ctx, 'CONTROLS', VW / 2, y + 8, '#ffd94a', { align: 'center' });
-  if (button(x + 6, y + 4, 92, 14, 'KEYBOARD', { selected: !UI.padTab })) { UI.padTab = false; UI.rebindPad = null; }
-  if (button(x + w - 98, y + 4, 92, 14, 'GAMEPAD', { selected: !!UI.padTab })) { UI.padTab = true; UI.rebind = null; }
+  if (button(x + 6, y + 4, 92, 14, 'KEYBOARD', { selected: !UI.padTab, tab: true, low: true })) { UI.padTab = false; UI.rebindPad = null; }
+  if (button(x + w - 98, y + 4, 92, 14, 'GAMEPAD', { selected: !!UI.padTab, tab: true, low: true })) { UI.padTab = true; UI.rebind = null; }
   const rows = UI.padTab ? PAD_ACTIONS : ACTIONS, per = Math.ceil(rows.length / 2);
   rows.forEach(([id, label], i) => {
     const bx = x + 8 + (i >= per ? cw : 0), by = y + 23 + (i % per) * 17, wait = (UI.padTab ? UI.rebindPad : UI.rebind) === id;
@@ -8640,7 +8732,7 @@ function screenControls() {
   } else {
     if (button(x + 8, y + h - 56, w - 16, 15, 'Aim assist: ' + (SAVE.settings.assist !== false ? 'ON' : 'OFF'))) { SAVE.settings.assist = SAVE.settings.assist === false; persist(); }
   }
-  text(ctx, UI.padTab ? (UI.rebindPad ? 'Press a button. MENU cancels.' : 'Left stick moves, right stick aims.') : UI.rebind ? 'Press a new key. Esc cancels.' : 'Click a key to change it.', VW / 2, y + h - 34, '#8b8a9c', { align: 'center' });
+  text(ctx, UI.padTab ? (UI.rebindPad ? 'Press a button. MENU cancels.' : PAD.blocked ? 'Controller blocked here. Open the file in Chrome.' : !PAD.name ? 'No controller found. Press any button on it.' : T('Controller:') + ' ' + PAD.name) : UI.rebind ? 'Press a new key. Esc cancels.' : 'Click a key to change it.', VW / 2, y + h - 34, '#8b8a9c', { align: 'center' });
   if (button(x + w / 2 - 88, y + h - 20, 84, 15, 'DEFAULTS')) { delete SAVE.settings[UI.padTab ? 'pad' : 'binds']; UI.rebind = UI.rebindPad = null; persist(); }
   if (button(x + w / 2 + 4, y + h - 20, 84, 15, 'BACK')) { UI.rebind = UI.rebindPad = null; UI.close(); }
 }
@@ -8792,6 +8884,7 @@ function screenWard() {
   text(ctx, 'WEARING', x + 10, y + 24, '#8b8a9c');
   CLOTH_SLOTS.forEach((sl, i) => {                                       // worn items: plain squares
     const cx = x + 10, cy = y + 36 + i * 38, id = run.clothes[sl], hov = hoverAt(cx, cy, 34, 34);
+    navT(cx, cy, 34, 34, { grid: true });
     if (sl === hoSlot) { const pul = Math.floor(G.time * 4) % 2; panel(ctx, cx, cy, 34, 34, { fill: '#2e3a22', edge: pul ? '#c6d86a' : '#84b84c' }); } else sq(cx, cy, 34, hov, '#45425a');
     if (id) clothIcon(id, cx, cy, 34); else text(ctx, '-', cx + 17, cy + 13, '#45425a', { align: 'center' });
     if (hov) tip = { id, slot: sl, worn: true };
@@ -8800,6 +8893,7 @@ function screenWard() {
   let chosen = false;
   p.offers.forEach((id, i) => {                                          // the two offers: plain squares
     const cx = oX(i), cy = oY(i), hov = hoverAt(cx, cy, oSz, oSz);
+    navT(cx, cy, oSz, oSz, { grid: true, def: true });
     sq(cx, cy, oSz, hov, '#c85ec0');
     if (hov && UI.hover !== 'w' + id) { UI.hover = 'w' + id; sfx('ui_move'); }
     clothIcon(id, cx, cy, oSz);
@@ -9073,8 +9167,8 @@ function screenBench() {
   panel(ctx, x, y, w, h, { fill: '#2a1a14', edge: '#c08a52' });
   text(ctx, 'WORKBENCH', x + 10, y + 8, '#ffd94a');
   spr(ctx, 'coin0', x + w - 56, y + 11); text(ctx, String(SAVE.coins), x + w - 49, y + 8, '#ffd94a');
-  if (button(x + 140, y + 4, 76, 15, 'WEAPON', { selected: UI.tab === 0 }) && UI.tab !== 0) { UI.tab = 0; UI.inst = null; }
-  if (button(x + 222, y + 4, 76, 15, 'ARMOR', { selected: UI.tab === 1 }) && UI.tab !== 1) { UI.tab = 1; UI.inst = null; }
+  if (button(x + 140, y + 4, 76, 15, 'WEAPON', { selected: UI.tab === 0, tab: true, low: true }) && UI.tab !== 0) { UI.tab = 0; UI.inst = null; }
+  if (button(x + 222, y + 4, 76, 15, 'ARMOR', { selected: UI.tab === 1, tab: true, low: true }) && UI.tab !== 1) { UI.tab = 1; UI.inst = null; }
   if (UI.tab === 1) benchArmor(x, y, w);
   else {
     benchWeapon(x, y, w);
@@ -9163,6 +9257,7 @@ function screenComputer(phone) {
       ids.forEach((id, i) => {
         const col = PH ? i % 2 : i > 3 ? 1 : 0, row = PH ? i >> 1 : i > 3 ? i - 4 : i;
         const ix = sx + (PH ? 3 + col * 88 : 8 + col * 96), iy = sy + (PH ? 14 + row * 48 : 6 + row * Math.min(46, Math.floor((dh - 8) / 4))), hov = hoverAt(ix, iy, 84, 40);
+        navT(ix, iy, 84, 40, { grid: true, def: !i });
         if (hov) { ctx.fillStyle = 'rgba(150,200,255,0.25)'; ctx.fillRect(ix, iy, 84, 40); ctx.strokeStyle = 'rgba(200,230,255,0.5)'; ctx.strokeRect(ix + .5, iy + .5, 83, 39); }
         pcIcon(id, ix + 32, iy + 4);
         text(ctx, pcLabel(id), ix + 42, iy + 28, '#ffffff', { align: 'center' });
@@ -9178,9 +9273,9 @@ function screenComputer(phone) {
       ctx.save(); ctx.translate(sx + 5, sy + 3); ctx.scale(.55, .55); pcIcon(UI.app, 0, 0); ctx.restore();
       text(ctx, pcLabel(UI.app), sx + 19, sy + 5);
       const back = () => { if (PH && UI.detail && (UI.app === 'enemies' || UI.app === 'weapons')) UI.detail = false; else UI.app = null; };
-      if (button(sx + sw - 45, sy + 3, 13, 11, '_')) UI.app = null;
+      if (button(sx + sw - 45, sy + 3, 13, 11, '_', { low: true })) UI.app = null;
       panel(ctx, sx + sw - 31, sy + 3, 13, 11, { fill: '#1e1b2e', edge: '#66637a' }); ctx.strokeStyle = '#b4b4bf'; ctx.strokeRect(sx + sw - 27.5, sy + 5.5, 5, 5);
-      if (button(sx + sw - 17, sy + 3, 13, 11, 'x', { color: '#e8604c' })) back();
+      if (button(sx + sw - 17, sy + 3, 13, 11, 'x', { color: '#e8604c', low: true })) back();
       const bx = sx + 6, by = sy + 19, bw = sw - 12, bh = dh - 23;
       if (UI.app === 'enemies') appEnemies(bx, by, bw, bh);
       if (UI.app === 'weapons') appWeapons(bx, by, bw, bh);
@@ -9201,12 +9296,15 @@ function screenComputer(phone) {
     const now = new Date(), clock = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
     text(ctx, clock, sx + sw - 4, ty + 4, '#ffffff', { align: 'right' });
     if (!phone) { if (unreadMail()) { ctx.fillStyle = '#f2f2ee'; ctx.fillRect(sx + sw - 46, ty + 4, 9, 7); ctx.fillStyle = '#e8382c'; ctx.fillRect(sx + sw - 39, ty + 2, 4, 4); } text(ctx, LANG === 'ru' ? 'RU' : 'EN', sx + sw - 58, ty + 4, '#c8d8f0', { align: 'right' }); }
+    navT(sx + 1, ty + 1, sbw, th - 1, { low: true });
     if (shov && input.clicked) { input.clicked = false; UI.startMenu = !UI.startMenu; sfx('ui_click'); }
     if (UI.startMenu) {
+      PAD.layer = 1;
       const my = ty - menuH;
       panel(ctx, sx + 1, my, 120, menuH, { fill: '#24324f', edge: '#4a6a9a' });
       Object.keys(APPS).filter(id => !(phone && (id === 'lastrun' || id === 'mail'))).forEach((id, i) => {
         const ry = my + 3 + i * 17, hov = hoverAt(sx + 3, ry, 116, 16);
+        navT(sx + 3, ry, 116, 16, {});
         if (hov) { ctx.fillStyle = '#3d5a8c'; ctx.fillRect(sx + 3, ry, 116, 16); }
         ctx.save(); ctx.translate(sx + 6, ry + 2); ctx.scale(.65, .65); pcIcon(id, 0, 0); ctx.restore();
         text(ctx, pcLabel(id), sx + 24, ry + 5, '#ffffff');
@@ -9214,15 +9312,17 @@ function screenComputer(phone) {
       });
       if (button(sx + 4, my + menuH - 19, 114, 15, phone ? 'BACK' : 'SHUT DOWN', { color: '#e8604c' })) { UI.startMenu = false; UI.close(); return; }
       if (input.clicked) { input.clicked = false; UI.startMenu = false; }
+      PAD.layer = 0;
     }
     if (UI.pcError) {
+      PAD.layer = 2;
       const ew = Math.min(250, sw - 10), ex = sx + Math.round((sw - ew) / 2), ey = sy + Math.round(dh / 2) - 40;
       panel(ctx, ex, ey, ew, 78, { fill: '#e8e4da', edge: '#2c5d94' });
       ctx.fillStyle = '#2c5d94'; ctx.fillRect(ex + 2, ey + 2, ew - 4, 12); text(ctx, pcLabel('mail'), ex + 6, ey + 5, '#ffffff');
       ctx.fillStyle = '#c8303a'; ctx.fillRect(ex + 10, ey + 22, 16, 16); text(ctx, 'x', ex + 18, ey + 26, '#ffffff', { align: 'center', shadow: false });
       wrapText('Mail is not supported on this save file. Create a new one to start the mail progression.', ew - 44).forEach((l, i) => text(ctx, l, ex + 34, ey + 20 + i * 9, '#1e1b2e', { shadow: false }));
       if (button(ex + ew / 2 - 25, ey + 59, 50, 14, 'OK')) UI.pcError = false;
-      input.clicked = false;
+      input.clicked = false; PAD.layer = 0;
     }
   }
   ctx.fillStyle = 'rgba(0,0,0,0.10)';
@@ -9294,6 +9394,7 @@ function replyScene(x, top, w, bh, L) {                  // the reply is typed o
     put(rp.id === 'bank' ? (L ? 'Банк это переживёт' : 'The bank will get over it') : (L ? 'Посылка будет у двери' : 'The parcel will be at the door'), mx, my + 17, '#6b7385', { align: 'center' });
     ctx.globalAlpha = 1;
     const cx = mx + 66, cy = my - 26, hov = hoverAt(cx, cy, 11, 11);        // the cross: closes the panel, back to all messages
+    PAD.layer = 2; navT(cx, cy, 11, 11, { def: true }); PAD.layer = 0;
     mailBox(cx, cy, 11, 11, hov ? '#d9414f' : '#c6ced4', 3);
     ctx.fillStyle = hov ? '#ffffff' : '#2a3142'; for (let i = 0; i < 5; i++) { ctx.fillRect(cx + 3 + i, cy + 3 + i, 1, 1); ctx.fillRect(cx + 7 - i, cy + 3 + i, 1, 1); }
     if (hov && rp.click && a >= 1) { rp.click = false; sfx('ui_click'); UI.reply = null; UI.letter = null; UI.folder = 'inbox'; UI.scroll = 0; }
@@ -9368,6 +9469,7 @@ function mailIcon(kind, x, y, col) {                             // tiny 9x9 lin
 }
 function mailBtn(x, y, w, h, label, opt = {}) {
   const hov = !opt.off && hoverAt(x, y, w, h);
+  if (!opt.off) navT(x, y, w, h, { def: opt.def, low: opt.low });
   mailBox(x, y, w, h, opt.fill ? (hov ? '#175f66' : '#1f7a80') : hov ? '#d6e6e6' : '#c6ced4', 3);
   if (!opt.fill) mailBox(x + 1, y + 1, w - 2, h - 2, hov ? '#e6f2f2' : '#ffffff', 2);
   const col = opt.fill ? '#ffffff' : opt.off ? '#b6bcc6' : '#2a3142';
@@ -9378,6 +9480,7 @@ function mailBtn(x, y, w, h, label, opt = {}) {
 }
 function mailStar(l, x, y) {
   const hov = hoverAt(x - 2, y - 2, 13, 13);
+  navT(x - 2, y - 2, 13, 13, { low: true, aside: true, list: 'mail' });
   mailIcon('starred', x, y, l.star ? '#e8a410' : hov ? '#8a92a0' : '#cdd2da');
   if (hov && input.clicked) { input.clicked = false; l.star = !l.star; sfx('ui_click'); persist(); }
 }
@@ -9409,7 +9512,7 @@ function appMail(x, y, w, h) {
     const i = letterInfo(m), d = i.d, at = list.indexOf(m);
     const close = () => { UI.letter = null; UI.scroll = 0; };
     mailBox(x, top, w, bh, '#ffffff', 4);
-    if (mailBtn(x + 4, top + 3, 18, 14, '', { icon: 'back' })) { close(); return; }
+    if (mailBtn(x + 4, top + 3, 18, 14, '', { icon: 'back', def: true })) { close(); return; }
     if (mailBtn(x + 26, top + 3, L ? 92 : 78, 14, L ? 'Не прочитано' : 'Mark unread')) { m.read = false; persist(); close(); return; }
     mailStar(m, x + 26 + (L ? 98 : 84), top + 5);
     if (at >= 0) {
@@ -9423,6 +9526,7 @@ function appMail(x, y, w, h) {
     const paras = i.body.split(i.body.includes('\n') ? /\n/ : /(?<=[.!?])\s+(?=[A-ZА-ЯЁ])/).reduce((o, t, k) => { if (k % 2 && !i.body.includes('\n')) o[o.length - 1] += ' ' + t; else o.push(t); return o; }, []).map(p => wrapText(p, w - 44));
     const textH = paras.reduce((n, p) => n + p.length * 10 + 7, 0);
     const total = 4 + 58 + 39 + textH + 32 + (d && d.give ? 36 : 0), most = Math.max(0, total - view);
+    if (most) navScroll();
     if (input.wheel) UI.scroll += input.wheel * 20;
     UI.scroll = clamp(UI.scroll, 0, most);
     ctx.save(); ctx.beginPath(); ctx.rect(x, y0, w, view); ctx.clip();
@@ -9458,7 +9562,7 @@ function appMail(x, y, w, h) {
     if (foot > 3) { ctx.fillStyle = line; ctx.fillRect(x + 6, top + bh - foot, w - 12, 1); }
     if (open) d.pick.forEach((id, k) => {
       const bw = d.pick.length > 1 ? Math.floor((w - 32) / 2) : w - 24;
-      if (!UI.reply && mailBtn(x + 12 + k * (bw + 8), top + bh - 20, bw, 17, d.btn[k][L], { fill: k === 0 })) { m.ans = id; if (id !== 'bank') SAVE.parcel = id; persist(); UI.reply = { m, id, t: 0, n: 0, step: 0 }; }
+      if (!UI.reply && mailBtn(x + 12 + k * (bw + 8), top + bh - 20, bw, 17, d.btn[k][L], { fill: k === 0, def: 2 })) { m.ans = id; if (id !== 'bank') SAVE.parcel = id; persist(); UI.reply = { m, id, t: 0, n: 0, step: 0 }; }
     });
     else if (offer && m.ans && !UI.reply) put(m.ans === 'bank' ? (L ? 'Вы ответили на это письмо' : 'You replied to this message') : (L ? 'Ваш ответ: ' : 'Your answer: ') + d.btn[d.pick.indexOf(m.ans)][L], x + 22, top + bh - 15, accent);
     if (UI.reply && UI.reply.m === m) {                         // first beat: the pointer goes to Reply and presses it
@@ -9473,6 +9577,7 @@ function appMail(x, y, w, h) {
   const side = 88;
   FOLDERS.forEach(([id, name, f], k) => {
     const ry = top + k * 17, on = cur[0] === id, hov = hoverAt(x - 2, ry, side - 2, 15), n = SAVE.mail.filter(l => f(l) && !l.read).length;
+    navT(x - 2, ry, side - 2, 15, { tab: true, sel: on, low: true });
     if (on || hov) mailBox(x - 2, ry, side - 2, 15, on ? '#c9e4e4' : '#dfe4ea', 6);
     mailIcon(id, x + 3, ry + 3, on ? '#124e53' : '#4a5266');
     (on ? bold : put)(name[L], x + 15, ry + 4, on ? '#124e53' : '#3a4256');
@@ -9486,14 +9591,17 @@ function appMail(x, y, w, h) {
   if (input.wheel) UI.scroll += input.wheel;
   const most = Math.max(0, list.length - rows);
   UI.scroll = clamp(UI.scroll, 0, most);
+  if (most) navScroll();
+  const step = d => { const v = clamp(UI.scroll + d, 0, most); if (v === UI.scroll) return false; UI.scroll = v; return true; };
   const unread = list.filter(l => !l.read).length;
-  if (mailBtn(lx + 4, top + 3, L ? 98 : 86, 14, L ? 'Прочитать всё' : 'Mark all read', { off: !unread })) { list.forEach(l => l.read = true); persist(); }
+  if (mailBtn(lx + 4, top + 3, L ? 98 : 86, 14, L ? 'Прочитать всё' : 'Mark all read', { off: !unread, low: true })) { list.forEach(l => l.read = true); persist(); }
   if (list.length) put((UI.scroll + 1) + '-' + Math.min(list.length, UI.scroll + rows) + (L ? ' из ' : ' of ') + list.length, lx + lw - (most ? 42 : 6), top + 7, soft, { align: 'right' });
-  if (most) { if (mailBtn(lx + lw - 37, top + 3, 16, 14, '^', { off: !UI.scroll })) UI.scroll--; if (mailBtn(lx + lw - 19, top + 3, 16, 14, 'v', { off: UI.scroll >= most })) UI.scroll++; }
+  if (most) { if (mailBtn(lx + lw - 37, top + 3, 16, 14, '^', { off: !UI.scroll, low: true })) UI.scroll--; if (mailBtn(lx + lw - 19, top + 3, 16, 14, 'v', { off: UI.scroll >= most, low: true })) UI.scroll++; }
   ctx.fillStyle = line; ctx.fillRect(lx, top + 20, lw, 1);
   if (!list.length) put(L ? 'Здесь пока пусто' : 'Nothing here yet', lx + lw / 2, top + 50, soft, { align: 'center' });
   list.slice(UI.scroll, UI.scroll + rows).forEach((l, k) => {
     const i = letterInfo(l), ry = top + 21 + k * rh, hov = hoverAt(lx + 18, ry, lw - 18, rh - 1), when = agoText(l.t);
+    navT(lx + 18, ry, lw - 18, rh - 1, { def: true, list: 'mail', scroll: step });
     ctx.fillStyle = hov ? '#e2f0f0' : l.read ? '#f4f6f9' : '#ffffff'; ctx.fillRect(lx, ry, lw, rh - 1);
     ctx.fillStyle = line; ctx.fillRect(lx, ry + rh - 1, lw, 1);
     if (!l.read) { ctx.fillStyle = accent; ctx.fillRect(lx, ry, 2, rh - 1); }
@@ -9524,11 +9632,14 @@ function appArtifacts(x, y, w, h) {
     UI.sp = clamp(UI.sp, 0, maxS); UI.sc += (UI.sp - UI.sc) * .3; if (Math.abs(UI.sp - UI.sc) < .3) UI.sc = UI.sp;
   } else UI.sp = UI.sc = 0;
   const off = Math.round(UI.sc); let hov = null;
+  if (maxS > 0) navScroll();
+  const step = d => { const v = clamp(UI.sp + d * cs, 0, maxS); if (v === UI.sp) return false; UI.sp = v; return true; };
   ctx.save(); ctx.beginPath(); ctx.rect(x, gy, w, gh); ctx.clip();
   ids.forEach((id, i) => {
     const cx = gx + (i % cols) * cs, cy = gy + Math.floor(i / cols) * cs - off, ok = have.includes(id);
     if (cy + cs < gy || cy > gy + gh) return;
     const hv = hoverAt(cx, cy, cs - 2, cs - 2) && input.my >= gy && input.my < gy + gh;
+    if (cy >= gy - 1 && cy + cs - 2 <= gy + gh + 1) navT(cx, cy, cs - 2, cs - 2, { grid: true, list: 'art', scroll: step });
     if (hv) hov = id;
     ctx.fillStyle = hv ? '#3a5a7a' : '#2b2840'; ctx.fillRect(cx, cy, cs - 2, cs - 2);
     ctx.fillStyle = hv ? '#63b6d6' : '#45425a'; ctx.fillRect(cx, cy, cs - 2, 1); ctx.fillRect(cx, cy + cs - 3, cs - 2, 1); ctx.fillRect(cx, cy, 1, cs - 2); ctx.fillRect(cx + cs - 3, cy, 1, cs - 2);
@@ -9594,6 +9705,7 @@ function appAch(x, y, w, h) {
     UI.sp = clamp(UI.sp, 0, maxS);
     UI.sc += (UI.sp - UI.sc) * .28; if (Math.abs(UI.sp - UI.sc) < .3) UI.sc = UI.sp;
   } else UI.sp = UI.sc = 0;
+  if (maxS > 0) navScroll();
   const off = Math.round(UI.sc);
   ctx.save(); ctx.beginPath(); ctx.rect(x, ly, w, lh); ctx.clip();
   ids.forEach((id, i) => {
@@ -9768,8 +9880,11 @@ function listColumn(x, y, w, h, ids, label) {
     if (input.wheel) UI.scroll += input.wheel * 2;
     UI.scroll = clamp(UI.scroll, 0, ids.length - rows);
   }
+  const step = d => { const v = clamp(UI.scroll + d, 0, Math.max(0, ids.length - rows)); if (v === UI.scroll) return false; UI.scroll = v; return true; };
+  if (ids.length > rows) navScroll();
   ids.slice(UI.scroll, UI.scroll + rows).forEach((id, i) => {
     const k = i + UI.scroll, ry = y + i * 12, sel = k === UI.sel, hov = hoverAt(x, ry, w, 12);
+    navT(x, ry, w, 12, { list: 'col', def: sel, scroll: step });
     if (sel || hov) { ctx.fillStyle = sel ? '#52286a' : '#2e2b3f'; ctx.fillRect(x, ry, w, 12); }
     const [name, known] = label(id);
     text(ctx, name, x + 3, ry + 3, known ? '#f6f6f2' : '#66637a');
@@ -11844,6 +11959,7 @@ function render() {
   drawUI();
   drawBlink();
   drawItemTip();
+  drawPadFocus();
   drawCursor();
 }
 
