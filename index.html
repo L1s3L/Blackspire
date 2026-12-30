@@ -27,7 +27,7 @@
      - when the last number reaches 50:     it becomes 0 and the second number +1
    Change GAME_VERSION below in the same edit as the update itself.
    ===================================================================== */
-const GAME_VERSION = 'v1.12.26';
+const GAME_VERSION = 'v1.13.26';
 
 (() => {
 'use strict';
@@ -1579,6 +1579,7 @@ Object.assign(RU,{'Madness mode: ON':'Режим сумасшествия: ВК�
 Object.assign(RU,{'FLOOR CLEARED. Find the elevator.':'ЭТАЖ ЗАЧИЩЕН. Найдите лифт.','No upgrades in Madness mode.':'В режиме сумасшествия нет улучшений.'});
 Object.assign(RU,{'Drag body':'Тащить тело','Hide in locker':'Спрятаться в шкафчик','Aim down sights':'Прицеливание','Shoot (key)':'Огонь (клавиша)','Hold to drag: ON':'Тащить: держать','Hold to drag: OFF':'Тащить: клик','That key is already in use.':'Эта клавиша уже занята.','KEYBOARD':'КЛАВИАТУРА','GAMEPAD':'ГЕЙМПАД','Aim assist: ON':'Помощь в прицеливании: ВКЛ','Aim assist: OFF':'Помощь в прицеливании: ВЫКЛ','Press a button. MENU cancels.':'Нажмите кнопку. MENU отменяет.','Left stick moves, right stick aims.':'Левый стик: ходьба. Правый стик: прицел.','Left stick':'Левый стик','Right stick':'Правый стик'});
 Object.assign(RU,{'Aim: HOLD':'Прицеливание: держать','Aim: CLICK TO TOGGLE':'Прицеливание: клик вкл/выкл'});
+Object.assign(RU,{'Music':'Музыка'});
 Object.assign(RU,{'SVD Dragunov':'СВД «Драгунов»','VSS Vintorez':'ВСС «Винторез»','M24 SWS':'M24 SWS','Barrett M82A1':'Barrett M82A1','SV-98':'СВ-98',
 'Semi-auto marksman rifle. Fast follow-up shots.':'Самозарядная снайперская винтовка. Быстрые повторные выстрелы.','Built-in suppressor. Nearly silent.':'Встроенный глушитель. Почти бесшумна.','Bolt-action. Quick to cycle. Shoots through cover.':'Затворная. Быстро перезаряжает затвор. Пробивает укрытия.','.50 BMG. Goes through cover and a target. Deafening.':'.50 BMG. Пробивает укрытия и цель насквозь. Оглушительна.','Fast bolt, match barrel. Shoots through cover.':'Быстрый затвор, матчевый ствол. Пробивает укрытия.',
 'Shield Breaker':'Щитолом','Pierce a shield with a sniper shot.':'Пробейте щит снайперским выстрелом.','New: SVD, VSS, M24, M82A1':'Новое: СВД, ВСС, M24, M82A1','Handcuffs; SV-98 in red crates':'Наручники; СВ-98 в красных ящиках'});
@@ -2197,46 +2198,77 @@ const Audio2 = {
   }
 };
 const sfx = (name, opt) => Audio2.play(name, opt);
+// the soundtrack, synthesised live: a driving neon synth groove while the floor is quiet, heavy distorted riffs once somebody is after you.
+// Riffs are semitones above the root, one string per bar of sixteen steps ('.' = rest, a-c = 10-12)
+const RIFFS = ['00.00.30.00.0065', '00.00.30.00.0a87', '00.00.30.00.0065', '00c00a0080070065'].map(s => [...s].map(c => c === '.' ? null : parseInt(c, 16)));
 const Music = {
-  next: 0, step: 0, level: 0, hot: 0, bus: null, drums: null, noise: null,
+  next: 0, step: 0, level: -1, hot: 0, bus: null, calm: null, fight: null, amp: null, noise: null,
   init() {
-    const ac = Audio2.ac;
-    this.bus = ac.createGain(); this.bus.gain.value = 0; this.bus.connect(Audio2.ambBus);
-    this.drums = ac.createGain(); this.drums.gain.value = 0; this.drums.connect(this.bus);
-    this.noise = ac.createBuffer(1, ac.sampleRate * .25, ac.sampleRate);
+    const ac = Audio2.ac, gain = (v, to) => { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; };
+    this.bus = gain(0, Audio2.master); this.calm = gain(1, this.bus); this.fight = gain(0, this.bus);
+    // the "guitar": everything played into amp is clipped hard and then has its fizz cut off
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; lp.connect(gain(.2, this.fight));
+    const sh = ac.createWaveShaper(), curve = new Float32Array(1024);
+    for (let i = 0; i < 1024; i++) curve[i] = Math.tanh((i / 511.5 - 1) * 7);
+    sh.curve = curve; sh.oversample = '2x'; sh.connect(lp); this.amp = gain(1, sh);
+    this.noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
     const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   },
-  tone(t, f0, f1, dur, vol, type, out) {
-    const ac = Audio2.ac, o = ac.createOscillator(), g = ac.createGain();
-    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .02);
+  env(t, dur, vol, out) {
+    const g = Audio2.ac.createGain();
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    g.connect(out); return g;
   },
-  hiss(t, dur, vol, freq) {
-    const ac = Audio2.ac, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
-    s.buffer = this.noise; f.type = 'highpass'; f.frequency.value = freq;
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    s.connect(f); f.connect(g); g.connect(this.drums); s.start(t); s.stop(t + dur + .02);
+  tone(t, f0, f1, dur, vol, type, out, cut) {
+    const ac = Audio2.ac, o = ac.createOscillator(), g = this.env(t, dur, vol, out);
+    o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur * .8);
+    if (cut) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 6; f.frequency.setValueAtTime(cut, t); f.frequency.exponentialRampToValueAtTime(120, t + dur); o.connect(f); f.connect(g); }
+    else o.connect(g);
+    o.start(t); o.stop(t + dur + .02);
   },
-  // on: we are on a floor; fight: somebody is after you
-  tick(on, fight) {
+  hiss(t, dur, vol, type, freq, out) {
+    const ac = Audio2.ac, s = ac.createBufferSource(), f = ac.createBiquadFilter();
+    s.buffer = this.noise; f.type = type; f.frequency.value = freq;
+    s.connect(f); f.connect(this.env(t, dur, vol, out)); s.start(t, Math.random() * .4); s.stop(t + dur + .02);
+  },
+  chug(t, f, dur) {                                  // a power chord: root, fifth and a slightly detuned double
+    for (const [m, det] of [[1, 0], [1.4983, 4], [1, -9], [2, 6]]) {
+      const o = Audio2.ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f * m; o.detune.value = det;
+      o.connect(this.env(t, dur, .32, this.amp)); o.start(t); o.stop(t + dur + .02);
+    }
+  },
+  // on: we are on a floor; fight: somebody is after you; boss: faster, with a siren of a lead on top
+  tick(on, fight, boss, area) {
     const ac = Audio2.ac;
     if (!ac || ac.state !== 'running') return;
     if (!this.bus) this.init();
-    const t = ac.currentTime;
-    if (on !== this.level) { this.level = on; this.bus.gain.setTargetAtTime(on ? .55 : 0, t, .4); }
-    if (fight !== this.hot) { this.hot = fight; this.drums.gain.setTargetAtTime(fight ? 1 : 0, t, fight ? .15 : 1.2); }
-    if (!on) { this.next = 0; return; }
-    if (this.next < t) this.next = t + .05;
-    const s16 = 60 / 112 / 4, ROOTS = [55, 55, 65.41, 49];
-    while (this.next < t + .12) {
-      const i = this.step % 16, root = ROOTS[(this.step >> 4) % 4], at = this.next;
-      if (i % 8 === 0) this.tone(at, root, root * .99, 1.1, .22, 'triangle', this.bus);
-      if (i === 6 || i === 14) this.tone(at, root * 4, root * 4, .18, .035, 'sine', this.bus);
-      if (this.hot) {
-        if (i % 4 === 0 || i === 10) this.tone(at, 130, 40, .14, .55, 'sine', this.drums);
-        if (i === 4 || i === 12) this.hiss(at, .12, .2, 1500);
-        if (i % 2 === 0) { this.hiss(at, .03, .09, 7000); this.tone(at, root * 2, root * 2, .09, .07, 'square', this.drums); }
+    const t = ac.currentTime, vol = on ? (SAVE.settings.music === undefined ? .6 : SAVE.settings.music) * .5 : 0;
+    if (vol !== this.level) { this.level = vol; this.bus.gain.setTargetAtTime(vol, t, .35); }
+    if (fight !== this.hot) {
+      this.hot = fight;
+      this.fight.gain.setTargetAtTime(fight ? 1 : 0, t, fight ? .08 : 1.1);
+      this.calm.gain.setTargetAtTime(fight ? .55 : 1, t, fight ? .1 : 1.1);
+    }
+    if (!vol) { this.next = 0; return; }
+    if (this.next < t) { this.next = t + .05; this.step -= this.step % 16; }
+    const s16 = 60 / (boss ? 142 : 126) / 4, root = 41.2 * Math.pow(2, [0, -2, 1, 3][area % 4] / 12);
+    while (this.next < t + .2) {
+      const i = this.step % 16, bar = (this.step >> 4) % 4, at = this.next, move = [0, 0, -4, -2][bar], bass = root * Math.pow(2, move / 12);
+      // the night drive: pumping octave bass, four on the floor, off-beat hat, a thin arpeggio
+      if (i % 4 === 0) this.tone(at, 120, 42, .2, .5, 'sine', this.calm);
+      if (i % 2 === 0) this.tone(at, bass * (i % 4 === 2 ? 2 : 1), bass * (i % 4 === 2 ? 2 : 1), s16 * 1.8, i % 4 === 0 ? .11 : .2, 'sawtooth', this.calm, 900);
+      if (i % 4 === 2) this.hiss(at, .07, .1, 'highpass', 7500, this.calm);
+      if (bar >= 2 || fight) this.tone(at, bass * 8 * [1, 1.189, 1.498, 2][(i * 3) % 4], bass * 8 * [1, 1.189, 1.498, 2][(i * 3) % 4], s16 * .9, .022, 'square', this.calm);
+      if (i === 0 && bar === 0) this.tone(at, bass * 4, bass * 4, s16 * 30, .03, 'triangle', this.calm);
+      // the fight: the riff, double kick, a cracking snare
+      if (fight || this.fight.gain.value > .02) {
+        const n = RIFFS[bar][i];
+        if (n !== null) this.chug(at, root * 2 * Math.pow(2, n / 12), n === 0 ? s16 * .85 : s16 * 1.9);
+        if (i % 4 === 0 || i === 7 || i === 10 || (boss && i % 2 === 0)) this.tone(at, 160, 38, .13, .75, 'sine', this.fight);
+        if (i === 4 || i === 12 || (bar === 3 && i > 13)) { this.hiss(at, .17, .42, 'bandpass', 1900, this.fight); this.tone(at, 210, 130, .09, .3, 'triangle', this.fight); }
+        this.hiss(at, .025, i % 2 ? .045 : .09, 'highpass', 9000, this.fight);
+        if (i === 0 && bar === 0) this.hiss(at, .9, .17, 'highpass', 4500, this.fight);
+        if (boss && i % 8 === 0) this.tone(at, root * 16 * Math.pow(2, [0, 1, 3, 1][bar] / 12), root * 16, s16 * 7, .035, 'sawtooth', this.fight, 3000);
       }
       this.next += s16; this.step++;
     }
@@ -2244,7 +2276,10 @@ const Music = {
 };
 function musicTick() {
   const on = G.mode === 'play' && !G.tut && !G.cut && !G.exCut && !G.ent && !!G.player && !G.player.dead && UI.screen !== 'dead';
-  Music.tick(on ? 1 : 0, on && G.enemies.some(e => !e.dead && (e.boss ? !(G.bossIntro > 0) : e.state === 'combat')) ? 1 : 0);
+  const boss = on && G.enemies.some(e => !e.dead && e.boss) && !(G.bossIntro > 0);
+  const fight = boss || on && G.enemies.some(e => !e.dead && !e.boss && e.state === 'combat');
+  if (fight) Music.until = performance.now() + 3500;                 // the riff does not cut out the moment one man loses sight of you
+  Music.tick(on ? 1 : 0, on && performance.now() < (Music.until || 0) ? 1 : 0, boss ? 1 : 0, on ? Math.floor((G.run.floor || 0) / 2) : 0);
 }
 
 // ---------------------------------------------------------------- game data
@@ -8233,7 +8268,7 @@ function screenOptions() {
   if (button(x + w - 56, y + 4, 50, 14, LANG === 'ru' ? 'English' : 'Русский')) toggleLang();
   const s = SAVE.settings;
   const row = (i, label, value, minus, plus) => {
-    const ry = y + 24 + i * 20;
+    const ry = y + 21 + i * 16;
     text(ctx, label, x + 12, ry + 4);
     if (button(x + 150, ry, 18, 15, '-')) minus();
     text(ctx, value, x + 198, ry + 4, '#b8ecf0', { align: 'center' });
@@ -8242,7 +8277,8 @@ function screenOptions() {
   const bump = (k, d) => { s[k] = clamp(Math.round((s[k] + d) * 10) / 10, 0, 1); Audio2.setVolume(s.vol, s.amb); persist(); };
   row(0, 'Sound effects', Math.round(s.vol * 100) + '%', () => bump('vol', -.1), () => bump('vol', .1));
   row(1, 'Ambience', Math.round(s.amb * 100) + '%', () => bump('amb', -.1), () => bump('amb', .1));
-  let by = y + 68; const nb = () => { const v = by; by += 18; return v; };
+  row(2, 'Music', Math.round((s.music === undefined ? .6 : s.music) * 100) + '%', () => { if (s.music === undefined) s.music = .6; bump('music', -.1); }, () => { if (s.music === undefined) s.music = .6; bump('music', .1); });
+  let by = y + 71; const nb = () => { const v = by; by += 18; return v; };
   if (button(x + 12, nb(), w - 24, 16, 'Explosion screen shake: ' + (s.shake ? 'ON' : 'OFF'))) { s.shake = !s.shake; persist(); }
   if (button(x + 12, nb(), w - 24, 16, 'Vision cones: ' + (s.cones ? 'ALWAYS' : 'ONLY WHILE SNEAKING'))) { s.cones = !s.cones; persist(); }
   if (button(x + 12, nb(), w - 24, 16, 'Pause when the window loses focus: ' + (s.autopause !== false ? 'ON' : 'OFF'))) { s.autopause = s.autopause === false; persist(); }
